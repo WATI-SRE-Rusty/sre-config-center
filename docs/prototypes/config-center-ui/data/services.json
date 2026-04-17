@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "name": "cloud-api-waba-webhook",
+      "deploymentType": "Cloud Run",
+      "owner": "Core Platform"
+    },
+    {
+      "name": "cloud-api-waba-cloud-setup",
+      "deploymentType": "Cloud Run",
+      "owner": "Core Platform"
+    },
+    {
+      "name": "instagram-webhook-service",
+      "deploymentType": "Cloud Run",
+      "owner": "Channel Platform"
+    },
+    {
+      "name": "facebook-messenger-service",
+      "deploymentType": "Cloud Run",
+      "owner": "Channel Platform"
+    },
+    {
+      "name": "campaign-service",
+      "deploymentType": "Cloud Run",
+      "owner": "Marketing Platform"
+    },
+    {
+      "name": "manage-subscription",
+      "deploymentType": "Cloud Run",
+      "owner": "Billing Platform"
+    },
+    {
+      "name": "hubspot-backend",
+      "deploymentType": "Cloud Run",
+      "owner": "Integration Platform"
+    },
+    {
+      "name": "astra-llm-service",
+      "deploymentType": "Cloud Run",
+      "owner": "AI Platform"
+    },
+    {
+      "name": "dead-letter-recovery",
+      "deploymentType": "Cloud Run",
+      "owner": "SRE Platform"
+    },
+    {
+      "name": "media-converter",
+      "deploymentType": "Cloud Run",
+      "owner": "Core Platform"
+    },
+    {
+      "name": "whatsapp_inbox",
+      "deploymentType": "GKE",
+      "owner": "SRE Platform"
+    }
+  ]
+}

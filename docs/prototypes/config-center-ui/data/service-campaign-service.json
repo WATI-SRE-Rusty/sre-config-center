@@ -1,0 +1,265 @@
+{
+  "name": "campaign-service",
+  "deploymentType": "Cloud Run",
+  "owner": "Marketing Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "mt-dev-inbox",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "__APP_VERSION__": "0.0.1",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_CONVERSION_TOKEN_PREFIX": "mt-dev-inbox-conversion-token",
+              "CONVERSION_TOKEN_CACHE_TTL": "3600",
+              "SECURE_REQUEST_KEY": "",
+              "SECURE_REQUEST_TIME_VALIDITY": "300",
+              "REDIS_CAMPAIGN_METRICS_PREFIX": "facebook-oauth:",
+              "REDIS_FACEBOOK_OAUTH_TOKEN_PREFIX": "campaign-metrics:",
+              "CAMPAIGN_METRICS_EXPIRATION_SECOND": "600",
+              "TENANT_SERVICE_API_HOST": "https://mt-dev-inbox-server.watiapp.io",
+              "USER_MANAGER_API_HOST": "https://mt-dev-inbox-endpoint-user-manager-7hnz7cqujq-as.a.run.app",
+              "FACEBOOK_GRAPH_API_HOST": "https://graph.facebook.com",
+              "FACEBOOK_MARKETING_API_TOKEN": "XXXX",
+              "CONNECT_USER_DB_DIRECTLY": "false",
+              "NODE_ENV": "dev",
+              "EXPORT_AD_CONTACT_BUCKET_NAME": "dev-campaign-bucket",
+              "EXPORT_AD_CONTACT_URL_EXPIRATION_SECOND": "600",
+              "GCP_PROJECT_ID": "wati-gke",
+              "WATI_API_HOST": "https://mt-dev-inbox-server.watiapp.io",
+              "LOG_LEVEL": "debug",
+              "ENCRYPTED_KEY": "b14ca5898a4e4133bbce2ea2315a1916",
+              "PUBSUB_PROJECT_ID": "wati-gke",
+              "PUBSUB_SUBSCRIPTION_NAME": "mt-dev-inbox-Tenants-wati-CAPI-subscription",
+              "CAPI_QUEUE_SIZE": "100"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "JWT_SECRET",
+                "secret": "dev_JWT_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:JWT_SECRET>"
+              },
+              {
+                "name": "SYSTEM_MONGO_URL",
+                "secret": "dev_Public_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_MONGO_URL>"
+              },
+              {
+                "name": "USER_MONGO_URL",
+                "secret": "dev_CAMPAIGN_SERVICE_MONGO_URL",
+                "version": "latest",
+                "currentValue": "<masked:USER_MONGO_URL>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "__APP_VERSION__": "0.0.1",
+              "REDIS_URL": "10.47.208.3:6379",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_CAMPAIGN_METRICS_PREFIX": "facebook-oauth:",
+              "REDIS_FACEBOOK_OAUTH_TOKEN_PREFIX": "campaign-metrics:",
+              "CAMPAIGN_METRICS_EXPIRATION_SECOND": "600",
+              "TENANT_SERVICE_API_HOST": "https://dev-tenant-service-7hnz7cqujq-as.a.run.app",
+              "USER_MANAGER_API_HOST": "https://dev-user-manager-7hnz7cqujq-as.a.run.app",
+              "FACEBOOK_GRAPH_API_HOST": "https://graph.facebook.com",
+              "FACEBOOK_MARKETING_API_TOKEN": "XXXX",
+              "CONNECT_USER_DB_DIRECTLY": "false",
+              "NODE_ENV": "dev",
+              "EXPORT_AD_CONTACT_BUCKET_NAME": "dev-campaign-bucket",
+              "EXPORT_AD_CONTACT_URL_EXPIRATION_SECOND": "600",
+              "GCP_PROJECT_ID": "wati-gke",
+              "WATI_API_HOST": "https://mt-dev-gke-server.watiapp.io",
+              "PUBSUB_PROJECT_ID": "wati-gke",
+              "PUBSUB_SUBSCRIPTION_NAME": "mt-dev-Tenants-wati-CAPI-subscription",
+              "LOG_LEVEL": "debug",
+              "CAPI_QUEUE_SIZE": "100",
+              "SECURE_REQUEST_KEY": "",
+              "SECURE_REQUEST_TIME_VALIDITY": "300",
+              "REDIS_PORT": "6379",
+              "REDIS_CONVERSION_TOKEN_PREFIX": "dev-conversion-token",
+              "CONVERSION_TOKEN_CACHE_TTL": "3600"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "JWT_SECRET",
+                "secret": "dev_JWT_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:JWT_SECRET>"
+              },
+              {
+                "name": "SYSTEM_MONGO_URL",
+                "secret": "dev_Public_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_MONGO_URL>"
+              },
+              {
+                "name": "USER_MONGO_URL",
+                "secret": "dev_CAMPAIGN_SERVICE_MONGO_URL",
+                "version": "latest",
+                "currentValue": "<masked:USER_MONGO_URL>"
+              },
+              {
+                "name": "ENCRYPTED_KEY",
+                "secret": "ENCRYPTED_KEY",
+                "version": "latest",
+                "currentValue": "<masked:ENCRYPTED_KEY>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "st-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "__APP_VERSION__": "0.0.1",
+              "REDIS_URL": "10.47.208.3:6379",
+              "REDIS_CAMPAIGN_METRICS_PREFIX": "facebook-oauth:",
+              "REDIS_FACEBOOK_OAUTH_TOKEN_PREFIX": "campaign-metrics:",
+              "CAMPAIGN_METRICS_EXPIRATION_SECOND": "3600",
+              "EXPORT_AD_CONTACT_URL_EXPIRATION_SECOND": "3600",
+              "TENANT_SERVICE_API_HOST": "https://stage-tenant-service-7hnz7cqujq-as.a.run.app",
+              "FACEBOOK_GRAPH_API_HOST": "https://graph.facebook.com",
+              "CONNECT_USER_DB_DIRECTLY": "false",
+              "EXPORT_AD_CONTACT_BUCKET_NAME": "stage-campaign-bucket",
+              "NODE_ENV": "staging",
+              "USER_MANAGER_API_HOST": "https://stage-user-manager-7hnz7cqujq-as.a.run.app",
+              "GCP_PROJECT_ID": "wati-gke",
+              "WATI_API_HOST": "https://stage-server.wati.io",
+              "PUBSUB_PROJECT_ID": "wati-prod",
+              "PUBSUB_SUBSCRIPTION_NAME": "mt-stage-Tenants-wati-CAPI-subscription",
+              "LOG_LEVEL": "debug",
+              "CAPI_QUEUE_SIZE": "100",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_CONVERSION_TOKEN_PREFIX": "stage-conversion-token",
+              "CONVERSION_TOKEN_CACHE_TTL": "100",
+              "SECURE_REQUEST_KEY": "",
+              "SECURE_REQUEST_TIME_VALIDITY": "300"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "JWT_SECRET",
+                "secret": "stage_JWT_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:JWT_SECRET>"
+              },
+              {
+                "name": "SYSTEM_MONGO_URL",
+                "secret": "stage_Public_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_MONGO_URL>"
+              },
+              {
+                "name": "USER_MONGO_URL",
+                "secret": "stage_CAMPAIGN_SERVICE_MONGO_URL",
+                "version": "latest",
+                "currentValue": "<masked:USER_MONGO_URL>"
+              },
+              {
+                "name": "ENCRYPTED_KEY",
+                "secret": "ENCRYPTED_KEY",
+                "version": "latest",
+                "currentValue": "<masked:ENCRYPTED_KEY>"
+              },
+              {
+                "name": "FACEBOOK_MARKETING_API_TOKEN",
+                "secret": "stage_FACEBOOK_MARKETING_API_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_MARKETING_API_TOKEN>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "st-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "__APP_VERSION__": "0.0.1",
+              "REDIS_URL": "10.85.192.12:6379",
+              "REDIS_CAMPAIGN_METRICS_PREFIX": "facebook-oauth:",
+              "REDIS_FACEBOOK_OAUTH_TOKEN_PREFIX": "campaign-metrics:",
+              "EXPORT_AD_CONTACT_URL_EXPIRATION_SECOND": "3600",
+              "CAMPAIGN_METRICS_EXPIRATION_SECOND": "3600",
+              "TENANT_SERVICE_API_HOST": "https://prod-tenant-service-pkydsbi3bq-uw.a.run.app",
+              "FACEBOOK_GRAPH_API_HOST": "https://graph.facebook.com",
+              "CONNECT_USER_DB_DIRECTLY": "false",
+              "EXPORT_AD_CONTACT_BUCKET_NAME": "prod-campaign-bucket",
+              "NODE_ENV": "production",
+              "USER_MANAGER_API_HOST": "https://prod-user-manager-pkydsbi3bq-uw.a.run.app",
+              "GCP_PROJECT_ID": "wati-prod-us",
+              "PUBSUB_PROJECT_ID": "wati-prod",
+              "PUBSUB_SUBSCRIPTION_NAME": "mt-prod-Tenants-wati-CAPI-subscription",
+              "LOG_LEVEL": "debug",
+              "WATI_API_HOST": "https://live-mt-server.wati.io",
+              "CAPI_QUEUE_SIZE": "100",
+              "REDIS_HOST": "10.85.192.12",
+              "REDIS_PORT": "6379",
+              "REDIS_CONVERSION_TOKEN_PREFIX": "prod-conversion-token",
+              "CONVERSION_TOKEN_CACHE_TTL": "3600",
+              "SECURE_REQUEST_TIME_VALIDITY": "300",
+              "SECURE_REQUEST_KEY": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "JWT_SECRET",
+                "secret": "prod_JWT_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:JWT_SECRET>"
+              },
+              {
+                "name": "SYSTEM_MONGO_URL",
+                "secret": "prod_DEFAULT_DB",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_MONGO_URL>"
+              },
+              {
+                "name": "USER_MONGO_URL",
+                "secret": "prod_CAMPAIGN_SERVICE_MONGO_URL",
+                "version": "latest",
+                "currentValue": "<masked:USER_MONGO_URL>"
+              },
+              {
+                "name": "FACEBOOK_MARKETING_API_TOKEN",
+                "secret": "prod_FACEBOOK_MARKETING_API_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_MARKETING_API_TOKEN>"
+              },
+              {
+                "name": "ENCRYPTED_KEY",
+                "secret": "ENCRYPTED_KEY",
+                "version": "latest",
+                "currentValue": "<masked:ENCRYPTED_KEY>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

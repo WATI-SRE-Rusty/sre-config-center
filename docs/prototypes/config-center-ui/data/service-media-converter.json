@@ -1,0 +1,53 @@
+{
+  "name": "media-converter",
+  "deploymentType": "Cloud Run",
+  "owner": "Core Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "GIN_MODE": "release"
+            }
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "GIN_MODE": "release"
+            }
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "GIN_MODE": "release"
+            }
+          }
+        }
+      },
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "GIN_MODE": "release"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

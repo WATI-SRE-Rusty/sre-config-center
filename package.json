@@ -1,0 +1,17 @@
+{
+  "name": "config-center-ui-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:ui-fixtures": "node scripts/generate-config-center-ui-fixtures.mjs",
+    "serve:config-center-ui": "node scripts/serve-config-center-ui-prototype.mjs",
+    "screenshot:config-center-ui": "node scripts/screenshot-config-center-ui-prototype.mjs",
+    "test": "node --test tests/scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1"
+  }
+}

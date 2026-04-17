@@ -1,0 +1,173 @@
+{
+  "name": "hubspot-backend",
+  "deploymentType": "Cloud Run",
+  "owner": "Integration Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings__DatabaseName": "wati_dev_hubspot_db",
+              "AppSettings__SecureRequestKey": "",
+              "AppSettings__WatiBackendUrl": "https://mt-dev-integration-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__MongoDB",
+                "secret": "dev_Inner_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__MongoDB>"
+              },
+              {
+                "name": "AppSettings__AppSecret",
+                "secret": "dev-hubspot-backend_AppSettings__AppSecret",
+                "version": "latest",
+                "currentValue": "<masked:AppSettings__AppSecret>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings__DatabaseName": "wati_dev_hubspot_db",
+              "AppSettings__SecureRequestKey": "",
+              "AppSettings__WatiBackendUrl": "https://mt-dev-gke-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__MongoDB",
+                "secret": "dev_Inner_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__MongoDB>"
+              },
+              {
+                "name": "AppSettings__AppSecret",
+                "secret": "mt-dev-hubspot-backend_AppSettings__AppSecret",
+                "version": "latest",
+                "currentValue": "<masked:AppSettings__AppSecret>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "mt-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings__DatabaseName": "wati_stage_hubspot_db",
+              "AppSettings__SecureRequestKey": "",
+              "AppSettings__WatiBackendUrl": "https://stage-server.wati.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__MongoDB",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__MongoDB>"
+              },
+              {
+                "name": "AppSettings__AppSecret",
+                "secret": "mt-stage-hubspot-backend_AppSettings__AppSecret",
+                "version": "latest",
+                "currentValue": "<masked:AppSettings__AppSecret>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings__DatabaseName": "eu_prod_hubspot_db",
+              "AppSettings__WatiBackendUrl": "https://eu-api.wati.io",
+              "AppSettings__SecureRequestKey": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__MongoDB",
+                "secret": "eu-prod-cloud-run-DB-URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__MongoDB>"
+              },
+              {
+                "name": "AppSettings__AppSecret",
+                "secret": "eu-prod-hubspot-backend-AppSettings__AppSecret",
+                "version": "latest",
+                "currentValue": "<masked:AppSettings__AppSecret>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings__DatabaseName": "wati_prod_hubspot_db",
+              "AppSettings__SecureRequestKey": "",
+              "AppSettings__WatiBackendUrl": "https://live-mt-server.wati.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__MongoDB",
+                "secret": "hubspot_db_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__MongoDB>"
+              },
+              {
+                "name": "AppSettings__AppSecret",
+                "secret": "mt-prod-hubspot-backend_AppSettings__AppSecret",
+                "version": "latest",
+                "currentValue": "<masked:AppSettings__AppSecret>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings_DatabaseName": "wati_prod_hubspot_db"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__ObSheetDBCluster",
+                "secret": "prod_non-critical-prod-service-only_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__ObSheetDBCluster>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,3359 @@
+{
+  "name": "cloud-api-waba-cloud-setup",
+  "deploymentType": "Cloud Run",
+  "owner": "Core Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "mt-dev-analytics",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-analytics",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-analytics.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-analytics-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-analytics-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "BILLING_SERVICE": "https://mt-dev-analytics-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "SECURE_REQUEST_KEY": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-analytics_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-analytics_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-analytics_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-api",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-api",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-api.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-api-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-api-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-api-billing.clare.ai"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-api_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-api_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-api_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-automation",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-automation",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-automation.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-automation-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-automation-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-automation-billing.clare.ai"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-automation_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-automation_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-automation_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-billing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-billing",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-billing.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-billing-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-billing-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "122094305744554968",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-billing-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "mt-dev-billing_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-billing_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-billing_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "mt-dev-billing_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-billing_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "mt-dev-billing_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-broadcast",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-broadcast",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-broadcast.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-broadcast-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-broadcast-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "ENV": "GKE",
+              "BILLING_SERVICE": "https://mt-dev-broadcast-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "SECURE_REQUEST_KEY": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-broadcast_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-broadcast_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-broadcast_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev-api_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-contact",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-contact",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-contact.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-contact-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-contact-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "BILLING_SERVICE": "https://mt-dev-contact-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "SECURE_REQUEST_KEY": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "mt-dev-contact__SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "mt-dev-contact__SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-contact_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-contact_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "mt-dev-contact__FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-contact_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-inbox",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-inbox",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-inbox.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-inbox-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-inbox-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "BILLING_SERVICE": "https://mt-dev-inbox-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "SECURE_REQUEST_KEY": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "mt-dev-inbox_waba-cloud-setup_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-inbox_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-inbox_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "mt-dev-inbox_waba-cloud-setup_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-inbox_waba-cloud-setup_DB_BILLING_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-integration",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-integration",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-integration.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-integration-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-integration-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-integration-billing.clare.ai",
+              "ENV": "GKE",
+              "OVERRIDE_WABA_WEBHOOK": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-integration_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-integration_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-integration_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev-api_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-onboarding",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-onboarding",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-onboarding.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-onboarding-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-onboarding-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "122098883505026370",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-onboarding-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "ENV": "DEV"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "mt-dev-onboarding_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-onboarding_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-onboarding_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "mt-dev-onboarding_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-onboarding_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "mt-dev-onboarding_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-onboarding-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev-onboarding-STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-pricing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-pricing",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-pricing.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-pricing-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-pricing-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-pricing-billing.clare.ai"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-pricing_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-pricing_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-pricing_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "mt-dev-pricing-cloud-api-waba-cloud-setupST_DB_TENANT_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-shopify",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-shopify",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-shopify.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-shopify-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-shopify-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-shopify-billing.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "https://mt-dev-shopify-cloud-api-waba-webhook-7hnz7cqujq-as.a.run.app/api/v1/webhook",
+              "CLOUD_API_URL": "https://graph.facebook.com/v22.0"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-shopify_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-shopify_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "mt-dev-shopify-ST_DB_TENANT_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-shopify_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-shopify-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-template",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-dev-template",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-dev-template.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-template-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-template-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-template-billing.clare.ai",
+              "SYSTEM_USER_ID": "778344010324292",
+              "OVERRIDE_WABA_WEBHOOK": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "mt-dev-template-cloud-api-waba-cloud-setup_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "mt-dev-template-cloud-api-waba-cloud-setup_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-dev-template_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-template_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "mt-dev-template-cloud-api-waba-cloud-setup-FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev-template_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "mt-dev-template-ST_DB_TENANT_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CLOUD_API_URL": "https://graph.facebook.com/v22.0",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-dev-client-wati-billing-service.clare.ai",
+              "VERSION": "EBD",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-dev-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "MT_FRONTEND_URL": "https://mt-dev-gke.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-dev-gke-server.watiapp.io",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "MAX_TIMEOUT": "60000",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "PROVISION_MODE": "Auto",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "ENV": "GKE"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-dev_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt_dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "dev_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev-api_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-dev-cloud-api",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "steve.ng@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://dev-refresh-status.watiapp.io/",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "dev_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-dev-onprem",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "ON_PREM",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "steve.ng@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://dev-refresh-status.watiapp.io/",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "dev_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "mt-qa-mock",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-qa",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-qa-mock.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-qa-mock-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-qa-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-qa-mock-billing.clare.ai"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "mt-qa-mock_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "mt-qa-mock_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-qa_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-qa-mock_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "mt-qa-mock_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-qa-mock_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-qa",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "PROVISION_MODE": "Auto",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "MAX_TIMEOUT": "60000",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI mt-qa",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_NAMESPACE_COLUMN": "U",
+              "MT_FRONTEND_URL": "https://mt-qa.watiapp.io",
+              "MT_BACKEND_URL": "https://mt-qa-server.watiapp.io",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-qa-refresh-status-7hnz7cqujq-as.a.run.app",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "VERSION": "EBD",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-qa-billing.clare.ai",
+              "ET_FRONTEND_URL": "https://mt-qa-dedicated.watiapp.io",
+              "ET_BACKEND_URL": "https://mt-qa-dedicated-server.watiapp.io",
+              "VERIFY_TOKEN": "",
+              "OVERRIDE_WABA_WEBHOOK": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "dev_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "dev_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "dev_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "dev_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "dev_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "dev_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "mt-qa_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-qa_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "dev_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_dev_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "mt-qa_BILLING_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ET_DB_TENANT_URI",
+                "secret": "mt-qa-cloud-api-waba-cloud-setup_ET_DB_TENANT_URI",
+                "version": "latest",
+                "currentValue": "<masked:ET_DB_TENANT_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "mt-qa_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-stage-refresh-status-2sxaovleia-as.a.run.app",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "WATI_STATE_REFRESH_INTERVAL": "1",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "SLACK_WATI_ONBOADING_EMAIL": "errors_mt_cloud_api-aaaakv7mc254gjijq62v3hrybq@wati-io.slack.com",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "REDIS_URL": "redis://10.94.105.179:6379",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "WATI Onboarding - MT - Stage",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "MAX_TIMEOUT": "60000",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD",
+              "ENDPOINT_PROTECTION": "false",
+              "MT_FRONTEND_URL": "https://stage.wati.io",
+              "MT_BACKEND_URL": "https://stage-server.wati.io",
+              "SECURE_REQUEST_KEY": "",
+              "BILLING_SERVICE": "https://mt-stage-client-wati-billing-service.clare.ai",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "ENV": "STAGING"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "stage_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "stage_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "stage_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "stage_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "stage_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "stage_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "stage_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "stage_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "stage_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "stage_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "stage_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "stage_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "stage_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "mt_stage_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "stage_MT_BILLING_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "stage_ST_DB_TENANT_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "stage_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-stage_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-stage-cloud-api",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "steve.ng@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "1084747596224139",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "MAX_TIMEOUT": "60000",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://stage-refresh-status.watiapp.io",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD",
+              "REDIS_URL": "redis://10.47.208.3:6379"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "stage_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "stage_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "stage_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "stage_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "stage_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "stage_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "stage_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "stage_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "stage_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "stage_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "stage_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "stage_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "stage_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "stage_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-stage-onprem",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "steve.ng@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "1084747596224139",
+              "WATI_STATE_REFRESH_INTERVAL": "10",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "SLACK_WATI_ONBOADING_EMAIL": "o9x0g4v9o7t1u9x3@clare-ai.slack.com",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "MAX_TIMEOUT": "60000",
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://stage-refresh-status.watiapp.io",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "ENDPOINT_PROTECTION": "false",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD",
+              "REDIS_URL": "redis://10.47.208.3:6379"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "stage_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "stage_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "stage_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "stage_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "stage_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "stage_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "stage_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "stage_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "stage_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "stage_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "stage_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "stage_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "stage_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "stage_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://eu-prod-refresh-status-62261052047.europe-west1.run.app",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "WATI_STATE_REFRESH_INTERVAL": "1",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "SLACK_WATI_ONBOADING_EMAIL": "errors_mt_cloud_api-aaaakv7mc254gjijq62v3hrybq@wati-io.slack.com",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "REDIS_URL": "redis://10.116.224.100:6379",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "MAX_TIMEOUT": "60000",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD",
+              "ENDPOINT_PROTECTION": "false",
+              "MT_FRONTEND_URL": "https://eu.wati.io",
+              "MT_BACKEND_URL": "https://eu-api.wati.io",
+              "BILLING_SERVICE": "https://eu-client-wati-billing-service.clare.ai",
+              "SECURE_REQUEST_KEY": "",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "",
+              "SYSTEM_USER_ID": "",
+              "SYSTEM_USER_TOKEN": "",
+              "OVERRIDE_WABA_WEBHOOK": "https://eu-prod-cloud-api-waba-webhook-62261052047.europe-west1.run.app/api/v1/webhook",
+              "ENV": "EU-PROD"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "eu_prod_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "prod_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "eu_prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "prod_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "eu-prod_waba-cloud-setup_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "eu-prod-cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "prod_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "prod_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "eu_prod_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "eu_prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "prod_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "prod_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "EU_DB_TRIAL",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "eu_prod_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "eu-prod-cloud-run-billing-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "eu-prod_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://mt-prod-refresh-status-2sxaovleia-as.a.run.app",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "cj@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "WATI_STATE_REFRESH_INTERVAL": "1",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "SLACK_WATI_ONBOADING_EMAIL": "errors_mt_cloud_api-aaaakv7mc254gjijq62v3hrybq@wati-io.slack.com",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "REDIS_URL": "redis://10.116.224.37:6379",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "MAX_TIMEOUT": "60000",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD",
+              "ENDPOINT_PROTECTION": "false",
+              "MT_FRONTEND_URL": "https://live.wati.io",
+              "MT_BACKEND_URL": "https://live-mt-server.wati.io",
+              "BILLING_SERVICE": "https://mt-prod-client-wati-billing-service.clare.ai",
+              "SECURE_REQUEST_KEY": "",
+              "OVERRIDE_WABA_WEBHOOK": "",
+              "ENV": "MT-PROD"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "prod_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "prod_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "prod_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "prod_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "prod_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "prod_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "prod_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "prod_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "prod_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "prod_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "prod_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "prod_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "prod_MT_BILLING_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "prod_ST_DB_TENANT_URI",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "prod-waba-setup-VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-prod-cloud-api-waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://prod-refresh-status-uk4ukgre5a-as.a.run.app",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "steve.ng@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "WATI_STATE_REFRESH_INTERVAL": "1",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "SLACK_WATI_ONBOADING_EMAIL": "errors_cloud_api-aaaaibaaavmbnvjjuihzp2xb74@wati-io.slack.com",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "REDIS_URL": "redis://1.2.3.4:6379",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "766218201436960",
+              "MAX_TIMEOUT": "60000",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SYSTEM_USER_ID",
+                "secret": "prod_SYSTEM_USER_ID",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "prod_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "prod_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "SYSTEM_USER_TOKEN",
+                "secret": "prod_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:SYSTEM_USER_TOKEN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "prod_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "prod_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "prod_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "prod_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "prod_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "prod_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "prod_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

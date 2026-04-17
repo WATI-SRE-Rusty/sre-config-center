@@ -1,0 +1,72 @@
+{
+  "name": "astra-llm-service",
+  "deploymentType": "Cloud Run",
+  "owner": "AI Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "dev-astra",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_URL": "redis://10.47.208.3:6379/0"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "OPENAI_API_KEY",
+                "secret": "astra-llm-service__OPENAI_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:OPENAI_API_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "dev-beta-astra",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_URL": "redis://10.47.208.3:6379/1"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "OPENAI_API_KEY",
+                "secret": "astra-llm-service__OPENAI_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:OPENAI_API_KEY>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "qa-astra",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_URL": "redis://10.47.208.3:6379/2"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "OPENAI_API_KEY",
+                "secret": "astra-llm-service__OPENAI_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:OPENAI_API_KEY>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": []
+  }
+}

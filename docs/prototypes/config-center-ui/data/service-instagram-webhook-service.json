@@ -1,0 +1,595 @@
+{
+  "name": "instagram-webhook-service",
+  "deploymentType": "Cloud Run",
+  "owner": "Channel Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "mt-dev-analytics",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "info",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "mt-dev-analytics-Instagram",
+              "ENVIRONMENT": "mt-dev-analytics",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "MT_API_HOST": "https://mt-dev-analytics-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-analytics-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-analytics-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-api",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "info",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "mt-dev-api-Instagram",
+              "ENVIRONMENT": "mt-dev-api",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "https://mt-dev-api-message-retry.watiapp.io",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "1159861141579404",
+              "MESSAGE_RETRY_FORCE_RETRY": "false",
+              "MT_API_HOST": "https://mt-dev-api-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "instagram-webhook-service_MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-billing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "SECURE_REQUEST_KEY": "",
+              "ENVIRONMENT": "mt-dev-billing",
+              "DB_NAME": "mt-dev-billing-Instagram",
+              "SERVER_PORT": "8080",
+              "LOG_LEVEL": "info",
+              "FACEBOOK_APP_ID": "1159861141579404"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-contact",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "SECURE_REQUEST_KEY": "",
+              "ENVIRONMENT": "mt-dev-contact",
+              "DB_NAME": "mt-dev-contact-Instagram",
+              "SERVER_PORT": "8080",
+              "LOG_LEVEL": "info",
+              "FACEBOOK_APP_ID": "432684772352264",
+              "MT_API_HOST": "https://mt-dev-contact-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-contact-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-contact-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "DB_ADDRESS",
+                "secret": "dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-inbox",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "SECURE_REQUEST_KEY": "",
+              "ENVIRONMENT": "mt-dev-inbox",
+              "DB_NAME": "mt-dev-inbox-Instagram",
+              "SERVER_PORT": "8080",
+              "LOG_LEVEL": "info",
+              "FACEBOOK_APP_ID": "432684772352264",
+              "MT_API_HOST": "https://mt-dev-inbox-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-inbox-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-inbox-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-inbox-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-onboarding",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "SECURE_REQUEST_KEY": "",
+              "ENVIRONMENT": "mt-dev-onboarding",
+              "DB_NAME": "mt-dev-onboarding-Instagram",
+              "SERVER_PORT": "8080",
+              "LOG_LEVEL": "info",
+              "FACEBOOK_APP_ID": "1159861141579404"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-shopify",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "SECURE_REQUEST_KEY": "",
+              "ENVIRONMENT": "mt-dev-shopify",
+              "DB_NAME": "mt-dev-shopify-Instagram",
+              "SERVER_PORT": "8080",
+              "LOG_LEVEL": "info",
+              "FACEBOOK_APP_ID": "432684772352264",
+              "MT_API_HOST": "https://mt-dev-shopify-server.watiapp.io",
+              "ENABLE_WEBHOOK_GATEWAY": "true",
+              "WEBHOOK_GATEWAY_URI": "https://mt-dev-shopify-webhook-gateway.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-shopify-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-shopify-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-shopify-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "SECURE_REQUEST_KEY": "",
+              "ENVIRONMENT": "mt-dev",
+              "DB_NAME": "mt-dev-Instagram",
+              "SERVER_PORT": "8080",
+              "LOG_LEVEL": "info",
+              "FACEBOOK_APP_ID": "1159861141579404",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "https://message-retry.watiapp.io",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "MT_API_HOST": "https://mt-dev-gke-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "mt-dev-instagram-webhook-service_MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "mt-qa-mock",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "info",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "mt-qa-mock-Instagram",
+              "ENVIRONMENT": "mt-qa-mock",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "FACEBOOK_API_VERSION": "v21.0",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "872663558310089",
+              "MESSAGE_RETRY_FORCE_RETRY": "true",
+              "MT_API_HOST": "https://mt-qa-mock-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-qa-mock-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "instagram-webhook-service_MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-qa",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "info",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "mt-qa-Instagram",
+              "ENVIRONMENT": "mt-qa",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.47.208.3:6379",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "https://mt-qa-message-retry.watiapp.io",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "1159861141579404",
+              "MESSAGE_RETRY_FORCE_RETRY": "true",
+              "MT_API_HOST": "https://mt-qa-server.watiapp.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "mt-dev-instagram-webhook-service-DB_ADDRESS",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-dev-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "instagram-webhook-service_MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "info",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "mt-stage-Instagram",
+              "ENVIRONMENT": "mt-stage",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.94.105.179:6379",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "http://message-retry.wati.svc.cluster.local:8080",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "1084747596224139",
+              "MT_API_HOST": "https://stage-server.wati.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-stage-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-stage-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "mt-stage-MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "error",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "eu-prod-Instagram",
+              "ENVIRONMENT": "eu-prod",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.116.224.100:6379",
+              "MT_PROD_HOST": "https://eu-api.wati.io",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "https://eu-message-retry.wati.io",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "249024343461757",
+              "MT_API_HOST": "https://eu-api.wati.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "eu-prod-cloud-run-DB-URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "eu-prod-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "eu-prod-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "eu-prod-instagram-webhook-service-MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "error",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "mt-prod-Instagram",
+              "ENVIRONMENT": "mt-prod",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.116.224.37:6379",
+              "MT_PROD_HOST": "https://live-mt-server.wati.io",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "https://message-retry.wati.io",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "249024343461757",
+              "MT_API_HOST": "https://live-mt-server.wati.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "prod_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "mt-prod-instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "mt-prod-instagram-webhook-service-FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "mt-prod-instagram-webhook-service-MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

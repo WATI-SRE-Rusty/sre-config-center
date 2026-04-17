@@ -1,0 +1,1454 @@
+{
+  "name": "cloud-api-waba-webhook",
+  "deploymentType": "Cloud Run",
+  "owner": "Core Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "mt-dev-analytics",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "WHATSAPP_SERVICE_TYPE": "http",
+              "WHATSAPP_SERVICE_URL": "https://mt-dev-analytics-whatsapp-service.watiapp.io",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WCI_GATE_NAME": "mt-dev-analytics-wci-route",
+              "WCI_SERVICE_URL": "https://wci-3d62q5zcma-uc.a.run.app/webhook-wci",
+              "REDIS_SCHEME": "redis",
+              "LOG_LEVEL": "debug",
+              "REDIS_AUTH": "",
+              "REDIS_PORT": "6379",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-analytics_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-analytics_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-analytics_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-api",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-api_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt-dev-api_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-api_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-api_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-automation",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-automation_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-billing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_SCHEME": "redis",
+              "REDIS_AUTH": "",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache",
+              "OVERRIDE_WABA_WEBHOOK": "https://mt-dev-billing-cloud-api-waba-webhook-454661847059.asia-southeast1.run.app/api/v1/webhook"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-billing_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "mt_dev_billing_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-billing_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-billing-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-broadcast",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_SCHEME": "redis",
+              "REDIS_AUTH": "",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-broadcast_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-contact",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "LOG_LEVEL": "debug",
+              "WCI_SERVICE_URL": "https://wci-3d62q5zcma-uc.a.run.app/webhook-wci",
+              "WCI_GATE_NAME": "mt-dev-contact-wci-route",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_URL": "https://mt-dev-contact-whatsapp-service.watiapp.io",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-contact_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "mt-dev-contact__APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_SERVER_SECRET_KEY",
+                "secret": "mt-dev-contact_STATSIG_SERVER_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_SERVER_SECRET_KEY>"
+              },
+              {
+                "name": "WCI_TOKEN",
+                "secret": "mt-dev-contact-WCI_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:WCI_TOKEN>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-contact_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-contact_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-inbox",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "LOG_LEVEL": "debug",
+              "WCI_SERVICE_URL": "https://wci-3d62q5zcma-uc.a.run.app/webhook-wci",
+              "WCI_GATE_NAME": "mt-dev-inbox-wci-route",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_URL": "https://mt-dev-inbox-whatsapp-service.watiapp.io",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-inbox_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "mt-dev-inbox_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_SERVER_SECRET_KEY",
+                "secret": "mt-dev-inbox_STATSIG_SERVER_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_SERVER_SECRET_KEY>"
+              },
+              {
+                "name": "WCI_TOKEN",
+                "secret": "mt-dev-inbox-WCI_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:WCI_TOKEN>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-inbox_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-inbox_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-integration",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-integration_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-onboarding",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_SCHEME": "redis",
+              "REDIS_AUTH": "",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache",
+              "OVERRIDE_WABA_WEBHOOK": "https://mt-dev-onboarding-cloud-api-waba-webhook-454661847059.asia-southeast1.run.app/api/v1/webhook"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-onboarding_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "mt-dev-onboarding_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-onboarding_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-onboarding_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-pricing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-pricing_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-shopify",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-shopify-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "OVERRIDE_WABA_WEBHOOK": "https://mt-dev-shopify-cloud-api-waba-webhook-454661847059.asia-southeast1.run.app/api/v1/webhook",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_URL": "https://mt-dev-shopify-whatsapp-service.watiapp.io",
+              "WHATSAPP_SERVICE_TYPE": "http",
+              "LOG_LEVEL": "debug"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-shopify_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt-dev-shopify_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt-dev-RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-dev-shopify_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-dev-shopify_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-template",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_PORT": "6379",
+              "REDIS_SCHEME": "redis",
+              "REDIS_AUTH": "",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-template-waba-webohok-wati-route-cache",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "AXIOS_TIMEOUT_MS": "40000",
+              "DD_ENV": "mt-dev-template",
+              "DD_SITE": "us5.datadoghq.com",
+              "ENABLE_WHATSAPP_SERVICE": "false",
+              "MESSAGES_BATCH_INSERT_SIZE": "20",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "2",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "10",
+              "RETRY_RAW_WEBHOOK_MESSAGE_FORCE_RETRY": "false",
+              "RETRY_RAW_WEBHOOK_MESSAGE_RETRY_LIMIT": "15",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-dev-template_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt_dev_template_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "DEV-datadog-api-key",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt_dev_template_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt-dev-RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt_dev_template_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "DD_ENV": "mt-dev",
+              "DD_SITE": "us5.datadoghq.com",
+              "MESSAGES_BATCH_INSERT_SIZE": "20",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "2",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "10",
+              "REDIS_SCHEME": "redis",
+              "REDIS_AUTH": "",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-dev-waba-webohok-wati-route-cache",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "RETRY_RAW_WEBHOOK_MESSAGE_FORCE_RETRY": "false",
+              "AXIOS_TIMEOUT_MS": "40000",
+              "RETRY_RAW_WEBHOOK_MESSAGE_RETRY_LIMIT": "15",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_URL": "http://10.148.0.11:8080",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "mt_dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt-dev-RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "dev-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt_dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "DEV-datadog-api-key",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-dev",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "MT_WEBHOOK_URL": "https://mt-dev-cloud-api-waba-webhook-7hnz7cqujq-as.a.run.app",
+              "CSM_EMAIL": "test@clare.ai",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "dev-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_SCHEME": "redis",
+              "REDIS_AUTH": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "dev_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "dev_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "dev_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "st_dev_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "dev-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "mt-qa",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://dev-cloud-api-webhook-silo.watiapp.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://dev-template-category-migration-7hnz7cqujq-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "5",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "2",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "REDIS_URL": "redis://10.47.208.3:6379",
+              "REDIS_SCHEME": "redis",
+              "DD_SITE": "us5.datadoghq.com",
+              "DD_ENV": "mt-qa",
+              "WHATSAPP_SERVICE_URL": "https://mt-qa-whatsapp-service.watiapp.io",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "dev_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "mt-qa_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "dev_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "dev_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt-qa_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "mt-qa_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "DEV-datadog-api-key",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "mt-qa_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://prod-cloud-api-webhook-silo.wati.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://prod-template-category-migration-uk4ukgre5a-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-stage-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.94.105.179",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "MESSAGES_BATCH_INSERT_SIZE": "20",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "10",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "2",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "DD_SITE": "us5.datadoghq.com",
+              "DD_ENV": "mt-stage",
+              "AXIOS_TIMEOUT_MS": "40000",
+              "RETRY_RAW_WEBHOOK_MESSAGE_RETRY_LIMIT": "15",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_URL": "http://10.148.0.11:8080",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_URI",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "stage_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "stage_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "stage_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt_stage_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "stage-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "stage-cloud-api-waba-webhook-MT_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "mt-stage-DD_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-sg-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "MT_WEBHOOK_URL": "https://mt-stage-cloud-api-waba-webhook-2sxaovleia-as.a.run.app",
+              "TEMPLATE_PROCESS_URL": "https://stage-cloud-api-webhook-silo.watiapp.io",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "stage-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.94.105.179",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "APP_SECRET",
+                "secret": "stage_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "stage_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "stage_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "stage_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "stage_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "stage-st-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "MT_WEBHOOK_URL": "https://mt-stage-cloud-api-waba-webhook-2sxaovleia-as.a.run.app",
+              "TEMPLATE_PROCESS_URL": "https://stage-cloud-api-webhook-silo.watiapp.io",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "stage-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.47.208.3",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "APP_SECRET",
+                "secret": "stage_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "stage_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "stage_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "stage_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "stage_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "stage-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://prod-cloud-api-webhook-silo.wati.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://prod-template-category-migration-uk4ukgre5a-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "eu-prod-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.116.224.100",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "50",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "10",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "RAW_WEBHOOK_MESSAGE_POLL_UPDATE_CONCURRENT_LIMIT": "1",
+              "DD_SITE": "us5.datadoghq.com",
+              "DD_ENV": "eu-prod",
+              "MESSAGES_BATCH_INSERT_SIZE": "20",
+              "AXIOS_TIMEOUT_MS": "40000",
+              "RETRY_RAW_WEBHOOK_MESSAGE_RETRY_LIMIT": "15",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_URL": "http://10.132.0.83:8080",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_URI",
+                "secret": "eu-prod-cloud-run-DB-URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "eu_prod_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "eu_prod_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt_prod_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "eu-prod-cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "mt-prod-cloud-api-waba-webhook-DD_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "eu-prod-cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://prod-cloud-api-webhook-silo.wati.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://prod-template-category-migration-uk4ukgre5a-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "mt-prod-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.116.224.37",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "50",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "10",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "RAW_WEBHOOK_MESSAGE_POLL_UPDATE_CONCURRENT_LIMIT": "5",
+              "DD_SITE": "us5.datadoghq.com",
+              "DD_ENV": "mt-prod",
+              "MESSAGES_BATCH_INSERT_SIZE": "20",
+              "AXIOS_TIMEOUT_MS": "40000",
+              "RETRY_RAW_WEBHOOK_MESSAGE_RETRY_LIMIT": "15",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_URL": "http://10.148.0.118:8080",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_URI",
+                "secret": "st-prod_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "prod_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "prod_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "mt_prod_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "prod-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "mt-prod-cloud-api-waba-webhook-DD_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "prod_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-prod-sg",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "MT_WEBHOOK_URL": "https://mt-prod-cloud-api-waba-webhook-2sxaovleia-as.a.run.app",
+              "TEMPLATE_PROCESS_URL": "https://prod-cloud-api-webhook-silo.wati.io",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "prod-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.116.224.28",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "MANAGE_SERVICE_URL": "https://manage-clients.wati.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://prod-template-category-migration-uk4ukgre5a-as.a.run.app/api/v1/migration/single"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "APP_SECRET",
+                "secret": "st-prod-sg_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "st-prod-sg_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "st-prod-sg_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "DB_URI",
+                "secret": "st-prod-sg_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "st-prod-sg_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "st-prod-sg-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "MANAGE_SERVICE_ACCESS_TOKEN",
+                "secret": "prod-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_ACCESS_TOKEN>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://prod-cloud-api-webhook-silo.wati.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://prod-template-category-migration-uk4ukgre5a-as.a.run.app/api/v1/migration/single",
+              "MT_WEBHOOK_URL": "https://mt-prod-cloud-api-waba-webhook-2sxaovleia-as.a.run.app",
+              "MANAGE_SERVICE_URL": "https://manage-clients.wati.io",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "prod-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.85.192.12",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_URI",
+                "secret": "prod_WEBHOOK_PRIVATE_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "prod_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "prod_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "MANAGE_SERVICE_ACCESS_TOKEN",
+                "secret": "central-service-SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_ACCESS_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "PROD_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "prod-cloud-api-waba-webhook-WEBHOOK_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

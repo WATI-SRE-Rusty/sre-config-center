@@ -1,0 +1,114 @@
+{
+  "name": "dead-letter-recovery",
+  "deploymentType": "Cloud Run",
+  "owner": "SRE Platform",
+  "environments": {
+    "dev": [],
+    "stage": [
+      {
+        "name": "mt-qa-mock",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "DeadLetterDb__DatabaseName": "DeadLetterDB",
+              "TenantDb__DatabaseName": "mt-qa-mock-Tenants",
+              "TenantCEDb__DatabaseName": "mt-qa-mock-Tenants"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DeadLetterDb__ConnectionString",
+                "secret": "dead-letter-recovery_db-connection-strings",
+                "version": "latest",
+                "currentValue": "<masked:DeadLetterDb__ConnectionString>"
+              },
+              {
+                "name": "TenantDb__ConnectionString",
+                "secret": "dead-letter-recovery_db-connection-strings",
+                "version": "latest",
+                "currentValue": "<masked:TenantDb__ConnectionString>"
+              },
+              {
+                "name": "TenantCEDb__ConnectionString",
+                "secret": "dead-letter-recovery_db-connection-strings",
+                "version": "latest",
+                "currentValue": "<masked:TenantCEDb__ConnectionString>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "DeadLetterDb__DatabaseName": "DeadLetterDB",
+              "TenantDb__DatabaseName": "mt-stage-Tenants",
+              "TenantCEDb__DatabaseName": "mt-stage-Tenants-ce"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DeadLetterDb__ConnectionString",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DeadLetterDb__ConnectionString>"
+              },
+              {
+                "name": "TenantDb__ConnectionString",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:TenantDb__ConnectionString>"
+              },
+              {
+                "name": "TenantCEDb__ConnectionString",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:TenantCEDb__ConnectionString>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "DeadLetterDb__DatabaseName": "DeadLetterDB",
+              "TenantDb__DatabaseName": "mt-prod-Tenants",
+              "TenantCEDb__DatabaseName": "mt-prod-Tenants-ce"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DeadLetterDb__ConnectionString",
+                "secret": "stage_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:DeadLetterDb__ConnectionString>"
+              },
+              {
+                "name": "TenantDb__ConnectionString",
+                "secret": "prod_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:TenantDb__ConnectionString>"
+              },
+              {
+                "name": "TenantCEDb__ConnectionString",
+                "secret": "prod_Cloud_API_DB_URI_CE",
+                "version": "latest",
+                "currentValue": "<masked:TenantCEDb__ConnectionString>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

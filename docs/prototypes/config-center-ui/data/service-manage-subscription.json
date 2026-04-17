@@ -1,0 +1,883 @@
+{
+  "name": "manage-subscription",
+  "deploymentType": "Cloud Run",
+  "owner": "Billing Platform",
+  "environments": {
+    "dev": [
+      {
+        "name": "mt-dev-analytics",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati-analytics-test",
+              "DB_NAME": "mt-dev-analytics-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-analytics-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1brzQBFyA3u4jO2G_SZ1mf5C9urPz7qc-mf07qPJ4vlo"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-analytics_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-analytics-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-api",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-api-test",
+              "DB_NAME": "mt-dev-api-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-api-manage-subscription-7hnz7cqujq-as.a.run.app"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-api_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-api-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "mt-dev-api_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-automation",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-automation-test",
+              "DB_NAME": "mt-dev-automation-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-automation-manage-subscription-7hnz7cqujq-as.a.run.app"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-automation_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-automation-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "mt-dev-automation_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-billing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-billing-test",
+              "DB_NAME": "mt-dev-billing-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-billing-manage-subscription-7hnz7cqujq-as.a.run.app"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-billing_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-billing-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "mt-dev-billing_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-broadcast",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-broadcast-test",
+              "DB_NAME": "mt-dev-broadcast-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-broadcast-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1jcfkLH_TFQ0yN86ZEKnChiYx_EQBtEVosmc8uvrQT1Y"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-broadcast_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-broadcast-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-contact",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-contact-test",
+              "DB_NAME": "mt-dev-contact-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-contact-manage-subscription-7hnz7cqujq-as.a.run.app"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-contact_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-contact-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "mt-dev-contact_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-inbox",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-inbox-test",
+              "DB_NAME": "mt-dev-inbox-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-inbox-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1T7dNY2mptcODDNtycsBvKMnn-mAvT5f16SFScJ1wUFs"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-inbox_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-inbox-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-integration",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-integration-test",
+              "DB_NAME": "mt-dev-integration-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-integration-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1EggoRSAXgP4QdIcTcSY2x_C3jZbnroGLxXp00hD9uaA"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-integration_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-integration-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-onboarding",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati-dev-local-test",
+              "DB_NAME": "mt-dev-onboarding-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-onboarding-manage-subscription-7hnz7cqujq-as.a.run.app"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-onboarding_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-onboarding-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "mt-dev-onboarding_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-pricing",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-growth-test",
+              "DB_NAME": "mt-dev-pricing-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-pricing-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1FU_YVluh_ixOowTdAWn6K6PzZY3rMFxOuDl8ri2-W7g"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-pricing_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-pricing-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-shopify",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-shopify-test",
+              "DB_NAME": "mt-dev-shopify-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-shopify-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1gGfnxE5z1YP8-_IqGvziGszR6O7iTjBYnqK6DsTXkOE"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-shopify_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-shopify-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-dev-template",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "mt-dev-template-test",
+              "DB_NAME": "mt-dev-template-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-dev-template-manage-subscription-7hnz7cqujq-as.a.run.app"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-dev-template_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-dev-template-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "mt-dev-template_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-dev",
+        "sources": {
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              },
+              {
+                "name": "CHARGEBEE_SITE",
+                "secret": "CHARGEBEE_SITE",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_SITE>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "CHARGEBEE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "MANAGE_SERVICE_URL",
+                "secret": "MANAGE_SERVICE_URL",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_URL>"
+              },
+              {
+                "name": "DB_NAME",
+                "secret": "dev_MANAGE_SUB_DB_NAME",
+                "version": "latest",
+                "currentValue": "<masked:DB_NAME>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "stage": [
+      {
+        "name": "mt-qa",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati-dev2-test",
+              "DB_NAME": "mt-qa-Tenants",
+              "MANAGE_SERVICE_URL": "https://mt-qa-manage-subscription-7hnz7cqujq-as.a.run.app",
+              "SHEET_ID": "1Kjtmky2DpTfy_x23wQwkwV44QY7iTBxUHycb16kskDU"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "dev_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_mt-qa_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "dev2_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "mt-qa-pricing-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "st-stage",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati-staging-test"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_NAME",
+                "secret": "stage_MANAGE_SUB_DB",
+                "version": "latest",
+                "currentValue": "<masked:DB_NAME>"
+              },
+              {
+                "name": "SHEET_ID",
+                "secret": "BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              },
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "stage_SYSTEM_USER_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "MONGO_CONNECTION_STRING_manage-subscription",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "stage-central-service-SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "stage_CHARGEBEE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              },
+              {
+                "name": "MANAGE_SERVICE_URL",
+                "secret": "stage_MANAGE_SERVICE_URL",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_URL>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "stage_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "prod": [
+      {
+        "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati",
+              "MANAGE_SERVICE_URL": "https://eu-prod-manage-subscription-62261052047.europe-west1.run.app/api/centralService",
+              "DB_NAME": "eu-prod-Tenants"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SHEET_ID",
+                "secret": "eu_prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "eu-prod-cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "eu_prod_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "prod_MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "eu-prod-pricing-service-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "mt-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati",
+              "MANAGE_SERVICE_URL": "https://mt-prod-mt-manage-clients.wati.io/api/centralService",
+              "DB_NAME": "mt-prod-Tenants"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SHEET_ID",
+                "secret": "prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "prod_Cloud_API_DB_URI",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "prod_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "prod_MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "prod-pricing-service-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

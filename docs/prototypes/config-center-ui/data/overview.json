@@ -1,0 +1,14 @@
+{
+  "health": {
+    "pendingRequests": 6,
+    "openDrift": 2,
+    "failedActions": 1,
+    "recentAccessEvents": 4
+  },
+  "assets": {
+    "managedServices": 11,
+    "totalEnvironments": 127,
+    "configSources": 227,
+    "secretManagedItems": 760
+  }
+}
