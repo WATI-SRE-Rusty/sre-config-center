@@ -23,7 +23,7 @@ Figures below are PNG exports from that prototype (regenerate with `npm run scre
 
 ## 2. Product Navigation
 
-Config Center uses **six** top-level navigation areas rendered in a fixed left sidebar:
+Config Center uses **five** top-level navigation areas rendered in a fixed left sidebar:
 
 | Key | Label | Icon | Badge |
 |-----|-------|------|-------|
@@ -32,7 +32,6 @@ Config Center uses **six** top-level navigation areas rendered in a fixed left s
 | `requests` | Requests | Inbox | pending count (red) |
 | `drift` | Drift | Bolt | open count (red) |
 | `access` | Access | Shield | — |
-| `users` | Users | Users group | — |
 
 Navigation items are product domains. Source-type differences appear inside page content, not in the top-level nav.
 
@@ -40,9 +39,9 @@ Navigation items are product domains. Source-type differences appear inside page
 
 ```
 #/overview
-#/scopes
-#/scopes/{serviceName}
-#/scopes/{serviceName}/{envName}
+#/workspace
+#/workspace/{serviceName}
+#/workspace/{serviceName}/{envName}
 #/requests
 #/requests/{requestId}
 #/drift
@@ -68,11 +67,11 @@ The purpose is to give an SRE arriving at the tool an immediate read on system h
 
 `Workspace` is the primary operating domain. It uses a three-level navigation:
 
-**Level 1 — Service List** (`#/scopes`): full-width table of all managed services.
+**Level 1 — Service List** (`#/workspace`): full-width table of all managed services.
 
-**Level 2 — Service Detail** (`#/scopes/{service}`): grouped environment boards for a selected service, organized by stage (Dev / Stage / Prod).
+**Level 2 — Service Detail** (`#/workspace/{service}`): grouped environment boards for a selected service, organized by stage (Dev / Stage / Prod).
 
-**Level 3 — Env Workspace** (`#/scopes/{service}/{env}`): source sidebar + one selected source detail for a selected environment.
+**Level 3 — Env Workspace** (`#/workspace/{service}/{env}`): source sidebar + one selected source detail for a selected environment.
 
 `Overview` is the read-only first page; workspace pages are the interactive configuration surfaces.
 
@@ -80,9 +79,9 @@ The purpose is to give an SRE arriving at the tool an immediate read on system h
 
 `Requests` is the unified queue for actionable governed requests.
 
-It covers: configuration change requests, reveal requests, rollback (restore) requests, access requests.
+It covers: configuration change requests, reveal requests, access requests, and support-path rollback requests.
 
-A rollback request is created from within the Env Workspace when a user clicks "Restore" on a history entry. It appears in the Requests queue with a `Rollback` badge in the Source column and a rollback note in the detail view.
+Approval actions happen in Slack. The UI surfaces the created request, its pending state, and the follow-up detail needed to inspect it later.
 
 Request list → request detail is a master–detail pattern within the same page.
 
@@ -100,9 +99,7 @@ It shows recent secret reveal and rotation activity. Each access record is shown
 
 ### 2.7 `Users`
 
-`Users` is the role and permission management page.
-
-It shows role stat summary, user table grouped by role, and a role permissions reference section.
+`Users` is kept as a direct-maintenance screen for role and permission review, but it is not part of the primary top-level navigation model.
 
 ---
 
@@ -353,7 +350,7 @@ Used by: Workspace Level 2 (service detail environment boards).
 
 ### 5.4 Table Pattern
 
-Used by: Workspace Level 1 (service list), Requests, Drift, Access, Users.
+Used by: Workspace Level 1 (service list), Requests, Drift, Access, Users (direct route).
 
 ```
 .service-table / .req-table / .user-table
@@ -427,7 +424,8 @@ Layout: 220px source sidebar + remaining source detail.
 - Each selector shows: source type title + item count
 
 **Source Detail** (`.source-detail`):
-- Three modes: View / Edit / Diff Preview
+- Primary modes: View / Edit / Diff Preview / Submitted
+- Secondary support states: History / Restore
 - Mode badge in top-right of header (color-coded by mode)
 
 *Prototype — Level 3 (env workspace for `whatsapp_inbox` / `mt-dev-analytics`, Helm source in view mode):*
@@ -544,18 +542,12 @@ Each history entry shows:
 
 Activated by clicking the "Restore" button in View mode.
 
-Restore Mode is a variant of History Mode, not an independent mode. It reuses the same layout and history entry rendering, with two differences:
+Restore Mode is a secondary support path, not the main approval journey. It reuses the History layout and adds:
 
-1. A `.restore-banner` (amber warning) is shown below the action row:  
-   > "Restore overwrites live configuration. Each restore job requires approval and creates a permanent audit entry."
-2. Each history entry (except "Initial state") has a `button.primary "Restore"` alongside the Detail toggle
+1. A `.restore-banner` (amber warning) below the action row.
+2. A `button.primary "Restore"` on each non-empty history entry.
 
-**Restore submit flow:**
-- User clicks "Restore" on a history entry
-- A rollback `Request` is created in the Requests queue with `type: 'restore'`
-- User is navigated to the Requests page
-- The new request appears at the top of the Pending list, with a `Rollback` badge in the Source column
-- In the request detail view, a `.restore-banner` with the rollback note is shown above the Changes diff
+The restore action still creates a pending request, but the primary product handoff is the submit-for-approval flow described below.
 
 ### 7.6 Submitted Result State
 
@@ -565,10 +557,11 @@ Submitted Result State is a static confirmation view inside the same source deta
 
 It shows:
 
-1. Request creation confirmation with the generated request ID and change count
-2. Approval route summary, anchored to the Workspace -> service -> env -> source IA
-3. Next-step summary that points the user to approval in the Requests queue
-4. Actions to `Return to source` or `Open Request`
+1. Request creation confirmation with the generated `request_id`, `status: pending`, and change count
+2. Approval route context with `workflow_id`, `workflow_type`, and `slack_channel_id`
+3. Slack thread metadata with `slack_thread_ts`
+4. Next-step summary that makes it clear approval happens in Slack, not inside the UI
+5. Actions to `Return to source` or `Open Request`
 
 The prototype seeds the local Requests list with the submitted request so the handoff feels connected even without a backend.
 
@@ -1088,14 +1081,14 @@ This document does not define:
 
 The UI design is complete when all of the following are satisfied:
 
-- The product has a clear 6-item top-level navigation model (Overview, Workspace, Requests, Drift, Access, Users)
+- The product has a clear 5-item top-level navigation model (Overview, Workspace, Requests, Drift, Access)
 - All design tokens (color, typography, spacing, radius, shadow, motion) are defined and used consistently
 - `Workspace` three-level navigation (Service List → Service Detail → Env Workspace) is implemented
 - All five source types have correct View / Edit / Diff Preview mode rendering
-- History Mode and Restore Mode (variant of History Mode) are implemented in the Env Workspace source detail
+- History Mode and Restore Mode (secondary support path) are implemented in the Env Workspace source detail
 - Submitted Result State is shown after `Submit for Approval` and preserves the approval-path handoff
-- Clicking "Restore" on a history entry creates a rollback request in the Requests queue with a `Rollback` badge and `.restore-banner` in the detail view
-- `Requests`, `Drift`, `Access`, `Users` pages match the layout and component specs in this document
+- Clicking "Submit for Approval" produces a same-page pending receipt with Slack request context
+- `Requests`, `Drift`, and `Access` pages match the layout and component specs in this document
 - All interaction states (loading, empty, error, active, hover, focus) are covered
 - Responsive behavior is correct at both ≤1100px and ≤860px breakpoints
 - Keyboard navigation works for all interactive elements

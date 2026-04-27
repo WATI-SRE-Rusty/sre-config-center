@@ -2441,7 +2441,7 @@ button {
 
 .submission-summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -2472,6 +2472,71 @@ button {
   font-size: 0.75rem;
   font-style: normal;
   color: var(--muted);
+}
+
+.approval-context {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.875rem 0;
+  padding: 0.875rem;
+  border: 1px solid rgba(79, 70, 229, 0.18);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(79, 70, 229, 0.05), rgba(14, 165, 233, 0.03));
+}
+
+.approval-context-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.approval-context-head h4 {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.approval-context-head p {
+  margin: 0.125rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.approval-context-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.approval-context-grid article {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.approval-context-grid span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.approval-context-grid strong {
+  font-family: "Fira Code", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.approval-context-wide {
+  grid-column: span 3;
 }
 
 .history-list {

@@ -25,8 +25,7 @@ const navItems = [
   { key: 'workspace', label: 'Workspace', icon: 'folder' },
   { key: 'requests',  label: 'Requests', icon: 'inbox',  badge: 6 },
   { key: 'drift',     label: 'Drift',    icon: 'bolt',   badge: 2 },
-  { key: 'access',    label: 'Access',   icon: 'shield' },
-  { key: 'users',     label: 'Users',    icon: 'users' }
+  { key: 'access',    label: 'Access',   icon: 'shield' }
 ];
 
 const envStageOrder = ['dev', 'stage', 'prod'];
@@ -830,19 +829,72 @@ const buildSubmissionReceipt = (type, draft) => {
   const sourceLabel = sourceTypeMeta[type]?.title ?? draft.title;
   const changes = getSubmittedChanges(type, draft);
   const requestId = getNextRequestId();
+  const requestNumber = Number(requestId.split('-')[1] ?? 0);
+  const title = `${serviceName} / ${envName} / ${sourceLabel}`;
+  const summary = changes.length === 0
+    ? 'No net content changes detected, but the approval handoff is still queued for review.'
+    : `${changes.length} change${changes.length === 1 ? '' : 's'} captured from the workspace draft.`;
   return {
     requestId,
+    status: 'pending',
     serviceName,
     envName,
     sourceType: type,
     sourceLabel,
+    workflowId: `wf-${type}-${serviceName}-${envName}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+    workflowType: 'config_change',
+    slackChannelId: '#approval-config-center',
+    title,
+    details: {
+      service: serviceName,
+      environment: envName,
+      source_type: type,
+      summary,
+      change_count: changes.length
+    },
+    slackThreadTs: `${1713024000 + requestNumber * 60}.000000`,
     changeCount: changes.length,
     submittedAt: new Date().toISOString(),
     routeSummary: `Workspace -> ${serviceName} -> ${envName} -> ${sourceLabel} -> Requests`,
-    nextStepSummary: 'Awaiting reviewer approval before the current workspace change can be applied.',
+    nextStepSummary: 'Awaiting reviewer approval in Slack before the current workspace change can be applied.',
     changes
   };
 };
+
+const renderApprovalPathContext = (receipt) => `
+  <section class="approval-context">
+    <div class="approval-context-head">
+      <div>
+        <span class="eyebrow">Approval handoff</span>
+        <h4>Slack request payload</h4>
+        <p>This prototype shows the request that would be created for the third-party approval service.</p>
+      </div>
+      <span class="badge subtle">POST /api/v1/approval-requests</span>
+    </div>
+    <div class="approval-context-grid">
+      <article>
+        <span>workflow_id</span>
+        <strong>${escapeHtml(receipt.workflowId)}</strong>
+      </article>
+      <article>
+        <span>workflow_type</span>
+        <strong>${escapeHtml(receipt.workflowType)}</strong>
+      </article>
+      <article>
+        <span>slack_channel_id</span>
+        <strong>${escapeHtml(receipt.slackChannelId)}</strong>
+      </article>
+      <article class="approval-context-wide">
+        <span>title</span>
+        <strong>${escapeHtml(receipt.title)}</strong>
+      </article>
+      <article class="approval-context-wide">
+        <span>details.summary</span>
+        <strong>${escapeHtml(receipt.details?.summary ?? '')}</strong>
+      </article>
+    </div>
+  </section>
+`;
 
 /* ── Draft Management ── */
 
@@ -1539,6 +1591,7 @@ const renderSourceEditState = (type, source, draft) => {
 };
 
 const renderSourcePreviewState = (type, source, draft) => {
+  const receiptPreview = buildSubmissionReceipt(type, draft);
   const previewHeader = `
     <div class="source-detail">
       <div class="source-detail-header">
@@ -1567,6 +1620,7 @@ const renderSourcePreviewState = (type, source, draft) => {
 
   if (type === 'nfsFile') {
     return `${previewHeader}${previewActions}
+      ${renderApprovalPathContext(receiptPreview)}
       ${renderSourcePreview(type, { content: draft.editModel })}
     </div>`;
   }
@@ -1591,6 +1645,7 @@ const renderSourcePreviewState = (type, source, draft) => {
         <button class="primary" data-source-action="submit">Submit for Approval</button>
       </div>`;
     return `${previewHeader}${previewActionsAll}
+      ${renderApprovalPathContext(receiptPreview)}
       <div class="helm-sections-list">${changedSectionsHtml}</div>
     </div>`;
   }
@@ -1603,17 +1658,20 @@ const renderSourcePreviewState = (type, source, draft) => {
     return `${previewHeader}
       ${draft.generatedSecretNote ? `<p class="source-note subtle">${escapeHtml(draft.generatedSecretNote)}</p>` : ''}
       ${previewActionsClean}
+      ${renderApprovalPathContext(receiptPreview)}
       ${renderKvReviewTable(draft.changes, (label) => secretNameMap.get(label) ?? '')}
     </div>`;
   }
 
   if (type === 'kubernetesSecret') {
     return `${previewHeader}${previewActions}
+      ${renderApprovalPathContext(receiptPreview)}
       ${renderSourcePreview(type, { editModel: draft.editModel })}
     </div>`;
   }
 
   return `${previewHeader}${type === 'envVariables' ? previewActionsClean : previewActions}
+    ${renderApprovalPathContext(receiptPreview)}
     ${type === 'envVariables' ? renderKvReviewTable(draft.changes) : renderSourcePreview(type, { editModel: draft.editModel })}
   </div>`;
 };
@@ -1630,7 +1688,7 @@ const renderSourceSubmittedState = (type, source, draft) => {
         <div>
           <span class="eyebrow">Submitted</span>
           <h3>${escapeHtml(draft.title)}</h3>
-          <p>Request ${escapeHtml(receipt.requestId)} was created and queued for approval.</p>
+          <p>Request ${escapeHtml(receipt.requestId)} was created and queued for approval in Slack.</p>
         </div>
         <span class="mode-badge mode-submitted">${sourceDetailModeLabels.submitted}</span>
       </div>
@@ -1639,7 +1697,7 @@ const renderSourceSubmittedState = (type, source, draft) => {
         ${icons.inbox}
         <div>
           <strong>Approval request created</strong>
-          <p>${serviceName} / ${envName} / ${sourceLabel} is now waiting for review in the Requests queue.</p>
+          <p>${serviceName} / ${envName} / ${sourceLabel} is now waiting for review in Slack. The UI shows the created request and pending state.</p>
         </div>
       </div>
 
@@ -1647,7 +1705,7 @@ const renderSourceSubmittedState = (type, source, draft) => {
         <article class="submission-summary">
           <span>Request</span>
           <strong>${escapeHtml(receipt.requestId)}</strong>
-          <em>${receipt.changeCount} change${receipt.changeCount === 1 ? '' : 's'} captured</em>
+          <em>Status: pending · ${receipt.changeCount} change${receipt.changeCount === 1 ? '' : 's'} captured</em>
         </article>
         <article class="submission-summary">
           <span>Approval route</span>
@@ -1656,10 +1714,17 @@ const renderSourceSubmittedState = (type, source, draft) => {
         </article>
         <article class="submission-summary">
           <span>Next step</span>
-          <strong>Waiting on approval</strong>
+          <strong>Pending in Slack</strong>
           <em>${escapeHtml(receipt.nextStepSummary)}</em>
         </article>
+        <article class="submission-summary">
+          <span>Slack thread</span>
+          <strong>${escapeHtml(receipt.slackThreadTs)}</strong>
+          <em>Thread anchor returned by the approval service.</em>
+        </article>
       </div>
+
+      ${renderApprovalPathContext(receipt)}
 
       <div class="action-row">
         <button data-source-action="return-view">Return to source</button>
@@ -2489,6 +2554,12 @@ const renderApp = () => {
           submitter: 'grace.yu@wati.io',
           submittedAt: receipt.submittedAt,
           status: 'pending',
+          requestTitle: receipt.title,
+          requestSummary: receipt.details.summary,
+          workflowId: receipt.workflowId,
+          workflowType: receipt.workflowType,
+          slackChannelId: receipt.slackChannelId,
+          slackThreadTs: receipt.slackThreadTs,
           changes: cloneData(receipt.changes),
           ...(receipt.sourceType === 'helmSections' ? { sectionName: currentDraft.sectionName } : {}),
           ...(receipt.sourceType === 'secretVariables'
