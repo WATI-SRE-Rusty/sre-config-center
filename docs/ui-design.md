@@ -623,7 +623,8 @@ Request table columns: ID / Target / Source / Changes / Submitter / Date / Statu
 .page-container
   .page-breadcrumb    ← "← Requests / REQ-042"
   .req-detail-header  ← ID, scope+source badges, status, submitter, approval chain
-  .req-detail-actions ← "Reject" (danger-btn) + "Approve" (primary) — only for pending
+  .approval-context   ← Slack-owned metadata for provider-backed requests
+  .req-detail-actions ← hidden for Slack-backed approval requests; legacy direct-review requests may still show in-app controls
   .req-changes-section
     h3 "Changes"
     [diff table by source type]
@@ -923,7 +924,7 @@ Compact variant (`.empty-state.compact`): `min-height: auto; padding: 1.25rem`. 
 
 ### 11.4 Success / Confirmation States
 
-Approved requests show: approved-by line + approval timestamp. No toast or overlay — the state change is reflected inline through status badge color.
+Approved requests show: approved-by line + approval timestamp. Slack-backed pending requests show request metadata inline instead of in-app approval controls. No toast or overlay — the state change is reflected inline through status badge color.
 
 ### 11.5 Interaction Feedback
 

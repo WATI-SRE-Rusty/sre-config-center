@@ -261,7 +261,7 @@ const state = {
 
 /* ── Hash Router ── */
 
-const viewToRoute = { overview: 'overview', workspace: 'scopes', requests: 'requests', drift: 'drift', access: 'access', users: 'users' };
+const viewToRoute = { overview: 'overview', workspace: 'workspace', requests: 'requests', drift: 'drift', access: 'access', users: 'users' };
 const routeToView = Object.fromEntries(Object.entries(viewToRoute).map(([k, v]) => [v, k]));
 
 const buildHash = () => {
@@ -270,9 +270,9 @@ const buildHash = () => {
     return `#/requests/${encodeURIComponent(state.selectedRequestId)}`;
   }
   if (state.activeView !== 'workspace') return `#/${view}`;
-  if (!state.selectedServiceName) return '#/scopes';
-  if (!state.selectedEnvName) return `#/scopes/${encodeURIComponent(state.selectedServiceName)}`;
-  return `#/scopes/${encodeURIComponent(state.selectedServiceName)}/${encodeURIComponent(state.selectedEnvName)}`;
+  if (!state.selectedServiceName) return '#/workspace';
+  if (!state.selectedEnvName) return `#/workspace/${encodeURIComponent(state.selectedServiceName)}`;
+  return `#/workspace/${encodeURIComponent(state.selectedServiceName)}/${encodeURIComponent(state.selectedEnvName)}`;
 };
 
 const parseHash = () => {
@@ -843,7 +843,7 @@ const buildSubmissionReceipt = (type, draft) => {
     sourceLabel,
     workflowId: `wf-${type}-${serviceName}-${envName}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
     workflowType: 'config_change',
-    slackChannelId: '#approval-config-center',
+    slackChannelId: 'C01234567',
     title,
     details: {
       service: serviceName,
@@ -2125,6 +2125,7 @@ const renderRequestChanges = (req) => {
 const renderRequestDetail = (req) => {
   const statusClass = req.status === 'approved' ? 'success' : req.status === 'rejected' ? 'danger' : 'warn';
   const sourceLabel = sourceTypeMeta[req.sourceType]?.title ?? req.sourceType;
+  const isSlackApprovalRequest = Boolean(req.workflowId && req.workflowType && req.slackChannelId && req.slackThreadTs);
   return `
     <div class="page-container">
       <div class="page-breadcrumb">
@@ -2141,11 +2142,52 @@ const renderRequestDetail = (req) => {
             <span class="badge ${statusClass}">${REQUEST_STATUS_LABELS[req.status]}</span>
           </div>
           <p class="req-meta-line">Submitted by <strong>${escapeHtml(req.submitter)}</strong> · ${fmtDate(req.submittedAt)}</p>
+          ${isSlackApprovalRequest ? `
+            <p class="req-meta-line">Pending in Slack · request <strong>${escapeHtml(req.requestId ?? req.id)}</strong> · thread <strong>${escapeHtml(req.slackThreadTs)}</strong></p>
+          ` : ''}
+          ${isSlackApprovalRequest ? `
+            <div class="approval-context" style="margin-top:0.875rem">
+              <div class="approval-context-head">
+                <div>
+                  <span class="eyebrow">Approval handoff</span>
+                  <h4>Slack-owned request metadata</h4>
+                  <p>This request is created by the third-party approval service. Review happens in Slack, not in-app.</p>
+                </div>
+                <span class="badge subtle">pending</span>
+              </div>
+              <div class="approval-context-grid">
+                <article>
+                  <span>request_id</span>
+                  <strong>${escapeHtml(req.requestId ?? req.id)}</strong>
+                </article>
+                <article>
+                  <span>workflow_id</span>
+                  <strong>${escapeHtml(req.workflowId)}</strong>
+                </article>
+                <article>
+                  <span>workflow_type</span>
+                  <strong>${escapeHtml(req.workflowType)}</strong>
+                </article>
+                <article>
+                  <span>slack_channel_id</span>
+                  <strong>${escapeHtml(req.slackChannelId)}</strong>
+                </article>
+                <article>
+                  <span>slack_thread_ts</span>
+                  <strong>${escapeHtml(req.slackThreadTs)}</strong>
+                </article>
+                <article>
+                  <span>status</span>
+                  <strong>pending</strong>
+                </article>
+              </div>
+            </div>
+          ` : ''}
           ${req.approvedBy ? `<p class="req-meta-line">Approved by <strong>${escapeHtml(req.approvedBy)}</strong> · ${fmtDate(req.approvedAt)}</p>` : ''}
           ${req.rejectedBy ? `<p class="req-meta-line req-rejected">Rejected by <strong>${escapeHtml(req.rejectedBy)}</strong> · ${fmtDate(req.rejectedAt)}</p>` : ''}
           ${req.rejectionReason ? `<p class="req-rejection-reason">${escapeHtml(req.rejectionReason)}</p>` : ''}
         </div>
-        ${req.status === 'pending' ? `
+        ${req.status === 'pending' && !isSlackApprovalRequest ? `
           <div class="req-detail-actions">
             <button class="danger-btn">Reject</button>
             <button class="primary">Approve</button>

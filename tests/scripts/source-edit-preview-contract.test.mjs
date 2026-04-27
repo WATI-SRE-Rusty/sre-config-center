@@ -34,6 +34,7 @@ test('source detail preview construction uses current draft data', () => {
   const syncBlock = js.slice(js.indexOf('const syncSourceDraft'), js.indexOf('const renderDraftRows'));
   const previewBlock = js.slice(js.indexOf('const renderSourcePreviewState'), js.indexOf('const renderSourceDetailState'));
   const submitBlock = js.slice(js.indexOf("else if (action === 'submit' && currentDraft)"), js.indexOf("} else if (action === 'cancel')"));
+  const requestDetailBlock = js.slice(js.indexOf('const renderRequestDetail'), js.indexOf('const renderRequestsList'));
 
   assert.match(js, /if \(type === 'envVariables' \|\| type === 'kubernetesSecret'\) \{/);
   assert.match(js, /if \(type === 'envVariables'\) \{\s*const values = source\.editModel \?\? source\.values \?\? \{\};/s);
@@ -59,6 +60,7 @@ test('source detail preview construction uses current draft data', () => {
   assert.match(previewBlock, /renderApprovalPathContext\(receiptPreview\)/);
   assert.match(js, /const renderSourceSubmittedState/);
   assert.match(js, /status: 'pending'/);
+  assert.match(js, /slackChannelId: 'C01234567'/);
   assert.match(js, /state\.sourceDetailMode = 'submitted'/);
   assert.match(js, /mode-submitted/);
   assert.match(js, /Approval request created/);
@@ -69,6 +71,15 @@ test('source detail preview construction uses current draft data', () => {
   assert.match(js, /Open Request/);
   assert.match(submitBlock, /state\.sourceDetailMode = 'submitted'/);
   assert.doesNotMatch(submitBlock, /state\.sourceDetailMode = 'view'/);
+  assert.match(js, /isSlackApprovalRequest/);
+  assert.match(js, /req\.status === 'pending' && !isSlackApprovalRequest/);
+  assert.match(js, /request_id/);
+  assert.match(js, /slack_thread_ts/);
+  assert.match(requestDetailBlock, /Slack-owned request metadata/);
+  assert.match(requestDetailBlock, /request_id/);
+  assert.match(requestDetailBlock, /slack_channel_id/);
+  assert.match(requestDetailBlock, /slack_thread_ts/);
+  assert.match(requestDetailBlock, /req\.status === 'pending' && !isSlackApprovalRequest/);
 });
 
 test('helm and secret preview wording stay on the approved semantics', () => {
