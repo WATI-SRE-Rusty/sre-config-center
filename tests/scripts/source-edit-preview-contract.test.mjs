@@ -41,16 +41,22 @@ test('source detail preview construction uses current draft data', () => {
   assert.match(js, /draft\.changes = buildSourceChanges/);
   assert.match(js, /if \(type === 'helmSections'\) \{/);
   assert.match(syncBlock, /draft\.editModel = \{\s*name: draft\.sectionName \?\? draft\.title,\s*data: Object\.fromEntries\(activeRows\.map\(\(row\) => \[row\.key, row\.value\]\)\)\s*\}/s);
-  assert.match(previewBlock, /if \(type === 'helmSections'\) \{[\s\S]*?renderSourcePreview\(type, draft\.editModel\)[\s\S]*?\}/s);
+  assert.match(previewBlock, /if \(type === 'helmSections'\) \{[\s\S]*?buildAllHelmChanges\(draft\)[\s\S]*?changedSectionsHtml[\s\S]*?\}/s);
   assert.match(previewBlock, /if \(type === 'kubernetesSecret'\) \{[\s\S]*?renderSourcePreview\(type, \{ editModel: draft\.editModel \}\)[\s\S]*?\}/s);
   assert.match(previewBlock, /renderSourcePreview\(type, \{ editModel: draft\.editModel \}\)/);
   assert.doesNotMatch(previewBlock, /renderSourcePreview\(type, \{ values: draft\.editModel \}\)/);
-  assert.match(previewBlock, /renderSourcePreview\(type, draft\.editModel\)/);
   assert.match(previewBlock, /renderSourcePreview\(type, \{ content: draft\.editModel \}\)/);
   assert.match(js, /getActiveDraftRows/);
   assert.match(js, /Review Changes/);
   assert.match(js, /Back to Edit/);
   assert.match(js, /Submit for Approval/);
+  assert.match(js, /const renderSourceSubmittedState/);
+  assert.match(js, /state\.sourceDetailMode = 'submitted'/);
+  assert.match(js, /mode-submitted/);
+  assert.match(js, /Approval request created/);
+  assert.match(js, /Return to source/);
+  assert.match(js, /Open Request/);
+  assert.match(js, /Workspace -> service -> env -> source/);
 });
 
 test('helm and secret preview wording stay on the approved semantics', () => {

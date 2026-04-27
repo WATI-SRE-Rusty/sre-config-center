@@ -22,7 +22,7 @@ const LOCK_ICON = icons.lock;
 
 const navItems = [
   { key: 'overview',  label: 'Overview', icon: 'grid' },
-  { key: 'workspace', label: 'Scopes',   icon: 'folder' },
+  { key: 'workspace', label: 'Workspace', icon: 'folder' },
   { key: 'requests',  label: 'Requests', icon: 'inbox',  badge: 6 },
   { key: 'drift',     label: 'Drift',    icon: 'bolt',   badge: 2 },
   { key: 'access',    label: 'Access',   icon: 'shield' },
@@ -251,6 +251,7 @@ const state = {
   serviceDetails: new Map(),
   serviceDetailErrors: new Map(),
   sourceDrafts: new Map(),
+  sourceSubmission: null,
   selectedServiceName: null,
   selectedEnvName: null,
   selectedSourceType: null,
@@ -605,7 +606,7 @@ const renderServiceCardLg = (service) => {
 /* ── Breadcrumb ── */
 
 const renderBreadcrumb = () => {
-  const items = [{ label: 'Scopes', action: 'breadcrumb-services' }];
+  const items = [{ label: 'Workspace', action: 'breadcrumb-services' }];
 
   if (state.selectedServiceName) {
     items.push({ label: state.selectedServiceName, action: 'breadcrumb-service' });
@@ -781,7 +782,7 @@ const renderSourcePreview = (type, source) => {
 
 /* ── Source Detail Modes ── */
 
-const sourceDetailModeLabels = { view: 'View', edit: 'Edit', preview: 'Diff Preview', history: 'History', restore: 'Restore' };
+const sourceDetailModeLabels = { view: 'View', edit: 'Edit', preview: 'Diff Preview', history: 'History', restore: 'Restore', submitted: 'Submitted' };
 
 const sourceDetailActionLabels = {
   envVariables: 'Manage Env Variables',
@@ -807,6 +808,41 @@ const getSourceContextKey = () =>
   [state.selectedServiceName, state.selectedEnvName, state.selectedSourceType].filter(Boolean).join('::');
 
 const getHelmSelectedSection = (source) => source?.[0] ?? { name: 'configmap[main].data', data: {} };
+
+const getNextRequestId = () => {
+  const nextNumber = MOCK_REQUESTS.reduce((max, req) => {
+    const match = /^REQ-(\d+)$/.exec(req.id);
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, 0) + 1;
+  return `REQ-${String(nextNumber).padStart(3, '0')}`;
+};
+
+const getSubmittedChanges = (type, draft) => {
+  if (type === 'helmSections') {
+    return buildAllHelmChanges(draft).flatMap(({ changes }) => changes);
+  }
+  return draft.changes ?? [];
+};
+
+const buildSubmissionReceipt = (type, draft) => {
+  const serviceName = state.selectedServiceName ?? 'service';
+  const envName = state.selectedEnvName ?? 'env';
+  const sourceLabel = sourceTypeMeta[type]?.title ?? draft.title;
+  const changes = getSubmittedChanges(type, draft);
+  const requestId = getNextRequestId();
+  return {
+    requestId,
+    serviceName,
+    envName,
+    sourceType: type,
+    sourceLabel,
+    changeCount: changes.length,
+    submittedAt: new Date().toISOString(),
+    routeSummary: `Workspace -> ${serviceName} -> ${envName} -> ${sourceLabel} -> Requests`,
+    nextStepSummary: 'Awaiting reviewer approval before the current workspace change can be applied.',
+    changes
+  };
+};
 
 /* ── Draft Management ── */
 
@@ -1537,8 +1573,6 @@ const renderSourcePreviewState = (type, source, draft) => {
 
   if (type === 'helmSections') {
     const allHelmChanges = buildAllHelmChanges(draft);
-    const toYaml = (data) => Object.entries(data ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n') || '';
-    const _singleSectionFallback = renderSourcePreview(type, draft.editModel);
     const changedSectionsHtml = allHelmChanges.length > 0
       ? allHelmChanges.map(({ sectionName, changes, currentYaml, originalYaml }) => `
           <div class="helm-section-block">
@@ -1584,8 +1618,60 @@ const renderSourcePreviewState = (type, source, draft) => {
   </div>`;
 };
 
+const renderSourceSubmittedState = (type, source, draft) => {
+  const receipt = state.sourceSubmission ?? buildSubmissionReceipt(type, draft);
+  const serviceName = escapeHtml(receipt.serviceName);
+  const envName = escapeHtml(receipt.envName);
+  const sourceLabel = escapeHtml(receipt.sourceLabel);
+
+  return `
+    <div class="source-detail">
+      <div class="source-detail-header">
+        <div>
+          <span class="eyebrow">Submitted</span>
+          <h3>${escapeHtml(draft.title)}</h3>
+          <p>Request ${escapeHtml(receipt.requestId)} was created and queued for approval.</p>
+        </div>
+        <span class="mode-badge mode-submitted">${sourceDetailModeLabels.submitted}</span>
+      </div>
+
+      <div class="submission-banner">
+        ${icons.inbox}
+        <div>
+          <strong>Approval request created</strong>
+          <p>${serviceName} / ${envName} / ${sourceLabel} is now waiting for review in the Requests queue.</p>
+        </div>
+      </div>
+
+      <div class="submission-summary-grid">
+        <article class="submission-summary">
+          <span>Request</span>
+          <strong>${escapeHtml(receipt.requestId)}</strong>
+          <em>${receipt.changeCount} change${receipt.changeCount === 1 ? '' : 's'} captured</em>
+        </article>
+        <article class="submission-summary">
+          <span>Approval route</span>
+          <strong>Workspace -> service -> env -> source</strong>
+          <em>${escapeHtml(receipt.routeSummary)}</em>
+        </article>
+        <article class="submission-summary">
+          <span>Next step</span>
+          <strong>Waiting on approval</strong>
+          <em>${escapeHtml(receipt.nextStepSummary)}</em>
+        </article>
+      </div>
+
+      <div class="action-row">
+        <button data-source-action="return-view">Return to source</button>
+        <button class="primary" data-source-action="open-request">Open Request</button>
+      </div>
+    </div>
+  `;
+};
+
 const renderSourceDetailState = (type, source) => {
   const draft = getSourceDraft(type, source, state.selectedEnvName);
+  if (state.sourceDetailMode === 'submitted') return renderSourceSubmittedState(type, source, draft);
   if (state.sourceDetailMode === 'edit') return renderSourceEditState(type, source, draft);
   if (state.sourceDetailMode === 'preview') return renderSourcePreviewState(type, source, draft);
   if (state.sourceDetailMode === 'history') return renderSourceHistoryState(type, source, draft, false);
@@ -1760,7 +1846,7 @@ const renderServiceListPage = (services) => `
   <section class="page workspace">
     <header class="page-header">
       <div>
-        <span class="eyebrow">Scopes</span>
+        <span class="eyebrow">Workspace</span>
         <h1>Managed Services</h1>
         <p>Select a service to view its environments and configuration sources.</p>
       </div>
@@ -1845,7 +1931,7 @@ const renderServiceEnvPage = (service, detail, errorMessage) => {
     if (envs.length === 0) return '';
     return `
           <section>
-            <div class="panel-header">
+          <div class="panel-header">
               <div>
                 <span class="eyebrow">${envStageLabels[stage]}</span>
                 <h2>${envs.length} environment${envs.length === 1 ? '' : 's'}</h2>
@@ -1872,7 +1958,7 @@ const renderServiceEnvPage = (service, detail, errorMessage) => {
   `;
 };
 
-/* ── Level 3: Scope Workspace (env selected) ── */
+/* ── Level 3: Env Workspace (env selected) ── */
 
 const renderScopeWorkspacePage = (detail, environment) => {
   const selectedSource = environment?.sources?.[state.selectedSourceType] ?? null;
@@ -2277,7 +2363,7 @@ const renderPlaceholder = (view) => `
     <div>
       ${icons.cog}
       <h2>${view[0].toUpperCase()}${view.slice(1)}</h2>
-      <p>This page is part of the navigation shell. Implementation is focused on Overview and Scopes.</p>
+      <p>This page is part of the navigation shell. Implementation is focused on Overview and Workspace.</p>
     </div>
   </section>
 `;
@@ -2368,6 +2454,16 @@ const renderApp = () => {
       if (action === 'manage') state.sourceDetailMode = 'edit';
       else if (action === 'review') state.sourceDetailMode = 'preview';
       else if (action === 'back') state.sourceDetailMode = 'edit';
+      else if (action === 'return-view') state.sourceDetailMode = 'view';
+      else if (action === 'open-request') {
+        if (state.sourceSubmission?.requestId) {
+          state.selectedRequestId = state.sourceSubmission.requestId;
+        }
+        state.activeView = 'requests';
+        pushRoute();
+        renderApp();
+        return;
+      }
       else if (action === 'history') {
         state.sourceDetailMode = 'history';
         state.expandedHistoryId = null;
@@ -2382,6 +2478,26 @@ const renderApp = () => {
       } else if (action === 'delete-row' && currentDraft) {
         deleteDraftRow(currentDraft, btn.dataset.rowId);
         syncSourceDraft(state.selectedSourceType, currentDraft);
+      } else if (action === 'submit' && currentDraft) {
+        const receipt = buildSubmissionReceipt(state.selectedSourceType, currentDraft);
+        state.sourceSubmission = receipt;
+        MOCK_REQUESTS.unshift({
+          id: receipt.requestId,
+          service: receipt.serviceName,
+          env: receipt.envName,
+          sourceType: receipt.sourceType,
+          submitter: 'grace.yu@wati.io',
+          submittedAt: receipt.submittedAt,
+          status: 'pending',
+          changes: cloneData(receipt.changes),
+          ...(receipt.sourceType === 'helmSections' ? { sectionName: currentDraft.sectionName } : {}),
+          ...(receipt.sourceType === 'secretVariables'
+            ? {
+                secretNames: Object.fromEntries((currentDraft.sourceRows ?? []).map((row) => [row.name ?? row.key, row.generatedSecretName ?? row.secret ?? '']))
+              }
+            : {})
+        });
+        state.sourceDetailMode = 'submitted';
       } else if (action === 'cancel') {
         if (state.selectedSourceType) discardSourceDraft(state.selectedSourceType);
         state.sourceDetailMode = 'view';

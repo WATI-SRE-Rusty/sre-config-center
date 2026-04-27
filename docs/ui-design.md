@@ -28,7 +28,7 @@ Config Center uses **six** top-level navigation areas rendered in a fixed left s
 | Key | Label | Icon | Badge |
 |-----|-------|------|-------|
 | `overview` | Overview | Grid | — |
-| `workspace` | Scopes | Folder | — |
+| `workspace` | Workspace | Folder | — |
 | `requests` | Requests | Inbox | pending count (red) |
 | `drift` | Drift | Bolt | open count (red) |
 | `access` | Access | Shield | — |
@@ -64,15 +64,17 @@ It shows:
 
 The purpose is to give an SRE arriving at the tool an immediate read on system health.
 
-### 2.3 `Scopes`
+### 2.3 `Workspace`
 
-`Scopes` is the primary operating domain. It uses a three-level navigation:
+`Workspace` is the primary operating domain. It uses a three-level navigation:
 
 **Level 1 — Service List** (`#/scopes`): full-width table of all managed services.
 
-**Level 2 — Service Environments** (`#/scopes/{service}`): environment card grid for a selected service, organized by stage (Dev / Stage / Prod).
+**Level 2 — Service Detail** (`#/scopes/{service}`): grouped environment boards for a selected service, organized by stage (Dev / Stage / Prod).
 
-**Level 3 — Scope Workspace** (`#/scopes/{service}/{env}`): source sidebar + fragment detail for a selected environment.
+**Level 3 — Env Workspace** (`#/scopes/{service}/{env}`): source sidebar + one selected source detail for a selected environment.
+
+`Overview` is the read-only first page; workspace pages are the interactive configuration surfaces.
 
 ### 2.4 `Requests`
 
@@ -80,7 +82,7 @@ The purpose is to give an SRE arriving at the tool an immediate read on system h
 
 It covers: configuration change requests, reveal requests, rollback (restore) requests, access requests.
 
-A rollback request is created from within the Scope Workspace when a user clicks "Restore" on a history entry. It appears in the Requests queue with a `Rollback` badge in the Source column and a rollback note in the detail view.
+A rollback request is created from within the Env Workspace when a user clicks "Restore" on a history entry. It appears in the Requests queue with a `Rollback` badge in the Source column and a rollback note in the detail view.
 
 Request list → request detail is a master–detail pattern within the same page.
 
@@ -197,7 +199,7 @@ Inter is used for all interface text. Fira Code is used for: service names, envi
 | 18px | 1.125rem | Scope/service name in context headers, detail panel `h2` |
 | 20px | 1.25rem | Stat numbers in `stat-pill` components |
 | 22px | 1.375rem | Page `h1` in list pages (Requests, Drift, Access) |
-| 24px | 1.5rem | Page `h1` in main pages (Overview, Scopes) |
+| 24px | 1.5rem | Page `h1` in main pages (Overview, Workspace) |
 
 **Weight usage:**
 
@@ -328,7 +330,7 @@ Applied to: `background`, `color`, `border-color`, `box-shadow`, `opacity`.
 
 ### 5.2 List + Detail Pattern
 
-Used by: Scopes (Level 3), individual source views.
+Used by: Workspace (Level 3), individual source views.
 
 ```
 .env-workspace-layout: grid, 220px | 1fr
@@ -338,7 +340,7 @@ Used by: Scopes (Level 3), individual source views.
 
 ### 5.3 Navigator + Workspace Pattern
 
-Used by: Scopes Level 2 (environment board).
+Used by: Workspace Level 2 (service detail environment boards).
 
 ```
 .page
@@ -351,7 +353,7 @@ Used by: Scopes Level 2 (environment board).
 
 ### 5.4 Table Pattern
 
-Used by: Scopes Level 1 (service list), Requests, Drift, Access, Users.
+Used by: Workspace Level 1 (service list), Requests, Drift, Access, Users.
 
 ```
 .service-table / .req-table / .user-table
@@ -361,7 +363,7 @@ Used by: Scopes Level 1 (service list), Requests, Drift, Access, Users.
 
 ---
 
-## 6. Scope Workspace (Three-Level Navigation)
+## 6. Workspace (Three-Level Navigation)
 
 ### 6.1 Level 1 — Service List
 
@@ -382,13 +384,13 @@ Row hover: `background: --surface-hover`. Row click navigates to Level 2.
 
 *Prototype — Level 1 (service list):*
 
-![Scopes Level 1 — service table](screenshots/config-center-ui/scopes-list.png)
+![Workspace Level 1 — service table](screenshots/config-center-ui/scopes-list.png)
 
-### 6.2 Level 2 — Service Environments
+### 6.2 Level 2 — Service Detail
 
-Shows breadcrumb + scope header + 3-column stat grid + environment card grid.
+Shows breadcrumb + service header + 3-column stat grid + grouped environment boards.
 
-**Scope header** (`.scope-header`):
+**Service header** (`.scope-header`):
 - Left: service name (h2, Fira Code), owner · type · env count
 - Right: deployment type and owner badges
 
@@ -405,15 +407,15 @@ Each `.env-card` shows:
 
 Card hover: `border-color: --primary; box-shadow: --shadow-md`.
 
-*Prototype — Level 2 (`whatsapp_inbox` environment board):*
+*Prototype — Level 2 (`whatsapp_inbox` service detail with grouped environment boards):*
 
-![Scopes Level 2 — environment cards for whatsapp_inbox](screenshots/config-center-ui/scopes-whatsapp_inbox.png)
+![Workspace Level 2 — environment cards for whatsapp_inbox](screenshots/config-center-ui/scopes-whatsapp_inbox.png)
 
-### 6.3 Level 3 — Scope Workspace (Source Detail)
+### 6.3 Level 3 — Env Workspace (Source Detail)
 
 Layout: 220px source sidebar + remaining source detail.
 
-**Scope header:**
+**Service header:**
 - Title: `{service} / {env}` (Fira Code, 1.125rem, 700)
 - Subtitle: stage label + source family count
 - Right: "Back to environments" button
@@ -428,9 +430,9 @@ Layout: 220px source sidebar + remaining source detail.
 - Three modes: View / Edit / Diff Preview
 - Mode badge in top-right of header (color-coded by mode)
 
-*Prototype — Level 3 (workspace for `whatsapp_inbox` / `mt-dev-analytics`, Helm source in view mode):*
+*Prototype — Level 3 (env workspace for `whatsapp_inbox` / `mt-dev-analytics`, Helm source in view mode):*
 
-![Scopes Level 3 — source sidebar and detail](screenshots/config-center-ui/scopes-whatsapp_inbox-mt-dev-analytics.png)
+![Workspace Level 3 — source sidebar and detail](screenshots/config-center-ui/scopes-whatsapp_inbox-mt-dev-analytics.png)
 
 ---
 
@@ -554,6 +556,21 @@ Restore Mode is a variant of History Mode, not an independent mode. It reuses th
 - User is navigated to the Requests page
 - The new request appears at the top of the Pending list, with a `Rollback` badge in the Source column
 - In the request detail view, a `.restore-banner` with the rollback note is shown above the Changes diff
+
+### 7.6 Submitted Result State
+
+Activated by clicking `Submit for Approval` in Diff Preview.
+
+Submitted Result State is a static confirmation view inside the same source detail flow. It replaces the preview content with a short receipt and approval-path summary instead of dropping back to the default view.
+
+It shows:
+
+1. Request creation confirmation with the generated request ID and change count
+2. Approval route summary, anchored to the Workspace -> service -> env -> source IA
+3. Next-step summary that points the user to approval in the Requests queue
+4. Actions to `Return to source` or `Open Request`
+
+The prototype seeds the local Requests list with the submitted request so the handoff feels connected even without a backend.
 
 ---
 
@@ -834,7 +851,7 @@ Hover-interactive card (`.service-card`, `.env-card`):
 ### 10.7 Breadcrumb (`.breadcrumb`)
 
 ```
-Scopes / whatsapp_inbox / mt-dev-analytics
+Workspace / whatsapp_inbox / mt-dev-analytics
 ```
 
 - Items are `<ol>` with `/` separator from CSS `::before`
@@ -977,7 +994,7 @@ Use these exact labels consistently across all pages. Do not introduce synonyms.
 | Request a reveal | `Request Reveal` |
 | Reveal a value (privileged) | `Reveal` |
 | Initiate a restore from history | `Restore` (inline button on each history entry in Restore Mode) |
-| Open the scope workspace | `Open Scope` |
+| Open the workspace | `Open Workspace` |
 | Go back from preview | `Back to Edit` |
 | Discard changes | `Cancel` |
 | Proceed to diff preview | `Review Changes` |
@@ -1071,11 +1088,12 @@ This document does not define:
 
 The UI design is complete when all of the following are satisfied:
 
-- The product has a clear 6-item top-level navigation model (Overview, Scopes, Requests, Drift, Access, Users)
+- The product has a clear 6-item top-level navigation model (Overview, Workspace, Requests, Drift, Access, Users)
 - All design tokens (color, typography, spacing, radius, shadow, motion) are defined and used consistently
-- `Scope Workspace` three-level navigation (Service List → Environments → Source Detail) is implemented
+- `Workspace` three-level navigation (Service List → Service Detail → Env Workspace) is implemented
 - All five source types have correct View / Edit / Diff Preview mode rendering
-- History Mode and Restore Mode (variant of History Mode) are implemented in the Scope Workspace source detail
+- History Mode and Restore Mode (variant of History Mode) are implemented in the Env Workspace source detail
+- Submitted Result State is shown after `Submit for Approval` and preserves the approval-path handoff
 - Clicking "Restore" on a history entry creates a rollback request in the Requests queue with a `Rollback` badge and `.restore-banner` in the detail view
 - `Requests`, `Drift`, `Access`, `Users` pages match the layout and component specs in this document
 - All interaction states (loading, empty, error, active, hover, focus) are covered

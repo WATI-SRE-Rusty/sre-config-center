@@ -15,7 +15,10 @@ test('prototype shell defines entry navigation and service-detail handoff marker
   assert.match(js, /Drift/);
   assert.match(js, /Access/);
   assert.match(js, /Service detail/);
+  assert.match(js, /Env Workspace/);
   assert.match(js, /Workspace -> service -> env -> source/);
+  assert.match(js, /label: 'Workspace'/);
+  assert.doesNotMatch(js, /label: 'Scopes'/);
 });
 
 test('prototype app keeps service detail lazy and stores only a selected service identifier', () => {

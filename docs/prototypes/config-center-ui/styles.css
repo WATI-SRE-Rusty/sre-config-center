@@ -962,6 +962,11 @@ button {
   color: var(--danger);
 }
 
+.mode-submitted {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
 /* ── Action Row ── */
 
 .action-row {
@@ -1362,8 +1367,13 @@ button {
   .metric-grid,
   .detail-grid,
   .service-meta,
-  .env-board {
+  .env-board,
+  .submission-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .submission-banner {
+    flex-direction: column;
   }
 
   .hero-rail {
@@ -2395,6 +2405,73 @@ button {
   margin: 0;
   font-size: 0.75rem;
   color: var(--text-secondary);
+}
+
+.submission-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  border-radius: var(--radius-md);
+  background: rgba(5, 150, 105, 0.08);
+}
+
+.submission-banner svg {
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+
+.submission-banner strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--success);
+  margin-bottom: 0.125rem;
+}
+
+.submission-banner p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.submission-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.submission-summary {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+
+.submission-summary span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.submission-summary strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.submission-summary em {
+  font-size: 0.75rem;
+  font-style: normal;
+  color: var(--muted);
 }
 
 .history-list {
