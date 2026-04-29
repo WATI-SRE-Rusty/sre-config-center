@@ -1,0 +1,11 @@
+Name: configcenter
+Host: 0.0.0.0
+Port: 8080
+
+Database:
+  DataSource: postgres://config_center:config_center@localhost:5432/config_center?sslmode=disable
+
+Auth:
+  AllowedDomain: clare.ai
+  SessionCookieName: cc_session
+  SessionTTLHours: 24
