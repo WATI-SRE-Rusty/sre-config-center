@@ -50,7 +50,9 @@ The initial implementation should create `apps/api` first. `apps/web` can be int
 ## Backend Stack
 
 - Language: Go
+- Go module version: Go 1.24.0 or newer
 - HTTP framework and scaffold: go-zero
+- go-zero version: v1.10.1 or newer
 - API contract: go-zero `.api` files
 - Database: PostgreSQL
 - Database access: `sqlc` with `pgx`

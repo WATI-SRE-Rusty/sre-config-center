@@ -83,7 +83,7 @@ Run:
 go version
 ```
 
-Expected: Go is installed and reports a supported version for go-zero. Go 1.21 or newer is acceptable.
+Expected: Go is installed and can bootstrap the backend module. The generated backend module uses Go 1.24.0 or newer because current go-zero requires it. A local Go 1.21+ command is acceptable only when `GOTOOLCHAIN=auto` can use Go 1.24 for the module.
 
 - [ ] **Step 2: Check goctl availability**
 
@@ -98,7 +98,7 @@ Expected: command prints a goctl version.
 If `goctl` is missing, install it with:
 
 ```bash
-go install github.com/zeromicro/go-zero/tools/goctl@latest
+GOTOOLCHAIN=go1.24.0 go install github.com/zeromicro/go-zero/tools/goctl@latest
 ```
 
 Then run:
@@ -107,7 +107,7 @@ Then run:
 goctl --version
 ```
 
-Expected: command prints a goctl version.
+Expected: command prints goctl version 1.10.1 or newer.
 
 - [ ] **Step 3: Confirm no backend app exists yet**
 
