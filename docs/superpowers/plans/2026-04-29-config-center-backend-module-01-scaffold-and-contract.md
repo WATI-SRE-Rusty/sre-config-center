@@ -83,7 +83,7 @@ Run:
 go version
 ```
 
-Expected: Go is installed and reports a supported version for go-zero. Go 1.22 or newer is acceptable.
+Expected: Go is installed and reports a supported version for go-zero. Go 1.21 or newer is acceptable.
 
 - [ ] **Step 2: Check goctl availability**
 
