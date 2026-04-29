@@ -187,4 +187,3 @@ service configcenter {
 	@handler ConsumeSecretView
 	post /secret-views/:secretViewId/consume (SecretViewPath) returns (SecretViewConsumeResponse)
 }
-
