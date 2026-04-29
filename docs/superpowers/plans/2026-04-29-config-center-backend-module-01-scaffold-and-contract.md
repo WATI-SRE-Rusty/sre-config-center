@@ -277,8 +277,17 @@ type RequestResponse {
     Request RequestInfo `json:"request"`
 }
 
-type DecisionBody {
+type RequestPath {
+    RequestId string `path:"requestId"`
+}
+
+type RequestDecisionRequest {
+    RequestId string `path:"requestId"`
     Reason string `json:"reason"`
+}
+
+type SecretViewPath {
+    SecretViewId string `path:"secretViewId"`
 }
 
 type SecretViewConsumeResponse {
@@ -335,13 +344,13 @@ service configcenter {
     post /requests (CreateRequestBody) returns (RequestResponse)
 
     @handler SubmitRequest
-    post /requests/:requestId/submit returns (RequestResponse)
+    post /requests/:requestId/submit (RequestPath) returns (RequestResponse)
 
     @handler ApproveRequest
-    post /requests/:requestId/approve (DecisionBody) returns (RequestResponse)
+    post /requests/:requestId/approve (RequestDecisionRequest) returns (RequestResponse)
 
     @handler RejectRequest
-    post /requests/:requestId/reject (DecisionBody) returns (RequestResponse)
+    post /requests/:requestId/reject (RequestDecisionRequest) returns (RequestResponse)
 }
 
 @server(
@@ -350,7 +359,7 @@ service configcenter {
 )
 service configcenter {
     @handler ConsumeSecretView
-    post /secret-views/:secretViewId/consume returns (SecretViewConsumeResponse)
+    post /secret-views/:secretViewId/consume (SecretViewPath) returns (SecretViewConsumeResponse)
 }
 ```
 
