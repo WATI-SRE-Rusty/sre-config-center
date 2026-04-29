@@ -3,7 +3,7 @@ Host: 0.0.0.0
 Port: 8080
 
 Database:
-  DataSource: postgres://config_center:config_center@localhost:5432/config_center?sslmode=disable
+  DataSource: ""
 
 Auth:
   AllowedDomain: clare.ai
