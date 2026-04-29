@@ -1,0 +1,180 @@
+syntax = "v1"
+
+info(
+    title: "WATI Config Center API"
+    desc: "Session-based Web API for Config Center"
+    author: "WATI SRE"
+    version: "v1"
+)
+
+type ErrorBody {
+    Code string `json:"code"`
+    Message string `json:"message"`
+    RequestId string `json:"request_id,optional"`
+}
+
+type ErrorResponse {
+    Error ErrorBody `json:"error"`
+}
+
+type UserInfo {
+    Id string `json:"id"`
+    Email string `json:"email"`
+    DisplayName string `json:"display_name"`
+    AvatarUrl string `json:"avatar_url,optional"`
+    Role string `json:"role"`
+    Status string `json:"status"`
+    CreatedFrom string `json:"created_from"`
+    LastLoginAt string `json:"last_login_at,optional"`
+}
+
+type PermissionSummary {
+    CanManageUsers bool `json:"can_manage_users"`
+    CanDirectApply bool `json:"can_direct_apply"`
+    CanViewSecretDirectly bool `json:"can_view_secret_directly"`
+    CanApproveRequests bool `json:"can_approve_requests"`
+}
+
+type SessionInfo {
+    ExpiresAt string `json:"expires_at"`
+    CsrfRequired bool `json:"csrf_required"`
+}
+
+type SessionResponse {
+    Authenticated bool `json:"authenticated"`
+    User UserInfo `json:"user"`
+    PermissionsSummary PermissionSummary `json:"permissions_summary"`
+    Session SessionInfo `json:"session"`
+}
+
+type CsrfResponse {
+    Token string `json:"token"`
+}
+
+type ServiceSummary {
+    Id string `json:"id"`
+    Name string `json:"name"`
+    OwnerTeam string `json:"owner_team"`
+    DeploymentType string `json:"deployment_type"`
+    Status string `json:"status"`
+}
+
+type ServiceListResponse {
+    Services []ServiceSummary `json:"services"`
+}
+
+type PolicyEvaluateRequest {
+    Action string `json:"action"`
+    Service string `json:"service"`
+    Environment string `json:"environment"`
+    SourceType string `json:"source_type,optional"`
+    RequestType string `json:"request_type,optional"`
+}
+
+type PolicyEvaluateResponse {
+    Decision string `json:"decision"`
+    ActorRole string `json:"actor_role"`
+    RequiredApproverRole string `json:"required_approver_role,optional"`
+    ApprovalRule string `json:"approval_rule,optional"`
+    Reason string `json:"reason"`
+}
+
+type CreateRequestBody {
+    Type string `json:"type"`
+    Service string `json:"service"`
+    Environment string `json:"environment"`
+    SourceId string `json:"source_id"`
+    FragmentId string `json:"fragment_id,optional"`
+    ExpectedNativeRevision string `json:"expected_native_revision,optional"`
+    Reason string `json:"reason"`
+}
+
+type RequestInfo {
+    Id string `json:"id"`
+    RequestNo string `json:"request_no"`
+    Type string `json:"type"`
+    Status string `json:"status"`
+    RequesterRole string `json:"requester_role"`
+    RequiredApproverRole string `json:"required_approver_role,optional"`
+    ApprovalRule string `json:"approval_rule,optional"`
+}
+
+type RequestResponse {
+    Request RequestInfo `json:"request"`
+}
+
+type DecisionBody {
+    Reason string `json:"reason"`
+}
+
+type SecretViewConsumeResponse {
+    SecretViewId string `json:"secret_view_id"`
+    Value string `json:"value"`
+    ExpiresAt string `json:"expires_at"`
+}
+
+@server(
+    group: auth
+    prefix: /api/v1/auth
+)
+service configcenter {
+    @handler GoogleStart
+    get /google/start
+
+    @handler GoogleCallback
+    get /google/callback
+
+    @handler GetSession
+    get /session returns (SessionResponse)
+
+    @handler GetCsrf
+    get /csrf returns (CsrfResponse)
+
+    @handler Logout
+    post /logout
+}
+
+@server(
+    group: registry
+    prefix: /api/v1
+)
+service configcenter {
+    @handler ListServices
+    get /services returns (ServiceListResponse)
+}
+
+@server(
+    group: policy
+    prefix: /api/v1
+)
+service configcenter {
+    @handler EvaluatePolicy
+    post /policies/evaluate (PolicyEvaluateRequest) returns (PolicyEvaluateResponse)
+}
+
+@server(
+    group: requests
+    prefix: /api/v1
+)
+service configcenter {
+    @handler CreateRequest
+    post /requests (CreateRequestBody) returns (RequestResponse)
+
+    @handler SubmitRequest
+    post /requests/:requestId/submit returns (RequestResponse)
+
+    @handler ApproveRequest
+    post /requests/:requestId/approve (DecisionBody) returns (RequestResponse)
+
+    @handler RejectRequest
+    post /requests/:requestId/reject (DecisionBody) returns (RequestResponse)
+}
+
+@server(
+    group: secretviews
+    prefix: /api/v1
+)
+service configcenter {
+    @handler ConsumeSecretView
+    post /secret-views/:secretViewId/consume returns (SecretViewConsumeResponse)
+}
