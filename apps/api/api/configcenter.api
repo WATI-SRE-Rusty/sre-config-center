@@ -61,8 +61,16 @@ type UserPath {
 }
 
 type UpdateUserRequest {
+	UserId      string `path:"userId"`
 	Status      string `json:"status,optional"`
 	DisplayName string `json:"display_name,optional"`
+}
+
+type RoleAssignmentInput {
+	Role            string `json:"role"`
+	ScopeType       string `json:"scope_type"`
+	ServiceName     string `json:"service_name,optional"`
+	EnvironmentName string `json:"environment_name,optional"`
 }
 
 type RoleAssignmentInfo {
@@ -81,9 +89,9 @@ type UserRolesResponse {
 }
 
 type UpdateUserRolesRequest {
-	UserId string               `path:"userId"`
-	Roles  []RoleAssignmentInfo `json:"roles"`
-	Reason string               `json:"reason"`
+	UserId string                `path:"userId"`
+	Roles  []RoleAssignmentInput `json:"roles"`
+	Reason string                `json:"reason"`
 }
 
 type SessionInfo {

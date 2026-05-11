@@ -83,6 +83,13 @@ type RoleAssignmentInfo struct {
 	GrantedAt       string `json:"granted_at"`
 }
 
+type RoleAssignmentInput struct {
+	Role            string `json:"role"`
+	ScopeType       string `json:"scope_type"`
+	ServiceName     string `json:"service_name,optional"`
+	EnvironmentName string `json:"environment_name,optional"`
+}
+
 type SecretViewConsumeResponse struct {
 	SecretViewId string `json:"secret_view_id"`
 	Value        string `json:"value"`
@@ -118,14 +125,15 @@ type SessionResponse struct {
 }
 
 type UpdateUserRequest struct {
+	UserId      string `path:"userId"`
 	Status      string `json:"status,optional"`
 	DisplayName string `json:"display_name,optional"`
 }
 
 type UpdateUserRolesRequest struct {
-	UserId string               `path:"userId"`
-	Roles  []RoleAssignmentInfo `json:"roles"`
-	Reason string               `json:"reason"`
+	UserId string                `path:"userId"`
+	Roles  []RoleAssignmentInput `json:"roles"`
+	Reason string                `json:"reason"`
 }
 
 type UserInfo struct {
