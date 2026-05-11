@@ -237,6 +237,71 @@ func TestUpdateUserRolesValidatesRoleInputs(t *testing.T) {
 	}
 }
 
+func TestUpdateUserRolesTrimsWhitespaceScopeNamesBeforePersistence(t *testing.T) {
+	tests := []struct {
+		name        string
+		role        types.RoleAssignmentInput
+		wantService pgtype.Text
+		wantEnv     pgtype.Text
+	}{
+		{
+			name: "global whitespace names become null",
+			role: types.RoleAssignmentInput{
+				Role:            "sre",
+				ScopeType:       "global",
+				ServiceName:     "   ",
+				EnvironmentName: "\t",
+			},
+		},
+		{
+			name: "service trims service name and whitespace env becomes null",
+			role: types.RoleAssignmentInput{
+				Role:            "qa",
+				ScopeType:       "service",
+				ServiceName:     "  whatsapp_inbox  ",
+				EnvironmentName: "  ",
+			},
+			wantService: text("whatsapp_inbox"),
+		},
+		{
+			name: "service environment trims both names",
+			role: types.RoleAssignmentInput{
+				Role:            "dev",
+				ScopeType:       "service_environment",
+				ServiceName:     " whatsapp_inbox ",
+				EnvironmentName: " mt-dev-analytics ",
+			},
+			wantService: text("whatsapp_inbox"),
+			wantEnv:     text("mt-dev-analytics"),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			usersRepo := &fakeUserRepository{}
+			svcCtx := testServiceContext("admin", usersRepo, &fakeAuditRepository{})
+			logic := NewUpdateUserRolesLogic(context.Background(), svcCtx)
+
+			_, err := logic.UpdateUserRoles(testRequest(), &types.UpdateUserRolesRequest{
+				UserId: "usr-target",
+				Roles:  []types.RoleAssignmentInput{tt.role},
+				Reason: "normalize whitespace",
+			})
+
+			if err != nil {
+				t.Fatalf("UpdateUserRoles() error = %v", err)
+			}
+			if len(usersRepo.createRoleParams) != 1 {
+				t.Fatalf("CreateRoleAssignment calls = %d, want 1", len(usersRepo.createRoleParams))
+			}
+			got := usersRepo.createRoleParams[0]
+			if got.ServiceName != tt.wantService || got.EnvironmentName != tt.wantEnv {
+				t.Fatalf("persisted scope names = service:%+v env:%+v, want service:%+v env:%+v", got.ServiceName, got.EnvironmentName, tt.wantService, tt.wantEnv)
+			}
+		})
+	}
+}
+
 func TestUpdateUserRolesCreateFailureDoesNotPartiallyReplaceRoles(t *testing.T) {
 	createErr := errors.New("create role failed")
 	usersRepo := &fakeUserRepository{

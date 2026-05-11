@@ -46,6 +46,51 @@ func TestListUsersHandlerReturns403ForPermissionDenied(t *testing.T) {
 	assertUsersError(t, rec, http.StatusForbidden, "permission_denied", "permission denied")
 }
 
+func TestUsersHandlersMapPermissionDeniedAcrossAllHandlers(t *testing.T) {
+	svcCtx := testServiceContext("dev", "active", &fakeUserRepository{})
+	tests := []struct {
+		name    string
+		handler http.HandlerFunc
+		request *http.Request
+	}{
+		{
+			name:    "list",
+			handler: ListUsersHandler(svcCtx),
+			request: authedRequest(http.MethodGet, "/api/v1/users", ""),
+		},
+		{
+			name:    "get user",
+			handler: GetUserHandler(svcCtx),
+			request: pathRequest(http.MethodGet, "/api/v1/users/usr-target", "", "usr-target"),
+		},
+		{
+			name:    "get roles",
+			handler: GetUserRolesHandler(svcCtx),
+			request: pathRequest(http.MethodGet, "/api/v1/users/usr-target/roles", "", "usr-target"),
+		},
+		{
+			name:    "update user",
+			handler: UpdateUserHandler(svcCtx),
+			request: pathRequest(http.MethodPatch, "/api/v1/users/usr-target", `{"status":"active"}`, "usr-target"),
+		},
+		{
+			name:    "update roles",
+			handler: UpdateUserRolesHandler(svcCtx),
+			request: pathRequest(http.MethodPut, "/api/v1/users/usr-target/roles", `{"roles":[{"role":"dev","scope_type":"global"}],"reason":"test"}`, "usr-target"),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+
+			tt.handler(rec, tt.request)
+
+			assertUsersError(t, rec, http.StatusForbidden, "permission_denied", "permission denied")
+		})
+	}
+}
+
 func TestUpdateUserRolesHandlerReturns400ForInvalidRequest(t *testing.T) {
 	handler := UpdateUserRolesHandler(testServiceContext("admin", "active", &fakeUserRepository{}))
 	req := authedRequest(http.MethodPut, "/api/v1/users/usr-target/roles", `{"roles":[{"role":"dev","scope_type":"global","service_name":"api"}],"reason":"invalid"}`)
@@ -230,6 +275,11 @@ func authedRequest(method string, target string, body string) *http.Request {
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
 	return req
+}
+
+func pathRequest(method string, target string, body string, userID string) *http.Request {
+	req := authedRequest(method, target, body)
+	return pathvar.WithVars(req, map[string]string{"userId": userID})
 }
 
 func testUser(id string, email string, role string) db.User {

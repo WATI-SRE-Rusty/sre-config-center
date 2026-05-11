@@ -35,6 +35,8 @@ func updateUserParams(req *types.UpdateUserRequest) (db.UpdateUserProfileAndStat
 }
 
 func createRoleAssignmentParams(actor authruntime.Actor, userID string, role types.RoleAssignmentInput) (db.CreateRoleAssignmentParams, error) {
+	userID = strings.TrimSpace(userID)
+	role = normalizedRoleAssignmentInput(role)
 	if strings.TrimSpace(userID) == "" || !validRole(role.Role) || !validScope(role) {
 		return db.CreateRoleAssignmentParams{}, ErrInvalidRequest
 	}
@@ -48,6 +50,15 @@ func createRoleAssignmentParams(actor authruntime.Actor, userID string, role typ
 		GrantedBy:       nullableText(actor.UserID),
 		GrantedAt:       nullableTimestamptz(now()),
 	}, nil
+}
+
+func normalizedRoleAssignmentInput(role types.RoleAssignmentInput) types.RoleAssignmentInput {
+	return types.RoleAssignmentInput{
+		Role:            strings.TrimSpace(role.Role),
+		ScopeType:       strings.TrimSpace(role.ScopeType),
+		ServiceName:     strings.TrimSpace(role.ServiceName),
+		EnvironmentName: strings.TrimSpace(role.EnvironmentName),
+	}
 }
 
 func validUserStatus(status string) bool {
