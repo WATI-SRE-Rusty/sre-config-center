@@ -31,20 +31,25 @@ type Querier interface {
 	GetSecretViewByID(ctx context.Context, id string) (SecretView, error)
 	GetSourceVersionByID(ctx context.Context, id string) (SourceVersion, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
+	GetUserByID(ctx context.Context, id string) (User, error)
 	ListActiveEnvironmentsByService(ctx context.Context, serviceID string) ([]Environment, error)
 	ListActiveRoleAssignmentsByUser(ctx context.Context, userID string) ([]RoleAssignment, error)
+	ListActiveRoleAssignmentsForUser(ctx context.Context, userID string) ([]RoleAssignment, error)
 	ListActiveServices(ctx context.Context) ([]Service, error)
 	ListActiveSourcesByScope(ctx context.Context, arg ListActiveSourcesByScopeParams) ([]Source, error)
 	ListAuditEventsForRequest(ctx context.Context, requestID pgtype.Text) ([]AuditEvent, error)
 	ListFragmentsBySource(ctx context.Context, sourceID string) ([]Fragment, error)
 	ListRecentRequests(ctx context.Context, limit int32) ([]Request, error)
 	ListSourceVersions(ctx context.Context, sourceID string) ([]SourceVersion, error)
+	ListUsers(ctx context.Context) ([]User, error)
 	MarkSecretViewConsumed(ctx context.Context, arg MarkSecretViewConsumedParams) (SecretView, error)
+	RevokeActiveRoleAssignmentsForUser(ctx context.Context, arg RevokeActiveRoleAssignmentsForUserParams) error
 	RevokeSessionByHash(ctx context.Context, arg RevokeSessionByHashParams) error
 	SetSourceCurrentVersion(ctx context.Context, arg SetSourceCurrentVersionParams) error
 	TouchSessionLastSeen(ctx context.Context, arg TouchSessionLastSeenParams) error
 	UpdateRequestStatus(ctx context.Context, arg UpdateRequestStatusParams) (Request, error)
 	UpdateSecretViewStatus(ctx context.Context, arg UpdateSecretViewStatusParams) (SecretView, error)
+	UpdateUserProfileAndStatus(ctx context.Context, arg UpdateUserProfileAndStatusParams) (User, error)
 	UpsertGoogleUser(ctx context.Context, arg UpsertGoogleUserParams) (User, error)
 }
 
