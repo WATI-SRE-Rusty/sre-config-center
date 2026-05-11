@@ -3,8 +3,10 @@ module github.com/wati/config-center/apps/api
 go 1.24.0
 
 require (
+	github.com/coreos/go-oidc/v3 v3.15.0
 	github.com/jackc/pgx/v5 v5.8.0
 	github.com/zeromicro/go-zero v1.10.1
+	golang.org/x/oauth2 v0.34.0
 )
 
 require (
