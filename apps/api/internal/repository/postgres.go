@@ -96,6 +96,50 @@ func (r *PostgresRepositories) Users() UserRepository {
 	return r.users
 }
 
+func (r userRepository) ListUsers(ctx context.Context) ([]db.User, error) {
+	rows, err := r.Queries.ListUsers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	users := make([]db.User, 0, len(rows))
+	for _, row := range rows {
+		users = append(users, db.User{
+			ID:           row.ID,
+			Email:        row.Email,
+			DisplayName:  row.DisplayName,
+			AvatarUrl:    row.AvatarUrl,
+			Role:         row.Role,
+			Status:       row.Status,
+			CreatedFrom:  row.CreatedFrom,
+			FirstLoginAt: row.FirstLoginAt,
+			LastLoginAt:  row.LastLoginAt,
+			CreatedAt:    row.CreatedAt,
+			UpdatedAt:    row.UpdatedAt,
+		})
+	}
+	return users, nil
+}
+
+func (r userRepository) GetUserByID(ctx context.Context, id string) (db.User, error) {
+	row, err := r.Queries.GetUserByID(ctx, id)
+	if err != nil {
+		return db.User{}, err
+	}
+	return db.User{
+		ID:           row.ID,
+		Email:        row.Email,
+		DisplayName:  row.DisplayName,
+		AvatarUrl:    row.AvatarUrl,
+		Role:         row.Role,
+		Status:       row.Status,
+		CreatedFrom:  row.CreatedFrom,
+		FirstLoginAt: row.FirstLoginAt,
+		LastLoginAt:  row.LastLoginAt,
+		CreatedAt:    row.CreatedAt,
+		UpdatedAt:    row.UpdatedAt,
+	}, nil
+}
+
 type txBeginner interface {
 	Begin(ctx context.Context) (pgx.Tx, error)
 }

@@ -12,14 +12,48 @@ import (
 )
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, email, display_name, avatar_url, role, status, created_from, first_login_at, last_login_at, created_at, updated_at
+SELECT
+    users.id,
+    users.email,
+    users.display_name,
+    users.avatar_url,
+    COALESCE(active_global_role.role, users.role) AS role,
+    users.status,
+    users.created_from,
+    users.first_login_at,
+    users.last_login_at,
+    users.created_at,
+    users.updated_at
 FROM users
-WHERE id = $1
+LEFT JOIN LATERAL (
+    SELECT role
+    FROM role_assignments
+    WHERE user_id = users.id
+      AND scope_type = 'global'
+      AND revoked_at IS NULL
+    ORDER BY granted_at DESC, id DESC
+    LIMIT 1
+) AS active_global_role ON TRUE
+WHERE users.id = $1
 `
 
-func (q *Queries) GetUserByID(ctx context.Context, id string) (User, error) {
+type GetUserByIDRow struct {
+	ID           string             `json:"id"`
+	Email        string             `json:"email"`
+	DisplayName  string             `json:"display_name"`
+	AvatarUrl    pgtype.Text        `json:"avatar_url"`
+	Role         string             `json:"role"`
+	Status       string             `json:"status"`
+	CreatedFrom  string             `json:"created_from"`
+	FirstLoginAt pgtype.Timestamptz `json:"first_login_at"`
+	LastLoginAt  pgtype.Timestamptz `json:"last_login_at"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
+func (q *Queries) GetUserByID(ctx context.Context, id string) (GetUserByIDRow, error) {
 	row := q.db.QueryRow(ctx, getUserByID, id)
-	var i User
+	var i GetUserByIDRow
 	err := row.Scan(
 		&i.ID,
 		&i.Email,
@@ -75,20 +109,54 @@ func (q *Queries) ListActiveRoleAssignmentsForUser(ctx context.Context, userID s
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, email, display_name, avatar_url, role, status, created_from, first_login_at, last_login_at, created_at, updated_at
+SELECT
+    users.id,
+    users.email,
+    users.display_name,
+    users.avatar_url,
+    COALESCE(active_global_role.role, users.role) AS role,
+    users.status,
+    users.created_from,
+    users.first_login_at,
+    users.last_login_at,
+    users.created_at,
+    users.updated_at
 FROM users
+LEFT JOIN LATERAL (
+    SELECT role
+    FROM role_assignments
+    WHERE user_id = users.id
+      AND scope_type = 'global'
+      AND revoked_at IS NULL
+    ORDER BY granted_at DESC, id DESC
+    LIMIT 1
+) AS active_global_role ON TRUE
 ORDER BY lower(email)
 `
 
-func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
+type ListUsersRow struct {
+	ID           string             `json:"id"`
+	Email        string             `json:"email"`
+	DisplayName  string             `json:"display_name"`
+	AvatarUrl    pgtype.Text        `json:"avatar_url"`
+	Role         string             `json:"role"`
+	Status       string             `json:"status"`
+	CreatedFrom  string             `json:"created_from"`
+	FirstLoginAt pgtype.Timestamptz `json:"first_login_at"`
+	LastLoginAt  pgtype.Timestamptz `json:"last_login_at"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
+func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 	rows, err := q.db.Query(ctx, listUsers)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []User{}
+	items := []ListUsersRow{}
 	for rows.Next() {
-		var i User
+		var i ListUsersRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Email,
@@ -135,8 +203,27 @@ SET
     display_name = COALESCE($3, display_name),
     status = COALESCE($4, status),
     updated_at = $2
-WHERE id = $1
-RETURNING id, email, display_name, avatar_url, role, status, created_from, first_login_at, last_login_at, created_at, updated_at
+WHERE users.id = $1
+RETURNING
+    id,
+    email,
+    display_name,
+    avatar_url,
+    COALESCE((
+        SELECT role
+        FROM role_assignments
+        WHERE user_id = users.id
+          AND scope_type = 'global'
+          AND revoked_at IS NULL
+        ORDER BY granted_at DESC, id DESC
+        LIMIT 1
+    ), role) AS role,
+    status,
+    created_from,
+    first_login_at,
+    last_login_at,
+    created_at,
+    updated_at
 `
 
 type UpdateUserProfileAndStatusParams struct {
