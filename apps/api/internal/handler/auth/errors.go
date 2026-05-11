@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/wati/config-center/apps/api/internal/authruntime"
 	logicauth "github.com/wati/config-center/apps/api/internal/logic/auth"
 )
 
@@ -21,6 +22,9 @@ func writeAuthError(w http.ResponseWriter, err error) bool {
 	switch {
 	case errors.Is(err, logicauth.ErrUnauthenticated):
 		writeAuthJSONError(w, http.StatusUnauthorized, "unauthenticated", "authentication required")
+		return true
+	case errors.Is(err, authruntime.ErrUserSuspended):
+		writeAuthJSONError(w, http.StatusForbidden, "user_suspended", "user is suspended")
 		return true
 	case errors.Is(err, logicauth.ErrAuthRuntimeUnavailable):
 		writeAuthJSONError(w, http.StatusServiceUnavailable, "auth_unavailable", "auth service unavailable")

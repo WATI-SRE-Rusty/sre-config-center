@@ -32,7 +32,8 @@ func (f *fakeOIDCProvider) ExchangeAndVerify(context.Context, string) (authrunti
 type fakeAuthSessionRepository struct {
 	createSessionParams []db.CreateSessionParams
 
-	getActiveSessionByHashErr error
+	getActiveSessionByHashResult db.GetActiveSessionByHashRow
+	getActiveSessionByHashErr    error
 }
 
 var _ repository.AuthSessionRepository = (*fakeAuthSessionRepository)(nil)
@@ -69,6 +70,9 @@ func (f *fakeAuthSessionRepository) CreateSession(_ context.Context, arg db.Crea
 func (f *fakeAuthSessionRepository) GetActiveSessionByHash(context.Context, db.GetActiveSessionByHashParams) (db.GetActiveSessionByHashRow, error) {
 	if f.getActiveSessionByHashErr != nil {
 		return db.GetActiveSessionByHashRow{}, f.getActiveSessionByHashErr
+	}
+	if f.getActiveSessionByHashResult.ID != "" {
+		return f.getActiveSessionByHashResult, nil
 	}
 	return db.GetActiveSessionByHashRow{ID: "ses-001", UserID: "usr-001", CsrfSecretHash: "csrf-secret-hash", ExpiresAt: pgtype.Timestamptz{Time: time.Now().Add(time.Hour), Valid: true}, Email: "user@clare.ai", Role: "dev", Status: "active"}, nil
 }
@@ -160,6 +164,32 @@ func TestGetCsrfHandlerReturns401ForInvalidSession(t *testing.T) {
 	assertAuthError(t, rec, http.StatusUnauthorized, "unauthenticated", "authentication required")
 }
 
+func TestGetSessionHandlerReturns403ForSuspendedUser(t *testing.T) {
+	handler := GetSessionHandler(&svc.ServiceContext{Auth: testRuntime(&fakeOIDCProvider{}, &fakeAuthSessionRepository{
+		getActiveSessionByHashResult: suspendedSessionRow(),
+	})})
+	req := httptest.NewRequest(http.MethodGet, "/auth/session", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+	rec := httptest.NewRecorder()
+
+	handler(rec, req)
+
+	assertAuthError(t, rec, http.StatusForbidden, "user_suspended", "user is suspended")
+}
+
+func TestGetCsrfHandlerReturns403ForSuspendedUser(t *testing.T) {
+	handler := GetCsrfHandler(&svc.ServiceContext{Auth: testRuntime(&fakeOIDCProvider{}, &fakeAuthSessionRepository{
+		getActiveSessionByHashResult: suspendedSessionRow(),
+	})})
+	req := httptest.NewRequest(http.MethodGet, "/auth/csrf", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+	rec := httptest.NewRecorder()
+
+	handler(rec, req)
+
+	assertAuthError(t, rec, http.StatusForbidden, "user_suspended", "user is suspended")
+}
+
 func TestGetSessionHandlerReturns503WhenRuntimeUnavailable(t *testing.T) {
 	handler := GetSessionHandler(&svc.ServiceContext{})
 	rec := httptest.NewRecorder()
@@ -210,6 +240,18 @@ func assertAuthError(t *testing.T, rec *httptest.ResponseRecorder, status int, c
 	}
 	if strings.Contains(rec.Body.String(), "auth runtime is unavailable") {
 		t.Fatalf("error response leaked internal error: %q", rec.Body.String())
+	}
+}
+
+func suspendedSessionRow() db.GetActiveSessionByHashRow {
+	return db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-001",
+		CsrfSecretHash: "csrf-secret-hash",
+		ExpiresAt:      pgtype.Timestamptz{Time: time.Now().Add(time.Hour), Valid: true},
+		Email:          "user@clare.ai",
+		Role:           "dev",
+		Status:         "suspended",
 	}
 }
 
