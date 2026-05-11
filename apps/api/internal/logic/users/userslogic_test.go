@@ -56,8 +56,7 @@ func TestUpdateUserUsesPathUserIDAndDoesNotMutateEmail(t *testing.T) {
 	usersRepo := &fakeUserRepository{
 		updateUserResult: testUser("usr-target", "existing@example.test", "dev"),
 	}
-	auditRepo := &fakeAuditRepository{}
-	svcCtx := testServiceContext("admin", usersRepo, auditRepo)
+	svcCtx := testServiceContext("admin", usersRepo, &fakeAuditRepository{})
 	logic := NewUpdateUserLogic(context.Background(), svcCtx)
 
 	got, err := logic.UpdateUser(testRequest(), &types.UpdateUserRequest{
@@ -85,8 +84,8 @@ func TestUpdateUserUsesPathUserIDAndDoesNotMutateEmail(t *testing.T) {
 	if got.User.Email != "existing@example.test" {
 		t.Fatalf("UpdateUser() Email = %q, want repository email unchanged", got.User.Email)
 	}
-	if len(auditRepo.createAuditEventParams) != 1 || auditRepo.createAuditEventParams[0].Action != "user.updated" {
-		t.Fatalf("audit events = %+v, want user.updated", auditRepo.createAuditEventParams)
+	if len(usersRepo.updateAuditEvents) != 1 || usersRepo.updateAuditEvents[0].Action != "user.updated" {
+		t.Fatalf("audit events = %+v, want user.updated", usersRepo.updateAuditEvents)
 	}
 }
 
@@ -114,11 +113,10 @@ func TestUpdateUserSuspendsUser(t *testing.T) {
 	}
 }
 
-func TestUpdateUserReturnsAuditErrorAfterProfileMutation(t *testing.T) {
+func TestUpdateUserAuditFailureDoesNotRecordMutation(t *testing.T) {
 	auditErr := errors.New("audit unavailable")
-	usersRepo := &fakeUserRepository{}
-	auditRepo := &fakeAuditRepository{createAuditEventErr: auditErr}
-	svcCtx := testServiceContext("admin", usersRepo, auditRepo)
+	usersRepo := &fakeUserRepository{updateAuditErr: auditErr}
+	svcCtx := testServiceContext("admin", usersRepo, &fakeAuditRepository{})
 	logic := NewUpdateUserLogic(context.Background(), svcCtx)
 
 	_, err := logic.UpdateUser(testRequest(), &types.UpdateUserRequest{
@@ -129,8 +127,8 @@ func TestUpdateUserReturnsAuditErrorAfterProfileMutation(t *testing.T) {
 	if !errors.Is(err, auditErr) {
 		t.Fatalf("UpdateUser() error = %v, want audit error", err)
 	}
-	if len(usersRepo.updateUserParams) != 1 {
-		t.Fatalf("UpdateUserProfileAndStatus calls = %d, want mutation attempted before audit failure", len(usersRepo.updateUserParams))
+	if len(usersRepo.updateUserParams) != 0 || len(usersRepo.updateAuditEvents) != 0 {
+		t.Fatalf("update state after audit failure = params:%d audits:%d, want no recorded mutation", len(usersRepo.updateUserParams), len(usersRepo.updateAuditEvents))
 	}
 }
 
@@ -460,8 +458,10 @@ type fakeUserRepository struct {
 
 	userByID db.User
 
-	updateUserParams []db.UpdateUserProfileAndStatusParams
-	updateUserResult db.User
+	updateUserParams  []db.UpdateUserProfileAndStatusParams
+	updateUserResult  db.User
+	updateAuditEvents []db.CreateAuditEventParams
+	updateAuditErr    error
 
 	roles []db.RoleAssignment
 
@@ -499,6 +499,25 @@ func (f *fakeUserRepository) UpdateUserProfileAndStatus(_ context.Context, arg d
 	if arg.Status.Valid {
 		updated.Status = arg.Status.String
 	}
+	return updated, nil
+}
+
+func (f *fakeUserRepository) UpdateUserProfileAndStatusWithAudit(_ context.Context, arg repository.UpdateUserProfileAndStatusWithAuditParams) (db.User, error) {
+	if f.updateAuditErr != nil {
+		return db.User{}, f.updateAuditErr
+	}
+	updated := f.updateUserResult
+	if updated.ID == "" {
+		updated = testUser(arg.Update.ID, "target@example.test", "dev")
+		if arg.Update.DisplayName.Valid {
+			updated.DisplayName = arg.Update.DisplayName.String
+		}
+		if arg.Update.Status.Valid {
+			updated.Status = arg.Update.Status.String
+		}
+	}
+	f.updateUserParams = append(f.updateUserParams, arg.Update)
+	f.updateAuditEvents = append(f.updateAuditEvents, arg.AuditEvent)
 	return updated, nil
 }
 

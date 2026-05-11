@@ -7,6 +7,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/wati/config-center/apps/api/internal/repository"
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
 
@@ -39,19 +40,23 @@ func (l *UpdateUserLogic) UpdateUser(r *http.Request, req *types.UpdateUserReque
 	if err != nil {
 		return nil, err
 	}
+	auditEvent, err := auditEventParams(r, actor, "user.updated", map[string]any{
+		"target_user_id": req.UserId,
+		"status":         req.Status,
+	})
+	if err != nil {
+		return nil, err
+	}
 
 	repo, err := usersRepository(l.svcCtx)
 	if err != nil {
 		return nil, err
 	}
-	user, err := repo.UpdateUserProfileAndStatus(l.ctx, params)
+	user, err := repo.UpdateUserProfileAndStatusWithAudit(l.ctx, repository.UpdateUserProfileAndStatusWithAuditParams{
+		Update:     params,
+		AuditEvent: auditEvent,
+	})
 	if err != nil {
-		return nil, err
-	}
-	if err := createAuditEvent(l.svcCtx, r, actor, "user.updated", map[string]any{
-		"target_user_id": req.UserId,
-		"status":         req.Status,
-	}); err != nil {
 		return nil, err
 	}
 	return &types.UserResponse{User: userSummaryFromDB(user)}, nil

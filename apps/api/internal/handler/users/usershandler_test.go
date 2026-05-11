@@ -217,6 +217,10 @@ func (f *fakeUserRepository) UpdateUserProfileAndStatus(context.Context, db.Upda
 	return db.User{}, nil
 }
 
+func (f *fakeUserRepository) UpdateUserProfileAndStatusWithAudit(context.Context, repository.UpdateUserProfileAndStatusWithAuditParams) (db.User, error) {
+	return db.User{}, nil
+}
+
 func (f *fakeUserRepository) ListActiveRoleAssignmentsForUser(context.Context, string) ([]db.RoleAssignment, error) {
 	return nil, nil
 }

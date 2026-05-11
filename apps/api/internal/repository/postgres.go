@@ -100,6 +100,34 @@ type txBeginner interface {
 	Begin(ctx context.Context) (pgx.Tx, error)
 }
 
+func (r userRepository) UpdateUserProfileAndStatusWithAudit(ctx context.Context, arg UpdateUserProfileAndStatusWithAuditParams) (db.User, error) {
+	beginner, ok := r.db.(txBeginner)
+	if !ok || beginner == nil {
+		return db.User{}, ErrTransactionsUnavailable
+	}
+
+	tx, err := beginner.Begin(ctx)
+	if err != nil {
+		return db.User{}, err
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	queries := r.Queries.WithTx(tx)
+	updated, err := queries.UpdateUserProfileAndStatus(ctx, arg.Update)
+	if err != nil {
+		return db.User{}, err
+	}
+	if _, err := queries.CreateAuditEvent(ctx, arg.AuditEvent); err != nil {
+		return db.User{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return db.User{}, err
+	}
+	return updated, nil
+}
+
 func (r userRepository) ReplaceUserRoleAssignments(ctx context.Context, arg ReplaceUserRoleAssignmentsParams) ([]db.RoleAssignment, error) {
 	beginner, ok := r.db.(txBeginner)
 	if !ok || beginner == nil {

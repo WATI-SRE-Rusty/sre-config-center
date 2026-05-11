@@ -27,6 +27,67 @@ func TestPostgresRepositoriesExposeBoundaries(t *testing.T) {
 	var _ UserRepository = repos.Users()
 }
 
+func TestUpdateUserProfileAndStatusWithAuditRollsBackOnUpdateFailure(t *testing.T) {
+	updateErr := errors.New("update failed")
+	fakeDB := &fakeTxDB{tx: &fakeTx{failUpdateErr: updateErr}}
+	repo := NewPostgresRepositoriesWithQuerier(fakeDB).Users()
+
+	_, err := repo.UpdateUserProfileAndStatusWithAudit(context.Background(), updateUserWithAuditParams())
+
+	if !errors.Is(err, updateErr) {
+		t.Fatalf("UpdateUserProfileAndStatusWithAudit() error = %v, want update error", err)
+	}
+	assertTxOperationOrder(t, fakeDB.tx.operations, []string{
+		"begin",
+		"queryrow:update_user",
+		"rollback",
+	})
+	assertNoTxOperation(t, fakeDB.tx.operations, "queryrow:create_audit_event")
+	assertNoTxOperation(t, fakeDB.tx.operations, "commit")
+}
+
+func TestUpdateUserProfileAndStatusWithAuditRollsBackOnAuditFailure(t *testing.T) {
+	auditErr := errors.New("audit failed")
+	fakeDB := &fakeTxDB{tx: &fakeTx{failAuditErr: auditErr}}
+	repo := NewPostgresRepositoriesWithQuerier(fakeDB).Users()
+
+	_, err := repo.UpdateUserProfileAndStatusWithAudit(context.Background(), updateUserWithAuditParams())
+
+	if !errors.Is(err, auditErr) {
+		t.Fatalf("UpdateUserProfileAndStatusWithAudit() error = %v, want audit error", err)
+	}
+	assertTxOperationOrder(t, fakeDB.tx.operations, []string{
+		"begin",
+		"queryrow:update_user",
+		"queryrow:create_audit_event",
+		"rollback",
+	})
+	assertNoTxOperation(t, fakeDB.tx.operations, "commit")
+}
+
+func TestUpdateUserProfileAndStatusWithAuditCommitsAfterAuditSuccess(t *testing.T) {
+	fakeDB := &fakeTxDB{tx: &fakeTx{}}
+	repo := NewPostgresRepositoriesWithQuerier(fakeDB).Users()
+
+	got, err := repo.UpdateUserProfileAndStatusWithAudit(context.Background(), updateUserWithAuditParams())
+
+	if err != nil {
+		t.Fatalf("UpdateUserProfileAndStatusWithAudit() error = %v", err)
+	}
+	if got.ID != "usr-target" || got.Status != "suspended" {
+		t.Fatalf("updated user = %+v, want suspended target user", got)
+	}
+	assertTxOperationOrder(t, fakeDB.tx.operations, []string{
+		"begin",
+		"queryrow:update_user",
+		"queryrow:create_audit_event",
+		"commit",
+	})
+	if indexOf(fakeDB.tx.operations, "commit") < indexOf(fakeDB.tx.operations, "queryrow:create_audit_event") {
+		t.Fatalf("operations = %v, commit must happen after audit success", fakeDB.tx.operations)
+	}
+}
+
 func TestReplaceUserRoleAssignmentsRollsBackOnCreateFailure(t *testing.T) {
 	createErr := errors.New("create failed")
 	fakeDB := &fakeTxDB{tx: &fakeTx{failRoleID: "ra-fail", failRoleErr: createErr}}
@@ -121,10 +182,11 @@ func (f *fakeTxDB) QueryRow(context.Context, string, ...interface{}) pgx.Row {
 }
 
 type fakeTx struct {
-	operations   []string
-	failRoleID   string
-	failRoleErr  error
-	failAuditErr error
+	operations    []string
+	failUpdateErr error
+	failRoleID    string
+	failRoleErr   error
+	failAuditErr  error
 }
 
 func (f *fakeTx) Begin(context.Context) (pgx.Tx, error) {
@@ -171,6 +233,24 @@ func (f *fakeTx) Query(context.Context, string, ...interface{}) (pgx.Rows, error
 
 func (f *fakeTx) QueryRow(_ context.Context, query string, args ...interface{}) pgx.Row {
 	switch {
+	case strings.Contains(query, "UPDATE users"):
+		f.operations = append(f.operations, "queryrow:update_user")
+		if f.failUpdateErr != nil {
+			return fakeRow{err: f.failUpdateErr}
+		}
+		return fakeRow{values: []any{
+			args[0],
+			"target@example.test",
+			textValue(args[2].(pgtype.Text), "Target User"),
+			pgtype.Text{},
+			"dev",
+			textValue(args[3].(pgtype.Text), "active"),
+			"google_sso",
+			pgtype.Timestamptz{},
+			pgtype.Timestamptz{},
+			pgtype.Timestamptz{},
+			args[1],
+		}}
 	case strings.Contains(query, "INSERT INTO role_assignments"):
 		id := args[0].(string)
 		f.operations = append(f.operations, "queryrow:create_role_assignment:"+id)
@@ -229,6 +309,33 @@ func replaceRolesParams(roles []db.CreateRoleAssignmentParams) ReplaceUserRoleAs
 			CreatedAt:        pgtype.Timestamptz{Time: time.Date(2026, 5, 11, 10, 0, 0, 0, time.UTC), Valid: true},
 		},
 	}
+}
+
+func updateUserWithAuditParams() UpdateUserProfileAndStatusWithAuditParams {
+	return UpdateUserProfileAndStatusWithAuditParams{
+		Update: db.UpdateUserProfileAndStatusParams{
+			ID:        "usr-target",
+			UpdatedAt: pgtype.Timestamptz{Time: time.Date(2026, 5, 11, 10, 0, 0, 0, time.UTC), Valid: true},
+			Status:    pgtype.Text{String: "suspended", Valid: true},
+		},
+		AuditEvent: db.CreateAuditEventParams{
+			ID:               "audit-001",
+			ActorUserID:      pgtype.Text{String: "usr-actor", Valid: true},
+			ActorEmail:       "actor@example.test",
+			ActorRole:        pgtype.Text{String: "admin", Valid: true},
+			Action:           "user.updated",
+			Result:           "succeeded",
+			RedactedMetadata: []byte(`{"target_user_id":"usr-target"}`),
+			CreatedAt:        pgtype.Timestamptz{Time: time.Date(2026, 5, 11, 10, 0, 0, 0, time.UTC), Valid: true},
+		},
+	}
+}
+
+func textValue(value pgtype.Text, fallback string) string {
+	if value.Valid {
+		return value.String
+	}
+	return fallback
 }
 
 func roleParam(id string) db.CreateRoleAssignmentParams {

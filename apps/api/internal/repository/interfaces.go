@@ -74,10 +74,16 @@ type UserRepository interface {
 	ListUsers(ctx context.Context) ([]db.User, error)
 	GetUserByID(ctx context.Context, id string) (db.User, error)
 	UpdateUserProfileAndStatus(ctx context.Context, arg db.UpdateUserProfileAndStatusParams) (db.User, error)
+	UpdateUserProfileAndStatusWithAudit(ctx context.Context, arg UpdateUserProfileAndStatusWithAuditParams) (db.User, error)
 	ListActiveRoleAssignmentsForUser(ctx context.Context, userID string) ([]db.RoleAssignment, error)
 	RevokeActiveRoleAssignmentsForUser(ctx context.Context, arg db.RevokeActiveRoleAssignmentsForUserParams) error
 	CreateRoleAssignment(ctx context.Context, arg db.CreateRoleAssignmentParams) (db.RoleAssignment, error)
 	ReplaceUserRoleAssignments(ctx context.Context, arg ReplaceUserRoleAssignmentsParams) ([]db.RoleAssignment, error)
+}
+
+type UpdateUserProfileAndStatusWithAuditParams struct {
+	Update     db.UpdateUserProfileAndStatusParams
+	AuditEvent db.CreateAuditEventParams
 }
 
 type ReplaceUserRoleAssignmentsParams struct {
