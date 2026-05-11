@@ -2,6 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** Completed and merged to `main`.
+
+**Merged commit:** `b89189d merge: config center backend module 05`
+
 **Goal:** Implement authenticated Users & Roles APIs and replace the temporary policy evaluation stub with session-derived, repository-backed policy evaluation.
 
 **Architecture:** Keep go-zero handlers thin and place reusable auth/session actor resolution in `internal/authruntime`. Keep persistence behind `internal/repository` interfaces and generated sqlc queries. Use existing pure domain policy rules from `internal/domain/policy`; this module only wires real actor role, scope, service, and environment context into those rules.
@@ -20,12 +24,12 @@
 
 ## Current Baseline
 
-- Module 04 is merged to `main`.
-- Auth/session runtime exists under `apps/api/internal/authruntime`.
+- Module 05 is merged to `main`.
+- Auth/session runtime exposes current actor resolution and rejects suspended users.
 - `ServiceContext.Auth` is nil when auth is disabled or unavailable.
-- `GET /api/v1/auth/session` resolves active sessions through `sessions` and active global `role_assignments`.
-- `POST /api/v1/policies/evaluate` exists but currently uses a temporary hard-coded `dev` role and `HasScopeAccess=true`.
-- The API contract does not yet expose `/api/v1/users` routes.
+- `GET /api/v1/auth/session` resolves sessions through `sessions` and active global `role_assignments`.
+- `POST /api/v1/policies/evaluate` uses the authenticated actor, registry service/environment context, active role assignments, and domain policy evaluator.
+- The API contract exposes `/api/v1/users` read/update routes and `/api/v1/users/:userId/roles`.
 
 ## Non-Goals
 
@@ -901,3 +905,13 @@ Expected: Module 05 committed files are on the feature branch. Pre-existing user
 - go-zero handlers remain thin.
 - Business rules remain in `internal/domain/policy`.
 - No request workflow, approval workflow, execution, or secret-view implementation is added in this module.
+
+## Completion Notes
+
+- API contract now includes Users & Roles routes and regenerated go-zero transport files.
+- `internal/repository` exposes `Users()` with sqlc-backed user and active role-assignment queries.
+- User profile/status updates and role replacements write audit events through transaction-backed repository methods.
+- User summaries derive effective role and permission summary from the latest active global role assignment, falling back to `users.role`.
+- Auth/session runtime exposes `CurrentActor` and maps suspended sessions to stable `403 user_suspended` handler responses.
+- `POST /api/v1/policies/evaluate` resolves actor, registry service/environment, active assignments, most-specific scope role, and domain policy decisions without mutating workflow state.
+- Final verification after local merge to `main`: `goctl api validate`, `sqlc compile`, `sqlc diff`, focused Go tests, `go test ./...`, and `npm run test:api` all passed.

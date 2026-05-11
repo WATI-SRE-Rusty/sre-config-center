@@ -85,6 +85,10 @@ Read these before implementing any module:
 
 ### Module 05: Users, Roles, And Policy APIs
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-05-users-roles-and-policy-apis.md`
+
 **Purpose:** Implement Users & Roles read/update APIs and `POST /api/v1/policies/evaluate`.
 
 **Exit criteria:**
@@ -200,10 +204,12 @@ Read these before implementing any module:
 - Module 02: Database Schema And Repository Foundation
 - Module 03: Domain State Machines And Policy
 - Module 04: Auth And Session Runtime
+- Module 05: Users, Roles, And Policy APIs
 
 ## Current Next Step
 
-Start with Module 05:
+Start with Module 06:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-05-users-roles-and-policy-apis.md`
-- Implement Users & Roles read/update APIs and `POST /api/v1/policies/evaluate` on a dedicated feature branch.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-06-registry-and-managed-source-read-apis.md`
+- Implement service/environment/source/fragment registry reads and masked managed-source read response shapes on a dedicated feature branch.
+- Keep adapters behind test doubles in this module; do not implement real Helm, Cloud Run, Secret Manager, Kubernetes, or NFS adapters until Module 11.
