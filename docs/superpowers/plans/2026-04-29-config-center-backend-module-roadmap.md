@@ -23,6 +23,8 @@ Read these before implementing any module:
 
 ### Module 01: Service Scaffold And API Contract
 
+**Status:** Completed and merged to `main`.
+
 **Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-01-scaffold-and-contract.md`
 
 **Purpose:** Create `apps/api`, initialize Go module, add the first go-zero `.api` contract, generate handlers/types/logic, and add a minimal runtime config.
@@ -36,6 +38,10 @@ Read these before implementing any module:
 
 ### Module 02: Database Schema And Repository Foundation
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-02-database-schema-and-repository-foundation.md`
+
 **Purpose:** Add goose migrations, sqlc configuration, core SQL queries, generated DB package, and repository boundaries.
 
 **Exit criteria:**
@@ -46,6 +52,10 @@ Read these before implementing any module:
 - Database tests use a local PostgreSQL test database or transaction-bound integration test harness.
 
 ### Module 03: Domain State Machines And Policy
+
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-03-domain-state-machines-and-policy.md`
 
 **Purpose:** Implement pure Go domain packages for request lifecycle, secret-view lifecycle, session email rules, role/scope policy, and approval decisions.
 
@@ -58,6 +68,8 @@ Read these before implementing any module:
 - Built-in approval policy matches UI rules for non-QA dev, QA dev, stage/prod, secret view, and restore.
 
 ### Module 04: Auth And Session Runtime
+
+**Status:** Current next module.
 
 **Purpose:** Implement Google OIDC start/callback, local user bootstrap, PostgreSQL-backed sessions, secure cookies, CSRF token issuance, session lookup, and logout.
 
@@ -180,8 +192,15 @@ Read these before implementing any module:
 - Keep generated go-zero transport code thin.
 - Keep business rules in domain packages and persistence in repository packages.
 
+## Completed Modules
+
+- Module 01: Service Scaffold And API Contract
+- Module 02: Database Schema And Repository Foundation
+- Module 03: Domain State Machines And Policy
+
 ## Current Next Step
 
-Start with Module 01:
+Start with Module 04:
 
-- `docs/superpowers/plans/2026-04-29-config-center-backend-module-01-scaffold-and-contract.md`
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-04-auth-and-session-runtime.md`
+- Implement Google OIDC and PostgreSQL-backed session runtime on a dedicated feature branch.
