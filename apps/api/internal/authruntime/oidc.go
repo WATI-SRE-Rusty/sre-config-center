@@ -19,9 +19,10 @@ type GoogleOIDCProvider struct {
 }
 
 type googleIDTokenClaims struct {
-	Email   string `json:"email"`
-	Name    string `json:"name"`
-	Picture string `json:"picture"`
+	Email         string `json:"email"`
+	EmailVerified bool   `json:"email_verified"`
+	Name          string `json:"name"`
+	Picture       string `json:"picture"`
 }
 
 func NewGoogleOIDCProvider(ctx context.Context, cfg Config) (*GoogleOIDCProvider, error) {
@@ -30,18 +31,13 @@ func NewGoogleOIDCProvider(ctx context.Context, cfg Config) (*GoogleOIDCProvider
 		return nil, err
 	}
 
-	scopes := cfg.GoogleScopes
-	if len(scopes) == 0 {
-		scopes = []string{oidc.ScopeOpenID, "email", "profile"}
-	}
-
 	return &GoogleOIDCProvider{
 		oauth2Config: oauth2.Config{
 			ClientID:     cfg.GoogleClientID,
 			ClientSecret: cfg.GoogleClientSecret,
 			RedirectURL:  cfg.RedirectURL,
 			Endpoint:     provider.Endpoint(),
-			Scopes:       scopes,
+			Scopes:       googleOIDCScopes(cfg.GoogleScopes),
 		},
 		verifier: provider.Verifier(&oidc.Config{ClientID: cfg.GoogleClientID}),
 	}, nil
@@ -72,13 +68,35 @@ func (p *GoogleOIDCProvider) ExchangeAndVerify(ctx context.Context, code string)
 		return GoogleUser{}, err
 	}
 
-	return googleUserFromClaims(claims), nil
+	return googleUserFromClaims(claims)
 }
 
-func googleUserFromClaims(claims googleIDTokenClaims) GoogleUser {
+func googleUserFromClaims(claims googleIDTokenClaims) (GoogleUser, error) {
+	if !claims.EmailVerified {
+		return GoogleUser{}, fmt.Errorf("google email is not verified")
+	}
 	return GoogleUser{
 		Email:       claims.Email,
 		DisplayName: claims.Name,
 		AvatarURL:   claims.Picture,
+	}, nil
+}
+
+func googleOIDCScopes(configuredScopes []string) []string {
+	if len(configuredScopes) == 0 {
+		return []string{oidc.ScopeOpenID, "email", "profile"}
 	}
+
+	scopes := make([]string, 0, len(configuredScopes)+1)
+	hasOpenID := false
+	for _, scope := range configuredScopes {
+		if scope == oidc.ScopeOpenID {
+			hasOpenID = true
+		}
+		scopes = append(scopes, scope)
+	}
+	if !hasOpenID {
+		scopes = append([]string{oidc.ScopeOpenID}, scopes...)
+	}
+	return scopes
 }
