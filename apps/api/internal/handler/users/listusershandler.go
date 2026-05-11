@@ -16,6 +16,9 @@ func ListUsersHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		l := users.NewListUsersLogic(r.Context(), svcCtx)
 		resp, err := l.ListUsers(r)
 		if err != nil {
+			if writeUsersError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)

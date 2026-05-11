@@ -23,6 +23,9 @@ func GetUserRolesHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		l := users.NewGetUserRolesLogic(r.Context(), svcCtx)
 		resp, err := l.GetUserRoles(r, &req)
 		if err != nil {
+			if writeUsersError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)

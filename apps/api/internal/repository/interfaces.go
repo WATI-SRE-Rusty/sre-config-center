@@ -77,4 +77,12 @@ type UserRepository interface {
 	ListActiveRoleAssignmentsForUser(ctx context.Context, userID string) ([]db.RoleAssignment, error)
 	RevokeActiveRoleAssignmentsForUser(ctx context.Context, arg db.RevokeActiveRoleAssignmentsForUserParams) error
 	CreateRoleAssignment(ctx context.Context, arg db.CreateRoleAssignmentParams) (db.RoleAssignment, error)
+	ReplaceUserRoleAssignments(ctx context.Context, arg ReplaceUserRoleAssignmentsParams) ([]db.RoleAssignment, error)
+}
+
+type ReplaceUserRoleAssignmentsParams struct {
+	UserID     string
+	RevokedAt  pgtype.Timestamptz
+	Roles      []db.CreateRoleAssignmentParams
+	AuditEvent db.CreateAuditEventParams
 }

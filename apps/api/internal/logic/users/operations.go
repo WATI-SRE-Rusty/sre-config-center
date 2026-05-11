@@ -71,9 +71,9 @@ func validRole(role string) bool {
 func validScope(role types.RoleAssignmentInput) bool {
 	switch role.ScopeType {
 	case "global":
-		return true
+		return strings.TrimSpace(role.ServiceName) == "" && strings.TrimSpace(role.EnvironmentName) == ""
 	case "service":
-		return strings.TrimSpace(role.ServiceName) != ""
+		return strings.TrimSpace(role.ServiceName) != "" && strings.TrimSpace(role.EnvironmentName) == ""
 	case "service_environment":
 		return strings.TrimSpace(role.ServiceName) != "" && strings.TrimSpace(role.EnvironmentName) != ""
 	default:
@@ -86,11 +86,20 @@ func createAuditEvent(svcCtx *svc.ServiceContext, req *http.Request, actor authr
 	if err != nil {
 		return err
 	}
-	body, err := json.Marshal(metadata)
+	params, err := auditEventParams(req, actor, action, metadata)
 	if err != nil {
 		return err
 	}
-	_, err = audit.CreateAuditEvent(req.Context(), db.CreateAuditEventParams{
+	_, err = audit.CreateAuditEvent(req.Context(), params)
+	return err
+}
+
+func auditEventParams(req *http.Request, actor authruntime.Actor, action string, metadata map[string]any) (db.CreateAuditEventParams, error) {
+	body, err := json.Marshal(metadata)
+	if err != nil {
+		return db.CreateAuditEventParams{}, err
+	}
+	return db.CreateAuditEventParams{
 		ID:               newID("audit"),
 		ActorUserID:      nullableText(actor.UserID),
 		ActorEmail:       actor.Email,
@@ -101,8 +110,7 @@ func createAuditEvent(svcCtx *svc.ServiceContext, req *http.Request, actor authr
 		UserAgent:        nullableText(req.UserAgent()),
 		RedactedMetadata: body,
 		CreatedAt:        nullableTimestamptz(now()),
-	})
-	return err
+	}, nil
 }
 
 func clientIP(req *http.Request) string {

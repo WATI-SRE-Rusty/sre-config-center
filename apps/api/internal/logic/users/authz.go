@@ -3,7 +3,9 @@ package users
 import (
 	"errors"
 	"net/http"
+	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
 	"github.com/wati/config-center/apps/api/internal/domain/policy"
 	"github.com/wati/config-center/apps/api/internal/repository"
@@ -13,6 +15,7 @@ import (
 var (
 	ErrPermissionDenied       = errors.New("permission denied")
 	ErrInvalidRequest         = errors.New("invalid request")
+	ErrUnauthenticated        = errors.New("unauthenticated")
 	ErrAuthRuntimeUnavailable = errors.New("auth runtime is unavailable")
 	ErrRepositoryUnavailable  = errors.New("repository is unavailable")
 )
@@ -21,7 +24,11 @@ func currentActor(svcCtx *svc.ServiceContext, req *http.Request) (authruntime.Ac
 	if svcCtx == nil || svcCtx.Auth == nil {
 		return authruntime.Actor{}, ErrAuthRuntimeUnavailable
 	}
-	return svcCtx.Auth.CurrentActor(req)
+	actor, err := svcCtx.Auth.CurrentActor(req)
+	if err != nil {
+		return authruntime.Actor{}, mapSessionError(err)
+	}
+	return actor, nil
 }
 
 func requireManageUsers(actor authruntime.Actor) error {
@@ -34,6 +41,19 @@ func requireManageUsers(actor authruntime.Actor) error {
 		return ErrPermissionDenied
 	}
 	return nil
+}
+
+func mapSessionError(err error) error {
+	if err == nil {
+		return nil
+	}
+	if errors.Is(err, authruntime.ErrUserSuspended) {
+		return err
+	}
+	if errors.Is(err, pgx.ErrNoRows) || strings.Contains(err.Error(), "session cookie is required") {
+		return ErrUnauthenticated
+	}
+	return err
 }
 
 func usersRepository(svcCtx *svc.ServiceContext) (repository.UserRepository, error) {

@@ -7,6 +7,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/wati/config-center/apps/api/internal/repository"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -52,27 +53,28 @@ func (l *UpdateUserRolesLogic) UpdateUserRoles(r *http.Request, req *types.Updat
 		}
 		params = append(params, param)
 	}
-
-	if err := repo.RevokeActiveRoleAssignmentsForUser(l.ctx, db.RevokeActiveRoleAssignmentsForUserParams{
-		UserID:    req.UserId,
-		RevokedAt: nullableTimestamptz(now()),
-	}); err != nil {
-		return nil, err
-	}
-	resp = &types.UserRolesResponse{UserId: req.UserId, Roles: make([]types.RoleAssignmentInfo, 0, len(params))}
-	for _, param := range params {
-		role, err := repo.CreateRoleAssignment(l.ctx, param)
-		if err != nil {
-			return nil, err
-		}
-		resp.Roles = append(resp.Roles, roleAssignmentInfoFromDB(role))
-	}
-	if err := createAuditEvent(l.svcCtx, r, actor, "user.roles_updated", map[string]any{
+	auditEvent, err := auditEventParams(r, actor, "user.roles_updated", map[string]any{
 		"target_user_id": req.UserId,
 		"role_count":     len(req.Roles),
 		"reason":         req.Reason,
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, err
+	}
+
+	roles, err := repo.ReplaceUserRoleAssignments(l.ctx, repository.ReplaceUserRoleAssignmentsParams{
+		UserID:     req.UserId,
+		RevokedAt:  nullableTimestamptz(now()),
+		Roles:      params,
+		AuditEvent: auditEvent,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	resp = &types.UserRolesResponse{UserId: req.UserId, Roles: make([]types.RoleAssignmentInfo, 0, len(roles))}
+	for _, role := range roles {
+		resp.Roles = append(resp.Roles, roleAssignmentInfoFromDB(role))
 	}
 	return resp, nil
 }

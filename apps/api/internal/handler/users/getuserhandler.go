@@ -23,6 +23,9 @@ func GetUserHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		l := users.NewGetUserLogic(r.Context(), svcCtx)
 		resp, err := l.GetUser(r, &req)
 		if err != nil {
+			if writeUsersError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)

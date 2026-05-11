@@ -114,6 +114,26 @@ func TestUpdateUserSuspendsUser(t *testing.T) {
 	}
 }
 
+func TestUpdateUserReturnsAuditErrorAfterProfileMutation(t *testing.T) {
+	auditErr := errors.New("audit unavailable")
+	usersRepo := &fakeUserRepository{}
+	auditRepo := &fakeAuditRepository{createAuditEventErr: auditErr}
+	svcCtx := testServiceContext("admin", usersRepo, auditRepo)
+	logic := NewUpdateUserLogic(context.Background(), svcCtx)
+
+	_, err := logic.UpdateUser(testRequest(), &types.UpdateUserRequest{
+		UserId: "usr-target",
+		Status: "suspended",
+	})
+
+	if !errors.Is(err, auditErr) {
+		t.Fatalf("UpdateUser() error = %v, want audit error", err)
+	}
+	if len(usersRepo.updateUserParams) != 1 {
+		t.Fatalf("UpdateUserProfileAndStatus calls = %d, want mutation attempted before audit failure", len(usersRepo.updateUserParams))
+	}
+}
+
 func TestUpdateUserRolesRevokesAndCreatesAssignmentsAndAudits(t *testing.T) {
 	fixedNow := time.Date(2026, 5, 11, 10, 0, 0, 0, time.UTC)
 	oldNow := now
@@ -126,8 +146,7 @@ func TestUpdateUserRolesRevokesAndCreatesAssignmentsAndAudits(t *testing.T) {
 	})
 
 	usersRepo := &fakeUserRepository{}
-	auditRepo := &fakeAuditRepository{}
-	svcCtx := testServiceContext("admin", usersRepo, auditRepo)
+	svcCtx := testServiceContext("admin", usersRepo, &fakeAuditRepository{})
 	logic := NewUpdateUserRolesLogic(context.Background(), svcCtx)
 
 	got, err := logic.UpdateUserRoles(testRequest(), &types.UpdateUserRolesRequest{
@@ -143,7 +162,7 @@ func TestUpdateUserRolesRevokesAndCreatesAssignmentsAndAudits(t *testing.T) {
 		t.Fatalf("UpdateUserRoles() error = %v", err)
 	}
 	if len(usersRepo.revokeRoleParams) != 1 {
-		t.Fatalf("RevokeActiveRoleAssignmentsForUser calls = %d, want 1", len(usersRepo.revokeRoleParams))
+		t.Fatalf("replace role calls = %d, want 1", len(usersRepo.revokeRoleParams))
 	}
 	if usersRepo.revokeRoleParams[0].UserID != "usr-target" || usersRepo.revokeRoleParams[0].RevokedAt.Time != fixedNow {
 		t.Fatalf("revoke params = %+v, want target user and fixed time", usersRepo.revokeRoleParams[0])
@@ -164,10 +183,10 @@ func TestUpdateUserRolesRevokesAndCreatesAssignmentsAndAudits(t *testing.T) {
 	if got.UserId != "usr-target" || len(got.Roles) != 1 || got.Roles[0].GrantedBy != "usr-actor" {
 		t.Fatalf("UpdateUserRoles() response = %+v, want created role assignment", got)
 	}
-	if len(auditRepo.createAuditEventParams) != 1 {
-		t.Fatalf("audit events = %d, want 1", len(auditRepo.createAuditEventParams))
+	if len(usersRepo.replaceAuditEvents) != 1 {
+		t.Fatalf("audit events = %d, want 1", len(usersRepo.replaceAuditEvents))
 	}
-	audit := auditRepo.createAuditEventParams[0]
+	audit := usersRepo.replaceAuditEvents[0]
 	if audit.Action != "user.roles_updated" || audit.Result != "succeeded" {
 		t.Fatalf("audit action/result = %q/%q, want user.roles_updated/succeeded", audit.Action, audit.Result)
 	}
@@ -190,13 +209,17 @@ func TestUpdateUserRolesValidatesRoleInputs(t *testing.T) {
 	}{
 		{name: "bad role", role: types.RoleAssignmentInput{Role: "owner", ScopeType: "global"}},
 		{name: "bad scope", role: types.RoleAssignmentInput{Role: "dev", ScopeType: "team"}},
+		{name: "global rejects service name", role: types.RoleAssignmentInput{Role: "dev", ScopeType: "global", ServiceName: "api"}},
+		{name: "global rejects environment name", role: types.RoleAssignmentInput{Role: "dev", ScopeType: "global", EnvironmentName: "prod"}},
 		{name: "service missing service name", role: types.RoleAssignmentInput{Role: "dev", ScopeType: "service"}},
+		{name: "service rejects environment name", role: types.RoleAssignmentInput{Role: "dev", ScopeType: "service", ServiceName: "api", EnvironmentName: "prod"}},
 		{name: "service environment missing environment", role: types.RoleAssignmentInput{Role: "dev", ScopeType: "service_environment", ServiceName: "api"}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			svcCtx := testServiceContext("admin", &fakeUserRepository{}, &fakeAuditRepository{})
+			usersRepo := &fakeUserRepository{}
+			svcCtx := testServiceContext("admin", usersRepo, &fakeAuditRepository{})
 			logic := NewUpdateUserRolesLogic(context.Background(), svcCtx)
 
 			_, err := logic.UpdateUserRoles(testRequest(), &types.UpdateUserRolesRequest{
@@ -207,7 +230,74 @@ func TestUpdateUserRolesValidatesRoleInputs(t *testing.T) {
 			if !errors.Is(err, ErrInvalidRequest) {
 				t.Fatalf("UpdateUserRoles() error = %v, want %v", err, ErrInvalidRequest)
 			}
+			if len(usersRepo.revokeRoleParams) != 0 || len(usersRepo.createRoleParams) != 0 {
+				t.Fatalf("role mutation calls = revoke:%d create:%d, want none before validation error", len(usersRepo.revokeRoleParams), len(usersRepo.createRoleParams))
+			}
 		})
+	}
+}
+
+func TestUpdateUserRolesCreateFailureDoesNotPartiallyReplaceRoles(t *testing.T) {
+	createErr := errors.New("create role failed")
+	usersRepo := &fakeUserRepository{
+		roles: []db.RoleAssignment{{
+			ID:        "ra-existing",
+			UserID:    "usr-target",
+			Role:      "dev",
+			ScopeType: "global",
+		}},
+		replaceCreateErrAt: 1,
+		replaceCreateErr:   createErr,
+	}
+	auditRepo := &fakeAuditRepository{}
+	svcCtx := testServiceContext("admin", usersRepo, auditRepo)
+	logic := NewUpdateUserRolesLogic(context.Background(), svcCtx)
+
+	_, err := logic.UpdateUserRoles(testRequest(), &types.UpdateUserRolesRequest{
+		UserId: "usr-target",
+		Roles: []types.RoleAssignmentInput{
+			{Role: "sre", ScopeType: "global"},
+			{Role: "qa", ScopeType: "service", ServiceName: "api"},
+		},
+		Reason: "bulk replace",
+	})
+
+	if !errors.Is(err, createErr) {
+		t.Fatalf("UpdateUserRoles() error = %v, want create error", err)
+	}
+	if len(usersRepo.roles) != 1 || usersRepo.roles[0].ID != "ra-existing" {
+		t.Fatalf("roles after failed replace = %+v, want original roles unchanged", usersRepo.roles)
+	}
+	if len(auditRepo.createAuditEventParams) != 0 {
+		t.Fatalf("audit events = %d, want none after failed atomic replace", len(auditRepo.createAuditEventParams))
+	}
+}
+
+func TestUpdateUserRolesAuditFailureDoesNotMutateRoles(t *testing.T) {
+	auditErr := errors.New("audit insert failed")
+	usersRepo := &fakeUserRepository{
+		roles: []db.RoleAssignment{{
+			ID:        "ra-existing",
+			UserID:    "usr-target",
+			Role:      "dev",
+			ScopeType: "global",
+		}},
+		replaceAuditErr: auditErr,
+	}
+	svcCtx := testServiceContext("admin", usersRepo, &fakeAuditRepository{})
+	logic := NewUpdateUserRolesLogic(context.Background(), svcCtx)
+
+	_, err := logic.UpdateUserRoles(testRequest(), &types.UpdateUserRolesRequest{
+		UserId: "usr-target",
+		Roles:  []types.RoleAssignmentInput{{Role: "sre", ScopeType: "global"}},
+		Reason: "audit failure",
+	})
+
+	if !errors.Is(err, auditErr) {
+		t.Fatalf("UpdateUserRoles() error = %v, want audit error", err)
+	}
+	if len(usersRepo.roles) != 1 || usersRepo.roles[0].ID != "ra-existing" {
+		t.Fatalf("roles after failed audit = %+v, want original roles unchanged", usersRepo.roles)
 	}
 }
 
@@ -310,8 +400,13 @@ type fakeUserRepository struct {
 
 	roles []db.RoleAssignment
 
-	revokeRoleParams []db.RevokeActiveRoleAssignmentsForUserParams
-	createRoleParams []db.CreateRoleAssignmentParams
+	revokeRoleParams   []db.RevokeActiveRoleAssignmentsForUserParams
+	createRoleParams   []db.CreateRoleAssignmentParams
+	replaceAuditEvents []db.CreateAuditEventParams
+
+	replaceCreateErrAt int
+	replaceCreateErr   error
+	replaceAuditErr    error
 }
 
 var _ repository.UserRepository = (*fakeUserRepository)(nil)
@@ -367,14 +462,50 @@ func (f *fakeUserRepository) CreateRoleAssignment(_ context.Context, arg db.Crea
 	return created, nil
 }
 
+func (f *fakeUserRepository) ReplaceUserRoleAssignments(_ context.Context, arg repository.ReplaceUserRoleAssignmentsParams) ([]db.RoleAssignment, error) {
+	f.revokeRoleParams = append(f.revokeRoleParams, db.RevokeActiveRoleAssignmentsForUserParams{
+		UserID:    arg.UserID,
+		RevokedAt: arg.RevokedAt,
+	})
+	for idx, role := range arg.Roles {
+		if f.replaceCreateErr != nil && idx == f.replaceCreateErrAt {
+			return nil, f.replaceCreateErr
+		}
+		f.createRoleParams = append(f.createRoleParams, role)
+	}
+	if f.replaceAuditErr != nil {
+		return nil, f.replaceAuditErr
+	}
+	f.replaceAuditEvents = append(f.replaceAuditEvents, arg.AuditEvent)
+	replaced := make([]db.RoleAssignment, 0, len(arg.Roles))
+	for _, role := range arg.Roles {
+		replaced = append(replaced, db.RoleAssignment{
+			ID:              role.ID,
+			UserID:          role.UserID,
+			Role:            role.Role,
+			ScopeType:       role.ScopeType,
+			ServiceName:     role.ServiceName,
+			EnvironmentName: role.EnvironmentName,
+			GrantedBy:       role.GrantedBy,
+			GrantedAt:       role.GrantedAt,
+		})
+	}
+	f.roles = replaced
+	return replaced, nil
+}
+
 type fakeAuditRepository struct {
 	createAuditEventParams []db.CreateAuditEventParams
+	createAuditEventErr    error
 }
 
 var _ repository.AuditRepository = (*fakeAuditRepository)(nil)
 
 func (f *fakeAuditRepository) CreateAuditEvent(_ context.Context, arg db.CreateAuditEventParams) (db.AuditEvent, error) {
 	f.createAuditEventParams = append(f.createAuditEventParams, arg)
+	if f.createAuditEventErr != nil {
+		return db.AuditEvent{}, f.createAuditEventErr
+	}
 	return db.AuditEvent{ID: arg.ID}, nil
 }
 
