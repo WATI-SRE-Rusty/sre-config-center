@@ -145,6 +145,49 @@ func TestBootstrapUserAndCreateSessionRejectsNonClareEmailBeforeSessionCreation(
 	}
 }
 
+func TestBootstrapUserAndCreateSessionAcceptsConfiguredAllowedDomain(t *testing.T) {
+	repo := &fakeAuthSessionRepository{}
+	manager := newTestSessionManager(repo, fixedSessionNow())
+	manager.Config.AllowedDomain = " example.com "
+
+	_, err := manager.BootstrapUserAndCreateSession(context.Background(), GoogleUser{
+		Email:       " Alice@EXAMPLE.COM ",
+		DisplayName: "Alice Chen",
+	}, "203.0.113.10", "test-agent")
+	if err != nil {
+		t.Fatalf("BootstrapUserAndCreateSession() error = %v", err)
+	}
+	if len(repo.upsertGoogleUserParams) != 1 {
+		t.Fatalf("UpsertGoogleUser calls = %d, want 1", len(repo.upsertGoogleUserParams))
+	}
+	if got := repo.upsertGoogleUserParams[0].Lower; got != "alice@example.com" {
+		t.Fatalf("UpsertGoogleUser Lower = %q, want normalized email", got)
+	}
+	if len(repo.createSessionParams) != 1 {
+		t.Fatalf("CreateSession calls = %d, want 1", len(repo.createSessionParams))
+	}
+}
+
+func TestBootstrapUserAndCreateSessionRejectsEmailOutsideConfiguredAllowedDomain(t *testing.T) {
+	repo := &fakeAuthSessionRepository{}
+	manager := newTestSessionManager(repo, fixedSessionNow())
+	manager.Config.AllowedDomain = "example.com"
+
+	_, err := manager.BootstrapUserAndCreateSession(context.Background(), GoogleUser{
+		Email:       "alice@clare.ai",
+		DisplayName: "Alice Chen",
+	}, "203.0.113.10", "test-agent")
+	if err == nil {
+		t.Fatalf("BootstrapUserAndCreateSession() error = nil, want rejection")
+	}
+	if len(repo.upsertGoogleUserParams) != 0 {
+		t.Fatalf("UpsertGoogleUser calls = %d, want 0", len(repo.upsertGoogleUserParams))
+	}
+	if len(repo.createSessionParams) != 0 {
+		t.Fatalf("CreateSession calls = %d, want 0", len(repo.createSessionParams))
+	}
+}
+
 func TestLookupSessionHashesTokenBeforeRepositoryLookup(t *testing.T) {
 	repo := &fakeAuthSessionRepository{
 		getActiveSessionByHashResult: db.GetActiveSessionByHashRow{ID: "ses-001", UserID: "usr-001"},

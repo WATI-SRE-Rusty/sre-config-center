@@ -3,6 +3,7 @@ package authruntime
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -35,7 +36,7 @@ func (m *SessionManager) BootstrapUserAndCreateSession(ctx context.Context, user
 	if err != nil {
 		return CreatedSession{}, err
 	}
-	if !identity.IsAllowedCompanyEmail(email) {
+	if !isAllowedConfiguredEmail(email, m.Config.AllowedDomain) {
 		return CreatedSession{}, fmt.Errorf("email domain is not allowed")
 	}
 
@@ -137,4 +138,13 @@ func nullableText(value string) pgtype.Text {
 
 func timestamptz(value time.Time) pgtype.Timestamptz {
 	return pgtype.Timestamptz{Time: value.UTC(), Valid: true}
+}
+
+func isAllowedConfiguredEmail(email string, allowedDomain string) bool {
+	domain := strings.ToLower(strings.TrimSpace(allowedDomain))
+	if domain == "" || strings.Count(email, "@") != 1 {
+		return false
+	}
+	_, emailDomain, ok := strings.Cut(email, "@")
+	return ok && emailDomain == domain
 }
