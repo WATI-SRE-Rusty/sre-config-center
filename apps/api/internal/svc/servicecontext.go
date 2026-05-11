@@ -7,16 +7,18 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
 	"github.com/wati/config-center/apps/api/internal/config"
 	"github.com/wati/config-center/apps/api/internal/repository"
 )
 
 type ServiceContext struct {
-	Config       config.Config
-	DBPool       *pgxpool.Pool
-	Repositories repository.Repositories
-	Auth         *authruntime.Runtime
+	Config        config.Config
+	DBPool        *pgxpool.Pool
+	Repositories  repository.Repositories
+	Auth          *authruntime.Runtime
+	SourceReaders *adapter.Registry
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {

@@ -5,6 +5,7 @@ package registry
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -26,8 +27,22 @@ func NewListServicesLogic(ctx context.Context, svcCtx *svc.ServiceContext) *List
 	}
 }
 
-func (l *ListServicesLogic) ListServices() (resp *types.ServiceListResponse, err error) {
-	// todo: add your logic here and delete this line
+func (l *ListServicesLogic) ListServices(r *http.Request) (resp *types.ServiceListResponse, err error) {
+	if _, err := currentActor(l.svcCtx, r); err != nil {
+		return nil, err
+	}
+	registryRepo, _, err := registryRepositories(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	services, err := registryRepo.ListActiveServices(l.ctx)
+	if err != nil {
+		return nil, ErrRepositoryUnavailable
+	}
 
-	return
+	resp = &types.ServiceListResponse{Services: make([]types.ServiceSummary, 0, len(services))}
+	for _, service := range services {
+		resp.Services = append(resp.Services, mapService(service))
+	}
+	return resp, nil
 }

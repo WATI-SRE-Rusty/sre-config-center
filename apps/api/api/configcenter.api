@@ -122,6 +122,90 @@ type ServiceListResponse {
 	Services []ServiceSummary `json:"services"`
 }
 
+type EnvironmentSummary {
+	Id              string `json:"id"`
+	Name            string `json:"name"`
+	Stage           string `json:"stage"`
+	IsQaEnvironment bool   `json:"is_qa_environment"`
+	Region          string `json:"region,optional"`
+	Status          string `json:"status"`
+	SourceCount     int64  `json:"source_count"`
+}
+
+type SourceSummary {
+	Id               string `json:"id"`
+	SourceType       string `json:"source_type"`
+	DisplayName      string `json:"display_name"`
+	NativeRef        string `json:"native_ref"`
+	CurrentVersionId string `json:"current_version_id,optional"`
+	Status           string `json:"status"`
+	FragmentCount    int64  `json:"fragment_count"`
+}
+
+type FragmentSummary {
+	Id                string   `json:"id"`
+	FragmentKey       string   `json:"fragment_key"`
+	DisplayName       string   `json:"display_name"`
+	FragmentType      string   `json:"fragment_type"`
+	Editable          bool     `json:"editable"`
+	SensitivityPolicy string   `json:"sensitivity_policy"`
+	Actions           []string `json:"actions"`
+}
+
+type ServiceResponse {
+	Service      ServiceSummary       `json:"service"`
+	Environments []EnvironmentSummary `json:"environments"`
+}
+
+type EnvironmentListResponse {
+	Service      ServiceSummary       `json:"service"`
+	Environments []EnvironmentSummary `json:"environments"`
+}
+
+type SourceListResponse {
+	Service     ServiceSummary     `json:"service"`
+	Environment EnvironmentSummary `json:"environment"`
+	Sources     []SourceSummary    `json:"sources"`
+}
+
+type FragmentVersionInfo {
+	SourceVersionId string `json:"source_version_id,optional"`
+	NativeRevision  string `json:"native_revision"`
+}
+
+type FragmentContent {
+	Format      string   `json:"format"`
+	Rendered    string   `json:"rendered"`
+	MaskedPaths []string `json:"masked_paths"`
+	PlainPaths  []string `json:"plain_paths"`
+}
+
+type FragmentReadResponse {
+	Service     ServiceSummary      `json:"service"`
+	Environment EnvironmentSummary  `json:"environment"`
+	Source      SourceSummary       `json:"source"`
+	Fragment    FragmentSummary     `json:"fragment"`
+	Version     FragmentVersionInfo `json:"version"`
+	Content     FragmentContent     `json:"content"`
+	Actions     []string            `json:"actions"`
+}
+
+type ServicePath {
+	ServiceName string `path:"serviceName"`
+}
+
+type EnvironmentPath {
+	ServiceName     string `path:"serviceName"`
+	EnvironmentName string `path:"environmentName"`
+}
+
+type FragmentPath {
+	ServiceName     string `path:"serviceName"`
+	EnvironmentName string `path:"environmentName"`
+	SourceId        string `path:"sourceId"`
+	FragmentId      string `path:"fragmentId"`
+}
+
 type PolicyEvaluateRequest {
 	Action      string `json:"action"`
 	Service     string `json:"service"`
@@ -209,6 +293,18 @@ service configcenter {
 service configcenter {
 	@handler ListServices
 	get /services returns (ServiceListResponse)
+
+	@handler GetService
+	get /services/:serviceName (ServicePath) returns (ServiceResponse)
+
+	@handler ListEnvironments
+	get /services/:serviceName/environments (ServicePath) returns (EnvironmentListResponse)
+
+	@handler ListEnvironmentSources
+	get /services/:serviceName/environments/:environmentName/sources (EnvironmentPath) returns (SourceListResponse)
+
+	@handler GetFragment
+	get /services/:serviceName/environments/:environmentName/sources/:sourceId/fragments/:fragmentId (FragmentPath) returns (FragmentReadResponse)
 }
 
 @server (
@@ -267,3 +363,4 @@ service configcenter {
 	@handler ConsumeSecretView
 	post /secret-views/:secretViewId/consume (SecretViewPath) returns (SecretViewConsumeResponse)
 }
+

@@ -67,6 +67,26 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Path:    "/services",
 				Handler: registry.ListServicesHandler(serverCtx),
 			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/services/:serviceName",
+				Handler: registry.GetServiceHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/services/:serviceName/environments",
+				Handler: registry.ListEnvironmentsHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/services/:serviceName/environments/:environmentName/sources",
+				Handler: registry.ListEnvironmentSourcesHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/services/:serviceName/environments/:environmentName/sources/:sourceId/fragments/:fragmentId",
+				Handler: registry.GetFragmentHandler(serverCtx),
+			},
 		},
 		rest.WithPrefix("/api/v1"),
 	)
