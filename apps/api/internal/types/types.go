@@ -17,6 +17,26 @@ type CsrfResponse struct {
 	Token string `json:"token"`
 }
 
+type EnvironmentListResponse struct {
+	Service      ServiceSummary       `json:"service"`
+	Environments []EnvironmentSummary `json:"environments"`
+}
+
+type EnvironmentPath struct {
+	ServiceName     string `path:"serviceName"`
+	EnvironmentName string `path:"environmentName"`
+}
+
+type EnvironmentSummary struct {
+	Id              string `json:"id"`
+	Name            string `json:"name"`
+	Stage           string `json:"stage"`
+	IsQaEnvironment bool   `json:"is_qa_environment"`
+	Region          string `json:"region,optional"`
+	Status          string `json:"status"`
+	SourceCount     int64  `json:"source_count"`
+}
+
 type ErrorBody struct {
 	Code      string `json:"code"`
 	Message   string `json:"message"`
@@ -25,6 +45,45 @@ type ErrorBody struct {
 
 type ErrorResponse struct {
 	Error ErrorBody `json:"error"`
+}
+
+type FragmentContent struct {
+	Format      string   `json:"format"`
+	Rendered    string   `json:"rendered"`
+	MaskedPaths []string `json:"masked_paths"`
+	PlainPaths  []string `json:"plain_paths"`
+}
+
+type FragmentPath struct {
+	ServiceName     string `path:"serviceName"`
+	EnvironmentName string `path:"environmentName"`
+	SourceId        string `path:"sourceId"`
+	FragmentId      string `path:"fragmentId"`
+}
+
+type FragmentReadResponse struct {
+	Service     ServiceSummary      `json:"service"`
+	Environment EnvironmentSummary  `json:"environment"`
+	Source      SourceSummary       `json:"source"`
+	Fragment    FragmentSummary     `json:"fragment"`
+	Version     FragmentVersionInfo `json:"version"`
+	Content     FragmentContent     `json:"content"`
+	Actions     []string            `json:"actions"`
+}
+
+type FragmentSummary struct {
+	Id                string   `json:"id"`
+	FragmentKey       string   `json:"fragment_key"`
+	DisplayName       string   `json:"display_name"`
+	FragmentType      string   `json:"fragment_type"`
+	Editable          bool     `json:"editable"`
+	SensitivityPolicy string   `json:"sensitivity_policy"`
+	Actions           []string `json:"actions"`
+}
+
+type FragmentVersionInfo struct {
+	SourceVersionId string `json:"source_version_id,optional"`
+	NativeRevision  string `json:"native_revision"`
 }
 
 type PermissionSummary struct {
@@ -104,6 +163,15 @@ type ServiceListResponse struct {
 	Services []ServiceSummary `json:"services"`
 }
 
+type ServicePath struct {
+	ServiceName string `path:"serviceName"`
+}
+
+type ServiceResponse struct {
+	Service      ServiceSummary       `json:"service"`
+	Environments []EnvironmentSummary `json:"environments"`
+}
+
 type ServiceSummary struct {
 	Id             string `json:"id"`
 	Name           string `json:"name"`
@@ -122,6 +190,22 @@ type SessionResponse struct {
 	User               UserInfo          `json:"user"`
 	PermissionsSummary PermissionSummary `json:"permissions_summary"`
 	Session            SessionInfo       `json:"session"`
+}
+
+type SourceListResponse struct {
+	Service     ServiceSummary     `json:"service"`
+	Environment EnvironmentSummary `json:"environment"`
+	Sources     []SourceSummary    `json:"sources"`
+}
+
+type SourceSummary struct {
+	Id               string `json:"id"`
+	SourceType       string `json:"source_type"`
+	DisplayName      string `json:"display_name"`
+	NativeRef        string `json:"native_ref"`
+	CurrentVersionId string `json:"current_version_id,optional"`
+	Status           string `json:"status"`
+	FragmentCount    int64  `json:"fragment_count"`
 }
 
 type UpdateUserRequest struct {
