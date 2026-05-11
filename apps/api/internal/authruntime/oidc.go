@@ -1,0 +1,84 @@
+package authruntime
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/coreos/go-oidc/v3/oidc"
+	"golang.org/x/oauth2"
+)
+
+type OIDCProvider interface {
+	AuthCodeURL(state string) string
+	ExchangeAndVerify(ctx context.Context, code string) (GoogleUser, error)
+}
+
+type GoogleOIDCProvider struct {
+	oauth2Config oauth2.Config
+	verifier     *oidc.IDTokenVerifier
+}
+
+type googleIDTokenClaims struct {
+	Email   string `json:"email"`
+	Name    string `json:"name"`
+	Picture string `json:"picture"`
+}
+
+func NewGoogleOIDCProvider(ctx context.Context, cfg Config) (*GoogleOIDCProvider, error) {
+	provider, err := oidc.NewProvider(ctx, "https://accounts.google.com")
+	if err != nil {
+		return nil, err
+	}
+
+	scopes := cfg.GoogleScopes
+	if len(scopes) == 0 {
+		scopes = []string{oidc.ScopeOpenID, "email", "profile"}
+	}
+
+	return &GoogleOIDCProvider{
+		oauth2Config: oauth2.Config{
+			ClientID:     cfg.GoogleClientID,
+			ClientSecret: cfg.GoogleClientSecret,
+			RedirectURL:  cfg.RedirectURL,
+			Endpoint:     provider.Endpoint(),
+			Scopes:       scopes,
+		},
+		verifier: provider.Verifier(&oidc.Config{ClientID: cfg.GoogleClientID}),
+	}, nil
+}
+
+func (p *GoogleOIDCProvider) AuthCodeURL(state string) string {
+	return p.oauth2Config.AuthCodeURL(state)
+}
+
+func (p *GoogleOIDCProvider) ExchangeAndVerify(ctx context.Context, code string) (GoogleUser, error) {
+	token, err := p.oauth2Config.Exchange(ctx, code)
+	if err != nil {
+		return GoogleUser{}, err
+	}
+
+	rawIDToken, ok := token.Extra("id_token").(string)
+	if !ok || rawIDToken == "" {
+		return GoogleUser{}, fmt.Errorf("oidc token response missing id_token")
+	}
+
+	idToken, err := p.verifier.Verify(ctx, rawIDToken)
+	if err != nil {
+		return GoogleUser{}, err
+	}
+
+	var claims googleIDTokenClaims
+	if err := idToken.Claims(&claims); err != nil {
+		return GoogleUser{}, err
+	}
+
+	return googleUserFromClaims(claims), nil
+}
+
+func googleUserFromClaims(claims googleIDTokenClaims) GoogleUser {
+	return GoogleUser{
+		Email:       claims.Email,
+		DisplayName: claims.Name,
+		AvatarURL:   claims.Picture,
+	}
+}
