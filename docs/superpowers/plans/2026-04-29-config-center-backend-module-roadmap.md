@@ -116,6 +116,10 @@ Read these before implementing any module:
 
 ### Module 07: Request And Built-In Approval Workflow
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-07-request-and-built-in-approval-workflow.md`
+
 **Purpose:** Implement create/submit/approve/reject/cancel/retry request APIs and request decision persistence.
 
 **Exit criteria:**
@@ -210,11 +214,12 @@ Read these before implementing any module:
 - Module 04: Auth And Session Runtime
 - Module 05: Users, Roles, And Policy APIs
 - Module 06: Registry And Managed Source Read APIs
+- Module 07: Request And Built-In Approval Workflow
 
 ## Current Next Step
 
-Start with Module 07:
+Start with Module 08:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-07-request-and-built-in-approval-workflow.md`
-- Implement create/submit/approve/reject/cancel/retry request APIs and request decision persistence on a dedicated feature branch.
-- Keep execution, scope locks, idempotency, native adapter invocation, and real source writes out of this module; those begin in Module 08 and Module 11.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-08-execution-orchestrator-locks-and-idempotency.md`
+- Add scope locks, idempotency handling, execution steps, revision prechecks, adapter invocation, conflict handling, and `finalize_failed` semantics.
+- Continue using fake adapters for execution tests; real Helm, Cloud Run, Secret Manager, Kubernetes, and NFS adapters remain Module 11.

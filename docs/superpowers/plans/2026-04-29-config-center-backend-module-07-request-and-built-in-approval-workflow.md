@@ -2,6 +2,12 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `dd0afb6 feat: implement request approval workflow`
+
+**Merged commit:** `72034a2 merge: config center backend module 07`
+
 **Goal:** Implement authenticated request creation, submission, approval, rejection, cancellation, and retry workflow APIs with built-in policy decisions and stable state-transition errors.
 
 **Architecture:** Keep go-zero handlers as parsing/error-mapping shells and place request workflow orchestration in `internal/logic/requests`. Reuse Module 03 `requeststate` transitions and Module 05 policy/scoped-role behavior. Persistence stays behind existing repository interfaces and sqlc request queries; Module 07 records decisions, steps, and audit events but does not execute source writes.
