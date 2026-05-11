@@ -105,8 +105,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 			{
 				Method:  http.MethodPost,
+				Path:    "/requests/:requestId/cancel",
+				Handler: requests.CancelRequestHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
 				Path:    "/requests/:requestId/reject",
 				Handler: requests.RejectRequestHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
+				Path:    "/requests/:requestId/retry",
+				Handler: requests.RetryRequestHandler(serverCtx),
 			},
 			{
 				Method:  http.MethodPost,

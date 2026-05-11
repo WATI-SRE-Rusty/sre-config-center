@@ -230,6 +230,9 @@ type CreateRequestBody {
 	FragmentId             string `json:"fragment_id,optional"`
 	ExpectedNativeRevision string `json:"expected_native_revision,optional"`
 	Reason                 string `json:"reason"`
+	IdempotencyKey         string `json:"idempotency_key,optional"`
+	RedactedPayload        string `json:"redacted_payload,optional"`
+	RedactedDiff           string `json:"redacted_diff,optional"`
 }
 
 type RequestInfo {
@@ -353,6 +356,12 @@ service configcenter {
 
 	@handler RejectRequest
 	post /requests/:requestId/reject (RequestDecisionRequest) returns (RequestResponse)
+
+	@handler CancelRequest
+	post /requests/:requestId/cancel (RequestDecisionRequest) returns (RequestResponse)
+
+	@handler RetryRequest
+	post /requests/:requestId/retry (RequestDecisionRequest) returns (RequestResponse)
 }
 
 @server (

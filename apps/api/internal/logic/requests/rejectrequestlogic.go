@@ -5,7 +5,9 @@ package requests
 
 import (
 	"context"
+	"net/http"
 
+	"github.com/wati/config-center/apps/api/internal/domain/requeststate"
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
 
@@ -26,8 +28,25 @@ func NewRejectRequestLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Rej
 	}
 }
 
-func (l *RejectRequestLogic) RejectRequest(req *types.RequestDecisionRequest) (resp *types.RequestResponse, err error) {
-	// todo: add your logic here and delete this line
+func (l *RejectRequestLogic) RejectRequest(r *http.Request, req *types.RequestDecisionRequest) (resp *types.RequestResponse, err error) {
+	if req == nil || req.RequestId == "" || req.Reason == "" {
+		return nil, ErrInvalidRequest
+	}
+	actor, err := currentActor(l.svcCtx, r)
+	if err != nil {
+		return nil, err
+	}
+	registry, users, requestRepo, audit, err := requestRepositories(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	return transitionRequest(l.ctx, r, actor.UserID, actor.Email, actor.Role, registry, users, requestRepo, audit, transitionInput{
+		requestID:       req.RequestId,
+		reason:          req.Reason,
+		event:           requeststate.EventReject,
+		stepName:        "request.rejected",
+		decision:        "rejected",
+		requireApprover: true,
+	})
 
-	return
 }
