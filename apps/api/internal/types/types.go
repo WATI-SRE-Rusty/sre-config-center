@@ -11,6 +11,9 @@ type CreateRequestBody struct {
 	FragmentId             string `json:"fragment_id,optional"`
 	ExpectedNativeRevision string `json:"expected_native_revision,optional"`
 	Reason                 string `json:"reason"`
+	IdempotencyKey         string `json:"idempotency_key,optional"`
+	RedactedPayload        string `json:"redacted_payload,optional"`
+	RedactedDiff           string `json:"redacted_diff,optional"`
 }
 
 type CsrfResponse struct {

@@ -21,8 +21,11 @@ func SubmitRequestHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := requests.NewSubmitRequestLogic(r.Context(), svcCtx)
-		resp, err := l.SubmitRequest(&req)
+		resp, err := l.SubmitRequest(r, &req)
 		if err != nil {
+			if writeRequestsError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)

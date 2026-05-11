@@ -21,8 +21,11 @@ func RejectRequestHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := requests.NewRejectRequestLogic(r.Context(), svcCtx)
-		resp, err := l.RejectRequest(&req)
+		resp, err := l.RejectRequest(r, &req)
 		if err != nil {
+			if writeRequestsError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)

@@ -1,0 +1,518 @@
+package requests
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/wati/config-center/apps/api/internal/authruntime"
+	"github.com/wati/config-center/apps/api/internal/repository"
+	"github.com/wati/config-center/apps/api/internal/repository/db"
+	"github.com/wati/config-center/apps/api/internal/svc"
+	"github.com/wati/config-center/apps/api/internal/types"
+)
+
+func TestCreateRequestRequiresAuthenticatedSession(t *testing.T) {
+	logic := NewCreateRequestLogic(context.Background(), &svc.ServiceContext{})
+
+	_, err := logic.CreateRequest(httptest.NewRequest(http.MethodPost, "/api/v1/requests", nil), &types.CreateRequestBody{})
+
+	if !errors.Is(err, ErrAuthRuntimeUnavailable) {
+		t.Fatalf("CreateRequest() error = %v, want %v", err, ErrAuthRuntimeUnavailable)
+	}
+}
+
+func TestCreateRequestStoresDraftWithRedactedPayload(t *testing.T) {
+	withDeterministicClock(t)
+	requestRepo := &fakeRequestRepository{}
+	logic := NewCreateRequestLogic(context.Background(), testServiceContext("dev", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("dev", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	got, err := logic.CreateRequest(authedRequest(http.MethodPost, "/api/v1/requests"), &types.CreateRequestBody{
+		Type:                   "change_config",
+		Service:                "whatsapp_inbox",
+		Environment:            "mt-dev",
+		SourceId:               "src-env",
+		FragmentId:             "frag-envs",
+		ExpectedNativeRevision: "rv-001",
+		Reason:                 "change log level",
+		IdempotencyKey:         "idem-001",
+		RedactedPayload:        `{"LOG_LEVEL":"debug"}`,
+		RedactedDiff:           `{"LOG_LEVEL":["info","debug"]}`,
+	})
+
+	if err != nil {
+		t.Fatalf("CreateRequest() error = %v", err)
+	}
+	if got.Request.Status != "draft" || got.Request.RequestNo != "REQ-1704103200" {
+		t.Fatalf("CreateRequest() = %+v, want draft REQ-1704103200", got.Request)
+	}
+	if len(requestRepo.created) != 1 {
+		t.Fatalf("created requests = %d, want 1", len(requestRepo.created))
+	}
+	arg := requestRepo.created[0]
+	if arg.Status != "draft" || arg.RequesterID != "usr-actor" || arg.RequesterRole != "dev" {
+		t.Fatalf("CreateRequest params = %+v, want draft by actor", arg)
+	}
+	if string(arg.RedactedPayload) != `{"LOG_LEVEL":"debug"}` || string(arg.RedactedDiff) != `{"LOG_LEVEL":["info","debug"]}` {
+		t.Fatalf("redacted payload/diff = %s / %s", arg.RedactedPayload, arg.RedactedDiff)
+	}
+	if !arg.IdempotencyKey.Valid || arg.IdempotencyKey.String != "idem-001" {
+		t.Fatalf("idempotency = %+v, want idem-001", arg.IdempotencyKey)
+	}
+	if len(requestRepo.steps) != 1 || requestRepo.steps[0].StepName != "request.created" {
+		t.Fatalf("steps = %+v, want request.created", requestRepo.steps)
+	}
+}
+
+func TestCreateRequestRejectsDeniedPolicy(t *testing.T) {
+	requestRepo := &fakeRequestRepository{}
+	logic := NewCreateRequestLogic(context.Background(), testServiceContext("dev", "active", requestRepo, nil))
+
+	_, err := logic.CreateRequest(authedRequest(http.MethodPost, "/api/v1/requests"), &types.CreateRequestBody{
+		Type:        "change_config",
+		Service:     "whatsapp_inbox",
+		Environment: "mt-dev",
+		SourceId:    "src-env",
+		Reason:      "not scoped",
+	})
+
+	if !errors.Is(err, ErrPermissionDenied) {
+		t.Fatalf("CreateRequest() error = %v, want %v", err, ErrPermissionDenied)
+	}
+	if len(requestRepo.created) != 0 {
+		t.Fatalf("created requests = %d, want none", len(requestRepo.created))
+	}
+}
+
+func TestSubmitRequestMovesDevRequestToPendingApproval(t *testing.T) {
+	withDeterministicClock(t)
+	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "draft", "dev")}
+	logic := NewSubmitRequestLogic(context.Background(), testServiceContext("dev", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("dev", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	got, err := logic.SubmitRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/submit"), &types.RequestPath{RequestId: "req-001"})
+
+	if err != nil {
+		t.Fatalf("SubmitRequest() error = %v", err)
+	}
+	if got.Request.Status != "pending_approval" {
+		t.Fatalf("SubmitRequest() status = %q, want pending_approval", got.Request.Status)
+	}
+	if len(requestRepo.updates) != 1 || requestRepo.updates[0].Status != "pending_approval" || !requestRepo.updates[0].SubmittedAt.Valid {
+		t.Fatalf("updates = %+v, want pending approval with submitted_at", requestRepo.updates)
+	}
+	if len(requestRepo.decisions) != 0 {
+		t.Fatalf("decisions = %+v, want none for pending approval", requestRepo.decisions)
+	}
+}
+
+func TestSubmitRequestDirectApprovesElevatedActor(t *testing.T) {
+	withDeterministicClock(t)
+	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "draft", "tl")}
+	logic := NewSubmitRequestLogic(context.Background(), testServiceContext("tl", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("tl", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	got, err := logic.SubmitRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/submit"), &types.RequestPath{RequestId: "req-001"})
+
+	if err != nil {
+		t.Fatalf("SubmitRequest() error = %v", err)
+	}
+	if got.Request.Status != "approved" {
+		t.Fatalf("SubmitRequest() status = %q, want approved", got.Request.Status)
+	}
+	if len(requestRepo.decisions) != 1 || requestRepo.decisions[0].Decision != "approved" {
+		t.Fatalf("decisions = %+v, want approved decision", requestRepo.decisions)
+	}
+	if !requestRepo.updates[0].SubmittedAt.Valid || !requestRepo.updates[0].ApprovedAt.Valid {
+		t.Fatalf("timestamps = %+v, want submitted and approved", requestRepo.updates[0])
+	}
+}
+
+func TestSubmitRequestRejectsInvalidTransition(t *testing.T) {
+	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "approved", "dev")}
+	logic := NewSubmitRequestLogic(context.Background(), testServiceContext("dev", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("dev", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	_, err := logic.SubmitRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/submit"), &types.RequestPath{RequestId: "req-001"})
+
+	if !errors.Is(err, ErrInvalidStateTransition) {
+		t.Fatalf("SubmitRequest() error = %v, want %v", err, ErrInvalidStateTransition)
+	}
+}
+
+func TestApproveRequestCreatesDecision(t *testing.T) {
+	withDeterministicClock(t)
+	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "pending_approval", "dev")}
+	logic := NewApproveRequestLogic(context.Background(), testServiceContext("tl", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("tl", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	got, err := logic.ApproveRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/approve"), &types.RequestDecisionRequest{RequestId: "req-001", Reason: "looks good"})
+
+	if err != nil {
+		t.Fatalf("ApproveRequest() error = %v", err)
+	}
+	if got.Request.Status != "approved" || len(requestRepo.decisions) != 1 || requestRepo.decisions[0].Decision != "approved" {
+		t.Fatalf("ApproveRequest() response=%+v decisions=%+v, want approved", got, requestRepo.decisions)
+	}
+}
+
+func TestApproveRequestRejectsSelfApproval(t *testing.T) {
+	request := testRequestRow("req-001", "pending_approval", "dev")
+	request.RequesterID = "usr-actor"
+	requestRepo := &fakeRequestRepository{request: request}
+	logic := NewApproveRequestLogic(context.Background(), testServiceContext("tl", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("tl", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	_, err := logic.ApproveRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/approve"), &types.RequestDecisionRequest{RequestId: "req-001", Reason: "self"})
+
+	if !errors.Is(err, ErrPermissionDenied) {
+		t.Fatalf("ApproveRequest() error = %v, want %v", err, ErrPermissionDenied)
+	}
+}
+
+func TestRejectCancelAndRetryRequests(t *testing.T) {
+	tests := []struct {
+		name         string
+		start        string
+		want         string
+		run          func(*fakeRequestRepository, *svc.ServiceContext) (*types.RequestResponse, error)
+		wantDecision string
+	}{
+		{
+			name:  "reject pending approval",
+			start: "pending_approval",
+			want:  "rejected",
+			run: func(repo *fakeRequestRepository, svcCtx *svc.ServiceContext) (*types.RequestResponse, error) {
+				return NewRejectRequestLogic(context.Background(), svcCtx).RejectRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/reject"), &types.RequestDecisionRequest{RequestId: "req-001", Reason: "bad diff"})
+			},
+			wantDecision: "rejected",
+		},
+		{
+			name:  "cancel draft",
+			start: "draft",
+			want:  "cancelled",
+			run: func(repo *fakeRequestRepository, svcCtx *svc.ServiceContext) (*types.RequestResponse, error) {
+				return NewCancelRequestLogic(context.Background(), svcCtx).CancelRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/cancel"), &types.RequestDecisionRequest{RequestId: "req-001", Reason: "not needed"})
+			},
+		},
+		{
+			name:  "retry failed",
+			start: "failed",
+			want:  "draft",
+			run: func(repo *fakeRequestRepository, svcCtx *svc.ServiceContext) (*types.RequestResponse, error) {
+				return NewRetryRequestLogic(context.Background(), svcCtx).RetryRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/retry"), &types.RequestDecisionRequest{RequestId: "req-001", Reason: "retry"})
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			withDeterministicClock(t)
+			requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", tt.start, "dev")}
+			svcCtx := testServiceContext("tl", "active", requestRepo, []db.RoleAssignment{scopedRole("tl", "whatsapp_inbox", "mt-dev")})
+
+			got, err := tt.run(requestRepo, svcCtx)
+
+			if err != nil {
+				t.Fatalf("workflow error = %v", err)
+			}
+			if got.Request.Status != tt.want || requestRepo.updates[0].Status != tt.want {
+				t.Fatalf("status response/update = %q/%q, want %q", got.Request.Status, requestRepo.updates[0].Status, tt.want)
+			}
+			if tt.wantDecision != "" && (len(requestRepo.decisions) != 1 || requestRepo.decisions[0].Decision != tt.wantDecision) {
+				t.Fatalf("decisions = %+v, want %s", requestRepo.decisions, tt.wantDecision)
+			}
+		})
+	}
+}
+
+type fakeRepositories struct {
+	auth     repository.AuthSessionRepository
+	registry repository.RegistryRepository
+	requests repository.RequestRepository
+	audit    repository.AuditRepository
+	users    repository.UserRepository
+}
+
+func (f fakeRepositories) AuthSessions() repository.AuthSessionRepository { return f.auth }
+func (f fakeRepositories) Registry() repository.RegistryRepository        { return f.registry }
+func (f fakeRepositories) Requests() repository.RequestRepository         { return f.requests }
+func (f fakeRepositories) SecretViews() repository.SecretViewRepository   { return nil }
+func (f fakeRepositories) Audit() repository.AuditRepository              { return f.audit }
+func (f fakeRepositories) Versions() repository.VersionRepository         { return nil }
+func (f fakeRepositories) Users() repository.UserRepository               { return f.users }
+
+type fakeAuthSessionRepository struct {
+	activeSession db.GetActiveSessionByHashRow
+}
+
+var _ repository.AuthSessionRepository = (*fakeAuthSessionRepository)(nil)
+
+func (f *fakeAuthSessionRepository) GetUserByEmail(context.Context, string) (db.User, error) {
+	return db.User{}, nil
+}
+func (f *fakeAuthSessionRepository) UpsertGoogleUser(context.Context, db.UpsertGoogleUserParams) (db.User, error) {
+	return db.User{}, nil
+}
+func (f *fakeAuthSessionRepository) CreateRoleAssignment(context.Context, db.CreateRoleAssignmentParams) (db.RoleAssignment, error) {
+	return db.RoleAssignment{}, nil
+}
+func (f *fakeAuthSessionRepository) ListActiveRoleAssignmentsByUser(context.Context, string) ([]db.RoleAssignment, error) {
+	return nil, nil
+}
+func (f *fakeAuthSessionRepository) CreateSession(context.Context, db.CreateSessionParams) (db.Session, error) {
+	return db.Session{}, nil
+}
+func (f *fakeAuthSessionRepository) GetActiveSessionByHash(context.Context, db.GetActiveSessionByHashParams) (db.GetActiveSessionByHashRow, error) {
+	return f.activeSession, nil
+}
+func (f *fakeAuthSessionRepository) TouchSessionLastSeen(context.Context, db.TouchSessionLastSeenParams) error {
+	return nil
+}
+func (f *fakeAuthSessionRepository) RevokeSessionByHash(context.Context, db.RevokeSessionByHashParams) error {
+	return nil
+}
+
+type fakeRegistryRepository struct {
+	service     db.Service
+	environment db.Environment
+	source      db.Source
+	fragment    db.Fragment
+}
+
+var _ repository.RegistryRepository = (*fakeRegistryRepository)(nil)
+
+func (f *fakeRegistryRepository) ListActiveServices(context.Context) ([]db.Service, error) {
+	return []db.Service{f.service}, nil
+}
+func (f *fakeRegistryRepository) GetActiveServiceByName(ctx context.Context, name string) (db.Service, error) {
+	if f.service.Name == name {
+		return f.service, nil
+	}
+	return db.Service{}, pgx.ErrNoRows
+}
+func (f *fakeRegistryRepository) ListActiveEnvironmentsByService(context.Context, string) ([]db.Environment, error) {
+	return []db.Environment{f.environment}, nil
+}
+func (f *fakeRegistryRepository) GetActiveEnvironmentByName(ctx context.Context, arg db.GetActiveEnvironmentByNameParams) (db.Environment, error) {
+	if f.environment.ServiceID == arg.ServiceID && f.environment.Name == arg.Name {
+		return f.environment, nil
+	}
+	return db.Environment{}, pgx.ErrNoRows
+}
+func (f *fakeRegistryRepository) ListActiveSourcesByScope(context.Context, db.ListActiveSourcesByScopeParams) ([]db.Source, error) {
+	return nil, nil
+}
+func (f *fakeRegistryRepository) GetActiveSourceByID(ctx context.Context, id string) (db.Source, error) {
+	if f.source.ID == id {
+		return f.source, nil
+	}
+	return db.Source{}, pgx.ErrNoRows
+}
+func (f *fakeRegistryRepository) ListFragmentsBySource(context.Context, string) ([]db.Fragment, error) {
+	return nil, nil
+}
+func (f *fakeRegistryRepository) GetFragmentByID(ctx context.Context, id string) (db.Fragment, error) {
+	if f.fragment.ID == id {
+		return f.fragment, nil
+	}
+	return db.Fragment{}, pgx.ErrNoRows
+}
+
+type fakeRequestRepository struct {
+	request   db.Request
+	created   []db.CreateRequestParams
+	updates   []db.UpdateRequestStatusParams
+	decisions []db.CreateRequestDecisionParams
+	steps     []db.CreateRequestStepParams
+}
+
+var _ repository.RequestRepository = (*fakeRequestRepository)(nil)
+
+func (f *fakeRequestRepository) CreateRequest(ctx context.Context, arg db.CreateRequestParams) (db.Request, error) {
+	f.created = append(f.created, arg)
+	created := testRequestRow(arg.ID, arg.Status, arg.RequesterRole)
+	created.RequestNo = arg.RequestNo
+	created.Type = arg.Type
+	created.ServiceID = arg.ServiceID
+	created.EnvironmentID = arg.EnvironmentID
+	created.SourceID = arg.SourceID
+	created.FragmentID = arg.FragmentID
+	created.RequesterID = arg.RequesterID
+	created.RequiredApproverRole = arg.RequiredApproverRole
+	created.ApprovalRule = arg.ApprovalRule
+	f.request = created
+	return created, nil
+}
+func (f *fakeRequestRepository) GetRequestByID(ctx context.Context, id string) (db.Request, error) {
+	if f.request.ID == id {
+		return f.request, nil
+	}
+	return db.Request{}, pgx.ErrNoRows
+}
+func (f *fakeRequestRepository) GetRequestByIdempotencyKey(context.Context, db.GetRequestByIdempotencyKeyParams) (db.Request, error) {
+	return db.Request{}, pgx.ErrNoRows
+}
+func (f *fakeRequestRepository) ListRecentRequests(context.Context, int32) ([]db.Request, error) {
+	return nil, nil
+}
+func (f *fakeRequestRepository) UpdateRequestStatus(ctx context.Context, arg db.UpdateRequestStatusParams) (db.Request, error) {
+	f.updates = append(f.updates, arg)
+	f.request.Status = arg.Status
+	f.request.SubmittedAt = arg.SubmittedAt
+	f.request.ApprovedAt = arg.ApprovedAt
+	f.request.ExecutedAt = arg.ExecutedAt
+	f.request.CompletedAt = arg.CompletedAt
+	return f.request, nil
+}
+func (f *fakeRequestRepository) CreateRequestDecision(ctx context.Context, arg db.CreateRequestDecisionParams) (db.RequestDecision, error) {
+	f.decisions = append(f.decisions, arg)
+	return db.RequestDecision{ID: arg.ID, RequestID: arg.RequestID, Decision: arg.Decision, ActorID: arg.ActorID, ActorRole: arg.ActorRole, Reason: arg.Reason, CreatedAt: arg.CreatedAt}, nil
+}
+func (f *fakeRequestRepository) CreateRequestStep(ctx context.Context, arg db.CreateRequestStepParams) (db.RequestStep, error) {
+	f.steps = append(f.steps, arg)
+	return db.RequestStep{ID: arg.ID, RequestID: arg.RequestID, StepName: arg.StepName, Status: arg.Status, Metadata: arg.Metadata}, nil
+}
+
+type fakeAuditRepository struct {
+	events []db.CreateAuditEventParams
+}
+
+var _ repository.AuditRepository = (*fakeAuditRepository)(nil)
+
+func (f *fakeAuditRepository) CreateAuditEvent(ctx context.Context, arg db.CreateAuditEventParams) (db.AuditEvent, error) {
+	f.events = append(f.events, arg)
+	return db.AuditEvent{ID: arg.ID}, nil
+}
+func (f *fakeAuditRepository) ListAuditEventsForRequest(context.Context, pgtype.Text) ([]db.AuditEvent, error) {
+	return nil, nil
+}
+
+type fakeUserRepository struct {
+	assignments []db.RoleAssignment
+}
+
+var _ repository.UserRepository = (*fakeUserRepository)(nil)
+
+func (f *fakeUserRepository) ListUsers(context.Context) ([]db.User, error) { return nil, nil }
+func (f *fakeUserRepository) GetUserByID(context.Context, string) (db.User, error) {
+	return db.User{}, nil
+}
+func (f *fakeUserRepository) UpdateUserProfileAndStatus(context.Context, db.UpdateUserProfileAndStatusParams) (db.User, error) {
+	return db.User{}, nil
+}
+func (f *fakeUserRepository) UpdateUserProfileAndStatusWithAudit(context.Context, repository.UpdateUserProfileAndStatusWithAuditParams) (db.User, error) {
+	return db.User{}, nil
+}
+func (f *fakeUserRepository) ListActiveRoleAssignmentsForUser(context.Context, string) ([]db.RoleAssignment, error) {
+	return f.assignments, nil
+}
+func (f *fakeUserRepository) RevokeActiveRoleAssignmentsForUser(context.Context, db.RevokeActiveRoleAssignmentsForUserParams) error {
+	return nil
+}
+func (f *fakeUserRepository) CreateRoleAssignment(context.Context, db.CreateRoleAssignmentParams) (db.RoleAssignment, error) {
+	return db.RoleAssignment{}, nil
+}
+func (f *fakeUserRepository) ReplaceUserRoleAssignments(context.Context, repository.ReplaceUserRoleAssignmentsParams) ([]db.RoleAssignment, error) {
+	return nil, nil
+}
+
+func testServiceContext(role string, status string, requestRepo repository.RequestRepository, assignments []db.RoleAssignment) *svc.ServiceContext {
+	authRepo := &fakeAuthSessionRepository{activeSession: activeSessionRow(role, status)}
+	return &svc.ServiceContext{
+		Repositories: fakeRepositories{
+			auth:     authRepo,
+			registry: testRegistryRepository(),
+			requests: requestRepo,
+			audit:    &fakeAuditRepository{},
+			users:    &fakeUserRepository{assignments: assignments},
+		},
+		Auth: &authruntime.Runtime{
+			Config: authruntime.Config{Enabled: true, SessionCookieName: "cc_session", SessionTTLHours: 24},
+			Sessions: &authruntime.SessionManager{
+				Config: authruntime.Config{SessionCookieName: "cc_session", SessionTTLHours: 24},
+				Repo:   authRepo,
+			},
+		},
+	}
+}
+
+func testRegistryRepository() *fakeRegistryRepository {
+	return &fakeRegistryRepository{
+		service:     db.Service{ID: "svc-001", Name: "whatsapp_inbox", OwnerTeam: "sre", DeploymentType: "cloud_run", Status: "active"},
+		environment: db.Environment{ID: "env-001", ServiceID: "svc-001", Name: "mt-dev", Stage: "dev", Status: "active"},
+		source:      db.Source{ID: "src-env", ServiceID: "svc-001", EnvironmentID: "env-001", SourceType: "cloud_run_envs", Status: "active"},
+		fragment:    db.Fragment{ID: "frag-envs", SourceID: "src-env", FragmentKey: "envs", FragmentType: "env_table", Editable: true},
+	}
+}
+
+func scopedRole(role string, service string, environment string) db.RoleAssignment {
+	return db.RoleAssignment{
+		ID:              "ra-001",
+		UserID:          "usr-actor",
+		Role:            role,
+		ScopeType:       "service_environment",
+		ServiceName:     pgtype.Text{String: service, Valid: true},
+		EnvironmentName: pgtype.Text{String: environment, Valid: true},
+	}
+}
+
+func testRequestRow(id string, status string, role string) db.Request {
+	return db.Request{
+		ID:            id,
+		RequestNo:     "REQ-001",
+		Type:          "change_config",
+		Status:        status,
+		ServiceID:     "svc-001",
+		EnvironmentID: "env-001",
+		SourceID:      "src-env",
+		FragmentID:    pgtype.Text{String: "frag-envs", Valid: true},
+		RequesterID:   "usr-requester",
+		RequesterRole: role,
+	}
+}
+
+func activeSessionRow(role string, status string) db.GetActiveSessionByHashRow {
+	return db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-actor",
+		Email:          "actor@example.test",
+		DisplayName:    "Actor",
+		Role:           role,
+		Status:         status,
+		SessionHash:    authruntime.HashToken("test-token"),
+		CsrfSecretHash: authruntime.HashToken("csrf-secret"),
+		ExpiresAt:      pgtype.Timestamptz{Time: time.Now().Add(time.Hour), Valid: true},
+	}
+}
+
+func authedRequest(method string, target string) *http.Request {
+	req := httptest.NewRequest(method, target, nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "test-token"})
+	return req
+}
+
+func withDeterministicClock(t *testing.T) {
+	t.Helper()
+	fixedNow := time.Date(2024, 1, 1, 10, 0, 0, 0, time.UTC)
+	oldNow := now
+	oldNewID := newID
+	now = func() time.Time { return fixedNow }
+	newID = func(prefix string) string { return prefix + "-fixed" }
+	t.Cleanup(func() {
+		now = oldNow
+		newID = oldNewID
+	})
+}
