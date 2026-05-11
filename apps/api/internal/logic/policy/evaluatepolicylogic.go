@@ -35,7 +35,7 @@ func (l *EvaluatePolicyLogic) EvaluatePolicy(req *types.PolicyEvaluateRequest) (
 		Stage:           toDomainStage(req.Environment),
 		IsQAEnvironment: isQAEnvironment(req.Environment),
 		HasScopeAccess:  true,
-		RequestType:      toDomainRequestType(req.RequestType),
+		RequestType:     toDomainRequestType(req.RequestType),
 	})
 
 	return &types.PolicyEvaluateResponse{

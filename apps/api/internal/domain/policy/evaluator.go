@@ -6,7 +6,7 @@ type Input struct {
 	Stage           Stage
 	IsQAEnvironment bool
 	HasScopeAccess  bool
-	RequestType      RequestType
+	RequestType     RequestType
 }
 
 type Output struct {
