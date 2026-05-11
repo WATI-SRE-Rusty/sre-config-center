@@ -69,7 +69,9 @@ Read these before implementing any module:
 
 ### Module 04: Auth And Session Runtime
 
-**Status:** Current next module.
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-04-auth-and-session-runtime.md`
 
 **Purpose:** Implement Google OIDC start/callback, local user bootstrap, PostgreSQL-backed sessions, secure cookies, CSRF token issuance, session lookup, and logout.
 
@@ -197,10 +199,11 @@ Read these before implementing any module:
 - Module 01: Service Scaffold And API Contract
 - Module 02: Database Schema And Repository Foundation
 - Module 03: Domain State Machines And Policy
+- Module 04: Auth And Session Runtime
 
 ## Current Next Step
 
-Start with Module 04:
+Start with Module 05:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-04-auth-and-session-runtime.md`
-- Implement Google OIDC and PostgreSQL-backed session runtime on a dedicated feature branch.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-05-users-roles-and-policy-apis.md`
+- Implement Users & Roles read/update APIs and `POST /api/v1/policies/evaluate` on a dedicated feature branch.
