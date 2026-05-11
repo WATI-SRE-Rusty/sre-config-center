@@ -35,6 +35,65 @@ type PermissionSummary {
 	CanApproveRequests    bool `json:"can_approve_requests"`
 }
 
+type UserSummary {
+	Id                 string            `json:"id"`
+	Email              string            `json:"email"`
+	DisplayName        string            `json:"display_name"`
+	AvatarUrl          string            `json:"avatar_url,optional"`
+	Role               string            `json:"role"`
+	Status             string            `json:"status"`
+	CreatedFrom        string            `json:"created_from"`
+	FirstLoginAt       string            `json:"first_login_at,optional"`
+	LastLoginAt        string            `json:"last_login_at,optional"`
+	PermissionsSummary PermissionSummary `json:"permissions_summary"`
+}
+
+type UserListResponse {
+	Users []UserSummary `json:"users"`
+}
+
+type UserResponse {
+	User UserSummary `json:"user"`
+}
+
+type UserPath {
+	UserId string `path:"userId"`
+}
+
+type UpdateUserRequest {
+	UserId      string `path:"userId"`
+	Status      string `json:"status,optional"`
+	DisplayName string `json:"display_name,optional"`
+}
+
+type RoleAssignmentInput {
+	Role            string `json:"role"`
+	ScopeType       string `json:"scope_type"`
+	ServiceName     string `json:"service_name,optional"`
+	EnvironmentName string `json:"environment_name,optional"`
+}
+
+type RoleAssignmentInfo {
+	Id              string `json:"id"`
+	Role            string `json:"role"`
+	ScopeType       string `json:"scope_type"`
+	ServiceName     string `json:"service_name,optional"`
+	EnvironmentName string `json:"environment_name,optional"`
+	GrantedBy       string `json:"granted_by,optional"`
+	GrantedAt       string `json:"granted_at"`
+}
+
+type UserRolesResponse {
+	UserId string               `json:"user_id"`
+	Roles  []RoleAssignmentInfo `json:"roles"`
+}
+
+type UpdateUserRolesRequest {
+	UserId string                `path:"userId"`
+	Roles  []RoleAssignmentInput `json:"roles"`
+	Reason string                `json:"reason"`
+}
+
 type SessionInfo {
 	ExpiresAt    string `json:"expires_at"`
 	CsrfRequired bool   `json:"csrf_required"`
@@ -150,6 +209,27 @@ service configcenter {
 service configcenter {
 	@handler ListServices
 	get /services returns (ServiceListResponse)
+}
+
+@server (
+	group:  users
+	prefix: /api/v1
+)
+service configcenter {
+	@handler ListUsers
+	get /users returns (UserListResponse)
+
+	@handler GetUser
+	get /users/:userId (UserPath) returns (UserResponse)
+
+	@handler UpdateUser
+	patch /users/:userId (UpdateUserRequest) returns (UserResponse)
+
+	@handler GetUserRoles
+	get /users/:userId/roles (UserPath) returns (UserRolesResponse)
+
+	@handler UpdateUserRoles
+	put /users/:userId/roles (UpdateUserRolesRequest) returns (UserRolesResponse)
 }
 
 @server (
