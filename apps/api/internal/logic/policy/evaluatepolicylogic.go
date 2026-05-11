@@ -159,9 +159,6 @@ func selectedScopedRole(actor authruntime.Actor, assignments []db.RoleAssignment
 	if best.specificity > 0 {
 		return best.role, true
 	}
-	if len(assignments) == 0 && actor.Role != "" {
-		return policydomain.Role(actor.Role), true
-	}
 	if actor.Role != "" {
 		return policydomain.Role(actor.Role), false
 	}
@@ -205,22 +202,6 @@ func toDomainAction(action string) (policydomain.Action, error) {
 	default:
 		return "", ErrInvalidRequest
 	}
-}
-
-func toDomainStage(environment string) policydomain.Stage {
-	normalized := strings.ToLower(environment)
-	switch {
-	case strings.Contains(normalized, "prod"):
-		return policydomain.StageProd
-	case strings.Contains(normalized, "stage"), strings.Contains(normalized, "st-"):
-		return policydomain.StageStage
-	default:
-		return policydomain.StageDev
-	}
-}
-
-func isQAEnvironment(environment string) bool {
-	return strings.Contains(strings.ToLower(environment), "qa")
 }
 
 func toDomainRequestType(requestType string) policydomain.RequestType {

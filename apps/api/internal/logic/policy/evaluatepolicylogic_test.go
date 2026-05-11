@@ -17,7 +17,7 @@ import (
 	"github.com/wati/config-center/apps/api/internal/types"
 )
 
-func TestEvaluatePolicyUsesSessionActorRole(t *testing.T) {
+func TestEvaluatePolicyDeniesScopedActionWhenActorHasNoAssignments(t *testing.T) {
 	logic := NewEvaluatePolicyLogic(context.Background(), testPolicyServiceContext(policyTestContext{
 		role: "sre",
 		registry: &fakePolicyRegistryRepository{
@@ -35,11 +35,39 @@ func TestEvaluatePolicyUsesSessionActorRole(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EvaluatePolicy() error = %v", err)
 	}
+	if resp.Decision != "denied" {
+		t.Fatalf("Decision = %q, want denied", resp.Decision)
+	}
+	if resp.ActorRole != "sre" {
+		t.Fatalf("ActorRole = %q, want sre", resp.ActorRole)
+	}
+}
+
+func TestEvaluatePolicyUsesGlobalAssignmentForScopeAndSelectedRole(t *testing.T) {
+	logic := NewEvaluatePolicyLogic(context.Background(), testPolicyServiceContext(policyTestContext{
+		role: "dev",
+		registry: &fakePolicyRegistryRepository{
+			service:     db.Service{ID: "svc-001", Name: "whatsapp_inbox"},
+			environment: db.Environment{ID: "env-001", ServiceID: "svc-001", Name: "prod", Stage: "prod"},
+		},
+		users: &fakePolicyUserRepository{roles: []db.RoleAssignment{
+			globalRoleAssignment("usr-actor", "sre"),
+		}},
+	}))
+
+	resp, err := logic.EvaluatePolicy(authedPolicyRequest(), &types.PolicyEvaluateRequest{
+		Action:      "restore",
+		Service:     "whatsapp_inbox",
+		Environment: "prod",
+	})
+	if err != nil {
+		t.Fatalf("EvaluatePolicy() error = %v", err)
+	}
 	if resp.Decision != "allowed" {
 		t.Fatalf("Decision = %q, want allowed", resp.Decision)
 	}
 	if resp.ActorRole != "sre" {
-		t.Fatalf("ActorRole = %q, want sre", resp.ActorRole)
+		t.Fatalf("ActorRole = %q, want selected global assignment role sre", resp.ActorRole)
 	}
 }
 

@@ -120,8 +120,7 @@ LEFT JOIN LATERAL (
 ) AS active_global_role ON TRUE
 WHERE sessions.session_hash = $1
   AND sessions.revoked_at IS NULL
-  AND sessions.expires_at > $2
-  AND users.status = 'active';
+  AND sessions.expires_at > $2;
 
 -- name: TouchSessionLastSeen :exec
 UPDATE sessions
