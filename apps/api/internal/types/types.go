@@ -73,6 +73,16 @@ type RequestResponse struct {
 	Request RequestInfo `json:"request"`
 }
 
+type RoleAssignmentInfo struct {
+	Id              string `json:"id"`
+	Role            string `json:"role"`
+	ScopeType       string `json:"scope_type"`
+	ServiceName     string `json:"service_name,optional"`
+	EnvironmentName string `json:"environment_name,optional"`
+	GrantedBy       string `json:"granted_by,optional"`
+	GrantedAt       string `json:"granted_at"`
+}
+
 type SecretViewConsumeResponse struct {
 	SecretViewId string `json:"secret_view_id"`
 	Value        string `json:"value"`
@@ -107,6 +117,17 @@ type SessionResponse struct {
 	Session            SessionInfo       `json:"session"`
 }
 
+type UpdateUserRequest struct {
+	Status      string `json:"status,optional"`
+	DisplayName string `json:"display_name,optional"`
+}
+
+type UpdateUserRolesRequest struct {
+	UserId string               `path:"userId"`
+	Roles  []RoleAssignmentInfo `json:"roles"`
+	Reason string               `json:"reason"`
+}
+
 type UserInfo struct {
 	Id          string `json:"id"`
 	Email       string `json:"email"`
@@ -116,4 +137,34 @@ type UserInfo struct {
 	Status      string `json:"status"`
 	CreatedFrom string `json:"created_from"`
 	LastLoginAt string `json:"last_login_at,optional"`
+}
+
+type UserListResponse struct {
+	Users []UserSummary `json:"users"`
+}
+
+type UserPath struct {
+	UserId string `path:"userId"`
+}
+
+type UserResponse struct {
+	User UserSummary `json:"user"`
+}
+
+type UserRolesResponse struct {
+	UserId string               `json:"user_id"`
+	Roles  []RoleAssignmentInfo `json:"roles"`
+}
+
+type UserSummary struct {
+	Id                 string            `json:"id"`
+	Email              string            `json:"email"`
+	DisplayName        string            `json:"display_name"`
+	AvatarUrl          string            `json:"avatar_url,optional"`
+	Role               string            `json:"role"`
+	Status             string            `json:"status"`
+	CreatedFrom        string            `json:"created_from"`
+	FirstLoginAt       string            `json:"first_login_at,optional"`
+	LastLoginAt        string            `json:"last_login_at,optional"`
+	PermissionsSummary PermissionSummary `json:"permissions_summary"`
 }

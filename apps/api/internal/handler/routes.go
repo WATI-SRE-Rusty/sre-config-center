@@ -11,6 +11,7 @@ import (
 	registry "github.com/wati/config-center/apps/api/internal/handler/registry"
 	requests "github.com/wati/config-center/apps/api/internal/handler/requests"
 	secretviews "github.com/wati/config-center/apps/api/internal/handler/secretviews"
+	users "github.com/wati/config-center/apps/api/internal/handler/users"
 	"github.com/wati/config-center/apps/api/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -102,6 +103,37 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodPost,
 				Path:    "/secret-views/:secretViewId/consume",
 				Handler: secretviews.ConsumeSecretViewHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/api/v1"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				Method:  http.MethodGet,
+				Path:    "/users",
+				Handler: users.ListUsersHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/users/:userId",
+				Handler: users.GetUserHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPatch,
+				Path:    "/users/:userId",
+				Handler: users.UpdateUserHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/users/:userId/roles",
+				Handler: users.GetUserRolesHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPut,
+				Path:    "/users/:userId/roles",
+				Handler: users.UpdateUserRolesHandler(serverCtx),
 			},
 		},
 		rest.WithPrefix("/api/v1"),
