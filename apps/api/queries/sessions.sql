@@ -59,6 +59,13 @@ INSERT INTO role_assignments (
 )
 RETURNING *;
 
+-- name: ListActiveRoleAssignmentsByUser :many
+SELECT *
+FROM role_assignments
+WHERE user_id = $1
+  AND revoked_at IS NULL
+ORDER BY granted_at ASC;
+
 -- name: CreateSession :one
 INSERT INTO sessions (
     id,

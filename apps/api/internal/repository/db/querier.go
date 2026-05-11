@@ -32,6 +32,7 @@ type Querier interface {
 	GetSourceVersionByID(ctx context.Context, id string) (SourceVersion, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	ListActiveEnvironmentsByService(ctx context.Context, serviceID string) ([]Environment, error)
+	ListActiveRoleAssignmentsByUser(ctx context.Context, userID string) ([]RoleAssignment, error)
 	ListActiveServices(ctx context.Context) ([]Service, error)
 	ListActiveSourcesByScope(ctx context.Context, arg ListActiveSourcesByScopeParams) ([]Source, error)
 	ListAuditEventsForRequest(ctx context.Context, requestID pgtype.Text) ([]AuditEvent, error)
