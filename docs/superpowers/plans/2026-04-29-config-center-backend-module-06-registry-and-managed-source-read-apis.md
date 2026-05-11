@@ -2,6 +2,12 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `302ddb1 feat: implement registry managed source read apis`
+
+**Merged commit:** `d09069d merge: config center backend module 06`
+
 **Goal:** Implement authenticated service, environment, source, and fragment registry read APIs with masked managed-source read responses.
 
 **Architecture:** Keep go-zero handlers thin and put registry orchestration in `internal/logic/registry`. Registry metadata comes from existing repository interfaces; source-native content is read through an adapter contract and in-memory test doubles only. Normal read APIs always return masked content for sensitive values and never expose secret plaintext.

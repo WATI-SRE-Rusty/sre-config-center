@@ -100,6 +100,10 @@ Read these before implementing any module:
 
 ### Module 06: Registry And Managed Source Read APIs
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-06-registry-and-managed-source-read-apis.md`
+
 **Purpose:** Implement service/environment/source/fragment registry reads and masked fragment response shapes using adapter test doubles.
 
 **Exit criteria:**
@@ -205,11 +209,12 @@ Read these before implementing any module:
 - Module 03: Domain State Machines And Policy
 - Module 04: Auth And Session Runtime
 - Module 05: Users, Roles, And Policy APIs
+- Module 06: Registry And Managed Source Read APIs
 
 ## Current Next Step
 
-Start with Module 06:
+Start with Module 07:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-06-registry-and-managed-source-read-apis.md`
-- Implement service/environment/source/fragment registry reads and masked managed-source read response shapes on a dedicated feature branch.
-- Keep adapters behind test doubles in this module; do not implement real Helm, Cloud Run, Secret Manager, Kubernetes, or NFS adapters until Module 11.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-07-request-and-built-in-approval-workflow.md`
+- Implement create/submit/approve/reject/cancel/retry request APIs and request decision persistence on a dedicated feature branch.
+- Keep execution, scope locks, idempotency, native adapter invocation, and real source writes out of this module; those begin in Module 08 and Module 11.
