@@ -2,10 +2,12 @@ package authruntime
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
 )
 
@@ -211,6 +213,23 @@ func TestLookupSessionHashesTokenBeforeRepositoryLookup(t *testing.T) {
 	}
 	if gotNow := arg.ExpiresAt.Time; !gotNow.Equal(now) {
 		t.Fatalf("GetActiveSessionByHash ExpiresAt = %v, want %v", gotNow, now)
+	}
+}
+
+func TestSessionRejectsSuspendedUserWhenRepositoryFiltersActiveUsers(t *testing.T) {
+	repo := &fakeAuthSessionRepository{getActiveSessionByHashErr: pgx.ErrNoRows}
+	manager := newTestSessionManager(repo, fixedSessionNow())
+
+	got, err := manager.LookupSession(context.Background(), "raw-session-token")
+
+	if !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("LookupSession() error = %v, want %v", err, pgx.ErrNoRows)
+	}
+	if got != (db.GetActiveSessionByHashRow{}) {
+		t.Fatalf("LookupSession() row = %+v, want zero value", got)
+	}
+	if len(repo.getActiveSessionByHashParams) != 1 {
+		t.Fatalf("GetActiveSessionByHash calls = %d, want 1", len(repo.getActiveSessionByHashParams))
 	}
 }
 

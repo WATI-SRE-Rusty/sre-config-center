@@ -1,6 +1,7 @@
 package authruntime
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -16,6 +17,15 @@ type Runtime struct {
 	Config   Config
 	Provider OIDCProvider
 	Sessions *SessionManager
+}
+
+var ErrUserSuspended = errors.New("user is suspended")
+
+type Actor struct {
+	UserID string
+	Email  string
+	Role   string
+	Status string
 }
 
 func (r *Runtime) Start(w http.ResponseWriter, req *http.Request) error {
@@ -67,6 +77,22 @@ func (r *Runtime) GetSession(req *http.Request) (*types.SessionResponse, error) 
 
 	response := sessionResponseFromRow(row)
 	return &response, nil
+}
+
+func (r *Runtime) CurrentActor(req *http.Request) (Actor, error) {
+	_, row, err := r.lookupSessionFromCookie(req)
+	if err != nil {
+		return Actor{}, err
+	}
+	if row.Status != "active" {
+		return Actor{}, ErrUserSuspended
+	}
+	return Actor{
+		UserID: row.UserID,
+		Email:  row.Email,
+		Role:   row.Role,
+		Status: row.Status,
+	}, nil
 }
 
 func (r *Runtime) GetCSRF(req *http.Request) (*types.CsrfResponse, error) {

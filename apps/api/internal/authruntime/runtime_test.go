@@ -2,6 +2,7 @@ package authruntime
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -191,6 +192,58 @@ func TestRuntimeGetSessionUsesSelectedRoleForPermissionSummary(t *testing.T) {
 	}
 	if !got.PermissionsSummary.CanManageUsers || !got.PermissionsSummary.CanDirectApply || !got.PermissionsSummary.CanApproveRequests {
 		t.Fatalf("GetSession() PermissionsSummary = %+v, want admin permissions from selected role", got.PermissionsSummary)
+	}
+}
+
+func TestRuntimeCurrentActorReturnsActiveUser(t *testing.T) {
+	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-001",
+		CsrfSecretHash: "csrf-secret-hash",
+		ExpiresAt:      timestamptz(time.Now().Add(time.Hour)),
+		Email:          "user@clare.ai",
+		DisplayName:    "Config User",
+		Role:           "sre",
+		Status:         "active",
+	}}
+	runtime := testRuntime(&fakeOIDCProvider{}, repo)
+	req := httptest.NewRequest(http.MethodGet, "/users", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+
+	got, err := runtime.CurrentActor(req)
+
+	if err != nil {
+		t.Fatalf("CurrentActor() error = %v", err)
+	}
+	if got.UserID != "usr-001" || got.Email != "user@clare.ai" || got.Role != "sre" || got.Status != "active" {
+		t.Fatalf("CurrentActor() = %+v", got)
+	}
+	if len(repo.getActiveSessionByHashParams) != 1 || repo.getActiveSessionByHashParams[0].SessionHash != HashToken("raw-session-token") {
+		t.Fatalf("GetActiveSessionByHash params = %+v", repo.getActiveSessionByHashParams)
+	}
+}
+
+func TestRuntimeCurrentActorRejectsSuspendedUser(t *testing.T) {
+	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-001",
+		CsrfSecretHash: "csrf-secret-hash",
+		ExpiresAt:      timestamptz(time.Now().Add(time.Hour)),
+		Email:          "user@clare.ai",
+		Role:           "sre",
+		Status:         "suspended",
+	}}
+	runtime := testRuntime(&fakeOIDCProvider{}, repo)
+	req := httptest.NewRequest(http.MethodGet, "/users", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+
+	got, err := runtime.CurrentActor(req)
+
+	if !errors.Is(err, ErrUserSuspended) {
+		t.Fatalf("CurrentActor() error = %v, want %v", err, ErrUserSuspended)
+	}
+	if got != (Actor{}) {
+		t.Fatalf("CurrentActor() actor = %+v, want zero value", got)
 	}
 }
 
