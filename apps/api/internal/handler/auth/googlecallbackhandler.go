@@ -16,6 +16,9 @@ func GoogleCallbackHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		l := auth.NewGoogleCallbackLogic(r.Context(), svcCtx)
 		err := l.GoogleCallback(w, r)
 		if err != nil {
+			if writeAuthError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		}
 	}

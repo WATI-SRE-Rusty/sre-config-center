@@ -115,7 +115,7 @@ LEFT JOIN LATERAL (
     WHERE user_id = users.id
       AND scope_type = 'global'
       AND revoked_at IS NULL
-    ORDER BY granted_at DESC
+    ORDER BY granted_at DESC, id DESC
     LIMIT 1
 ) AS active_global_role ON TRUE
 WHERE sessions.session_hash = $1

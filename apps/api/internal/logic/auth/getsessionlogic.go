@@ -32,5 +32,9 @@ func (l *GetSessionLogic) GetSession(r *http.Request) (resp *types.SessionRespon
 	if err != nil {
 		return nil, err
 	}
-	return runtime.GetSession(r)
+	resp, err = runtime.GetSession(r)
+	if err != nil {
+		return nil, mapSessionError(err)
+	}
+	return resp, nil
 }

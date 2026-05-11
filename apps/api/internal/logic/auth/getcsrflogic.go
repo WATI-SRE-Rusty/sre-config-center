@@ -32,5 +32,9 @@ func (l *GetCsrfLogic) GetCsrf(r *http.Request) (resp *types.CsrfResponse, err e
 	if err != nil {
 		return nil, err
 	}
-	return runtime.GetCSRF(r)
+	resp, err = runtime.GetCSRF(r)
+	if err != nil {
+		return nil, mapSessionError(err)
+	}
+	return resp, nil
 }

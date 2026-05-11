@@ -16,6 +16,9 @@ func GetCsrfHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		l := auth.NewGetCsrfLogic(r.Context(), svcCtx)
 		resp, err := l.GetCsrf(r)
 		if err != nil {
+			if writeAuthError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
 			httpx.OkJsonCtx(r.Context(), w, resp)
