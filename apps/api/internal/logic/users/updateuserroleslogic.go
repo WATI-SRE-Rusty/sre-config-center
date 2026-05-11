@@ -5,7 +5,9 @@ package users
 
 import (
 	"context"
+	"net/http"
 
+	"github.com/wati/config-center/apps/api/internal/repository/db"
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
 
@@ -26,8 +28,51 @@ func NewUpdateUserRolesLogic(ctx context.Context, svcCtx *svc.ServiceContext) *U
 	}
 }
 
-func (l *UpdateUserRolesLogic) UpdateUserRoles(req *types.UpdateUserRolesRequest) (resp *types.UserRolesResponse, err error) {
-	// todo: add your logic here and delete this line
+func (l *UpdateUserRolesLogic) UpdateUserRoles(r *http.Request, req *types.UpdateUserRolesRequest) (resp *types.UserRolesResponse, err error) {
+	actor, err := currentActor(l.svcCtx, r)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireManageUsers(actor); err != nil {
+		return nil, err
+	}
+	if req == nil || req.UserId == "" {
+		return nil, ErrInvalidRequest
+	}
 
-	return
+	repo, err := usersRepository(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	params := make([]db.CreateRoleAssignmentParams, 0, len(req.Roles))
+	for _, role := range req.Roles {
+		param, err := createRoleAssignmentParams(actor, req.UserId, role)
+		if err != nil {
+			return nil, err
+		}
+		params = append(params, param)
+	}
+
+	if err := repo.RevokeActiveRoleAssignmentsForUser(l.ctx, db.RevokeActiveRoleAssignmentsForUserParams{
+		UserID:    req.UserId,
+		RevokedAt: nullableTimestamptz(now()),
+	}); err != nil {
+		return nil, err
+	}
+	resp = &types.UserRolesResponse{UserId: req.UserId, Roles: make([]types.RoleAssignmentInfo, 0, len(params))}
+	for _, param := range params {
+		role, err := repo.CreateRoleAssignment(l.ctx, param)
+		if err != nil {
+			return nil, err
+		}
+		resp.Roles = append(resp.Roles, roleAssignmentInfoFromDB(role))
+	}
+	if err := createAuditEvent(l.svcCtx, r, actor, "user.roles_updated", map[string]any{
+		"target_user_id": req.UserId,
+		"role_count":     len(req.Roles),
+		"reason":         req.Reason,
+	}); err != nil {
+		return nil, err
+	}
+	return resp, nil
 }

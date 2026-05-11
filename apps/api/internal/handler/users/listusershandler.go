@@ -14,7 +14,7 @@ import (
 func ListUsersHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		l := users.NewListUsersLogic(r.Context(), svcCtx)
-		resp, err := l.ListUsers()
+		resp, err := l.ListUsers(r)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

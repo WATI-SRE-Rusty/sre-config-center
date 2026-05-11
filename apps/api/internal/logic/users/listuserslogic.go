@@ -5,6 +5,7 @@ package users
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -26,8 +27,27 @@ func NewListUsersLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListUse
 	}
 }
 
-func (l *ListUsersLogic) ListUsers() (resp *types.UserListResponse, err error) {
-	// todo: add your logic here and delete this line
+func (l *ListUsersLogic) ListUsers(req *http.Request) (resp *types.UserListResponse, err error) {
+	actor, err := currentActor(l.svcCtx, req)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireManageUsers(actor); err != nil {
+		return nil, err
+	}
 
-	return
+	repo, err := usersRepository(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	dbUsers, err := repo.ListUsers(l.ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	resp = &types.UserListResponse{Users: make([]types.UserSummary, 0, len(dbUsers))}
+	for _, user := range dbUsers {
+		resp.Users = append(resp.Users, userSummaryFromDB(user))
+	}
+	return resp, nil
 }

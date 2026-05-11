@@ -5,6 +5,7 @@ package users
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -26,8 +27,25 @@ func NewGetUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetUserLo
 	}
 }
 
-func (l *GetUserLogic) GetUser(req *types.UserPath) (resp *types.UserResponse, err error) {
-	// todo: add your logic here and delete this line
+func (l *GetUserLogic) GetUser(r *http.Request, req *types.UserPath) (resp *types.UserResponse, err error) {
+	actor, err := currentActor(l.svcCtx, r)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireManageUsers(actor); err != nil {
+		return nil, err
+	}
+	if req == nil || req.UserId == "" {
+		return nil, ErrInvalidRequest
+	}
 
-	return
+	repo, err := usersRepository(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	user, err := repo.GetUserByID(l.ctx, req.UserId)
+	if err != nil {
+		return nil, err
+	}
+	return &types.UserResponse{User: userSummaryFromDB(user)}, nil
 }

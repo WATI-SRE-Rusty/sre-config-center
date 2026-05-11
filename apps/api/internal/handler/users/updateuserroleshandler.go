@@ -21,7 +21,7 @@ func UpdateUserRolesHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := users.NewUpdateUserRolesLogic(r.Context(), svcCtx)
-		resp, err := l.UpdateUserRoles(&req)
+		resp, err := l.UpdateUserRoles(r, &req)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

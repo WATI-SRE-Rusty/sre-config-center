@@ -5,6 +5,7 @@ package users
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -26,8 +27,32 @@ func NewUpdateUserLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Update
 	}
 }
 
-func (l *UpdateUserLogic) UpdateUser(req *types.UpdateUserRequest) (resp *types.UserResponse, err error) {
-	// todo: add your logic here and delete this line
+func (l *UpdateUserLogic) UpdateUser(r *http.Request, req *types.UpdateUserRequest) (resp *types.UserResponse, err error) {
+	actor, err := currentActor(l.svcCtx, r)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireManageUsers(actor); err != nil {
+		return nil, err
+	}
+	params, err := updateUserParams(req)
+	if err != nil {
+		return nil, err
+	}
 
-	return
+	repo, err := usersRepository(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	user, err := repo.UpdateUserProfileAndStatus(l.ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	if err := createAuditEvent(l.svcCtx, r, actor, "user.updated", map[string]any{
+		"target_user_id": req.UserId,
+		"status":         req.Status,
+	}); err != nil {
+		return nil, err
+	}
+	return &types.UserResponse{User: userSummaryFromDB(user)}, nil
 }
