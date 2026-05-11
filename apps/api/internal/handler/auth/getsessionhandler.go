@@ -14,7 +14,7 @@ import (
 func GetSessionHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		l := auth.NewGetSessionLogic(r.Context(), svcCtx)
-		resp, err := l.GetSession()
+		resp, err := l.GetSession(r)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

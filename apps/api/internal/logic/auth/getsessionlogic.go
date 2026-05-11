@@ -5,6 +5,7 @@ package auth
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -26,8 +27,10 @@ func NewGetSessionLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetSes
 	}
 }
 
-func (l *GetSessionLogic) GetSession() (resp *types.SessionResponse, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+func (l *GetSessionLogic) GetSession(r *http.Request) (resp *types.SessionResponse, err error) {
+	runtime, err := authRuntime(l.svcCtx)
+	if err != nil {
+		return nil, err
+	}
+	return runtime.GetSession(r)
 }

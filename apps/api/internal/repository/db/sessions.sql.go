@@ -149,10 +149,19 @@ SELECT
     users.email,
     users.display_name,
     users.avatar_url,
-    users.role,
+    COALESCE(active_global_role.role, users.role) AS role,
     users.status
 FROM sessions
 JOIN users ON users.id = sessions.user_id
+LEFT JOIN LATERAL (
+    SELECT role
+    FROM role_assignments
+    WHERE user_id = users.id
+      AND scope_type = 'global'
+      AND revoked_at IS NULL
+    ORDER BY granted_at DESC
+    LIMIT 1
+) AS active_global_role ON TRUE
 WHERE sessions.session_hash = $1
   AND sessions.revoked_at IS NULL
   AND sessions.expires_at > $2

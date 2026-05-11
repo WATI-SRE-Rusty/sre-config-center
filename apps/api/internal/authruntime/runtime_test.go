@@ -166,6 +166,34 @@ func TestRuntimeGetSessionReturnsPopulatedSessionResponseForActiveSession(t *tes
 	}
 }
 
+func TestRuntimeGetSessionUsesSelectedRoleForPermissionSummary(t *testing.T) {
+	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-001",
+		CsrfSecretHash: "csrf-secret-hash",
+		ExpiresAt:      timestamptz(time.Now().Add(time.Hour)),
+		Email:          "user@clare.ai",
+		DisplayName:    "Config User",
+		Role:           "admin",
+		Status:         "active",
+	}}
+	runtime := testRuntime(&fakeOIDCProvider{}, repo)
+	req := httptest.NewRequest(http.MethodGet, "/auth/session", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+
+	got, err := runtime.GetSession(req)
+
+	if err != nil {
+		t.Fatalf("GetSession() error = %v", err)
+	}
+	if got.User.Role != "admin" {
+		t.Fatalf("GetSession() User.Role = %q, want active assignment role admin", got.User.Role)
+	}
+	if !got.PermissionsSummary.CanManageUsers || !got.PermissionsSummary.CanDirectApply || !got.PermissionsSummary.CanApproveRequests {
+		t.Fatalf("GetSession() PermissionsSummary = %+v, want admin permissions from selected role", got.PermissionsSummary)
+	}
+}
+
 func TestRuntimeGetCSRFReturnsTokenForActiveSession(t *testing.T) {
 	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
 		ID:             "ses-001",

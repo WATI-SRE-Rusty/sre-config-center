@@ -14,7 +14,7 @@ import (
 func GetCsrfHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		l := auth.NewGetCsrfLogic(r.Context(), svcCtx)
-		resp, err := l.GetCsrf()
+		resp, err := l.GetCsrf(r)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {

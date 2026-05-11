@@ -5,6 +5,7 @@ package auth
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/wati/config-center/apps/api/internal/svc"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -24,8 +25,10 @@ func NewLogoutLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LogoutLogi
 	}
 }
 
-func (l *LogoutLogic) Logout() error {
-	// todo: add your logic here and delete this line
-
-	return nil
+func (l *LogoutLogic) Logout(w http.ResponseWriter, r *http.Request) error {
+	runtime, err := authRuntime(l.svcCtx)
+	if err != nil {
+		return err
+	}
+	return runtime.Logout(w, r)
 }
