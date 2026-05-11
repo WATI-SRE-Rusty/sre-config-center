@@ -195,6 +195,30 @@ func TestRuntimeGetSessionUsesSelectedRoleForPermissionSummary(t *testing.T) {
 	}
 }
 
+func TestRuntimeGetSessionRejectsSuspendedUser(t *testing.T) {
+	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-001",
+		CsrfSecretHash: "csrf-secret-hash",
+		ExpiresAt:      timestamptz(time.Now().Add(time.Hour)),
+		Email:          "user@clare.ai",
+		Role:           "sre",
+		Status:         "suspended",
+	}}
+	runtime := testRuntime(&fakeOIDCProvider{}, repo)
+	req := httptest.NewRequest(http.MethodGet, "/auth/session", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+
+	got, err := runtime.GetSession(req)
+
+	if !errors.Is(err, ErrUserSuspended) {
+		t.Fatalf("GetSession() error = %v, want %v", err, ErrUserSuspended)
+	}
+	if got != nil {
+		t.Fatalf("GetSession() response = %+v, want nil", got)
+	}
+}
+
 func TestRuntimeCurrentActorReturnsActiveUser(t *testing.T) {
 	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
 		ID:             "ses-001",
@@ -269,6 +293,30 @@ func TestRuntimeGetCSRFReturnsTokenForActiveSession(t *testing.T) {
 	want := DeriveCSRFToken("raw-session-token", "csrf-secret-hash")
 	if got.Token != want {
 		t.Fatalf("GetCSRF() Token = %q, want %q", got.Token, want)
+	}
+}
+
+func TestRuntimeGetCSRFRejectsSuspendedUser(t *testing.T) {
+	repo := &fakeAuthSessionRepository{getActiveSessionByHashResult: db.GetActiveSessionByHashRow{
+		ID:             "ses-001",
+		UserID:         "usr-001",
+		CsrfSecretHash: "csrf-secret-hash",
+		ExpiresAt:      timestamptz(time.Now().Add(time.Hour)),
+		Email:          "user@clare.ai",
+		Role:           "dev",
+		Status:         "suspended",
+	}}
+	runtime := testRuntime(&fakeOIDCProvider{}, repo)
+	req := httptest.NewRequest(http.MethodGet, "/auth/csrf", nil)
+	req.AddCookie(&http.Cookie{Name: "cc_session", Value: "raw-session-token"})
+
+	got, err := runtime.GetCSRF(req)
+
+	if !errors.Is(err, ErrUserSuspended) {
+		t.Fatalf("GetCSRF() error = %v, want %v", err, ErrUserSuspended)
+	}
+	if got != nil {
+		t.Fatalf("GetCSRF() response = %+v, want nil", got)
 	}
 }
 

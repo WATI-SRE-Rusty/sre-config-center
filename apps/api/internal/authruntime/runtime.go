@@ -84,9 +84,6 @@ func (r *Runtime) CurrentActor(req *http.Request) (Actor, error) {
 	if err != nil {
 		return Actor{}, err
 	}
-	if row.Status != "active" {
-		return Actor{}, ErrUserSuspended
-	}
 	return Actor{
 		UserID: row.UserID,
 		Email:  row.Email,
@@ -126,6 +123,9 @@ func (r *Runtime) lookupSessionFromCookie(req *http.Request) (string, db.GetActi
 	row, err := r.Sessions.LookupSession(req.Context(), cookie.Value)
 	if err != nil {
 		return "", db.GetActiveSessionByHashRow{}, err
+	}
+	if row.Status != "active" {
+		return "", db.GetActiveSessionByHashRow{}, ErrUserSuspended
 	}
 	return cookie.Value, row, nil
 }
