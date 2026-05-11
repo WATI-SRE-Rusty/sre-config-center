@@ -14,11 +14,12 @@ import (
 func GoogleCallbackHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		l := auth.NewGoogleCallbackLogic(r.Context(), svcCtx)
-		err := l.GoogleCallback()
+		err := l.GoogleCallback(w, r)
 		if err != nil {
+			if writeAuthError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
-		} else {
-			httpx.Ok(w)
 		}
 	}
 }

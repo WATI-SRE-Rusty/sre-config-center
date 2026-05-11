@@ -14,11 +14,12 @@ import (
 func GoogleStartHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		l := auth.NewGoogleStartLogic(r.Context(), svcCtx)
-		err := l.GoogleStart()
+		err := l.GoogleStart(w, r)
 		if err != nil {
+			if writeAuthError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
-		} else {
-			httpx.Ok(w)
 		}
 	}
 }

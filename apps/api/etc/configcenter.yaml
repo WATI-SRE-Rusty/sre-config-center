@@ -6,6 +6,16 @@ Database:
   DataSource: ""
 
 Auth:
+  Enabled: false
   AllowedDomain: clare.ai
   SessionCookieName: cc_session
   SessionTTLHours: 24
+  CookieSecure: true
+  RedirectURL: ""
+  AppRedirectURL: ""
+  GoogleClientID: ""
+  GoogleClientSecret: ""
+  GoogleScopes:
+    - openid
+    - email
+    - profile

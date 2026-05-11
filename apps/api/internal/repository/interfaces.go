@@ -20,6 +20,7 @@ type AuthSessionRepository interface {
 	GetUserByEmail(ctx context.Context, email string) (db.User, error)
 	UpsertGoogleUser(ctx context.Context, arg db.UpsertGoogleUserParams) (db.User, error)
 	CreateRoleAssignment(ctx context.Context, arg db.CreateRoleAssignmentParams) (db.RoleAssignment, error)
+	ListActiveRoleAssignmentsByUser(ctx context.Context, userID string) ([]db.RoleAssignment, error)
 	CreateSession(ctx context.Context, arg db.CreateSessionParams) (db.Session, error)
 	GetActiveSessionByHash(ctx context.Context, arg db.GetActiveSessionByHashParams) (db.GetActiveSessionByHashRow, error)
 	TouchSessionLastSeen(ctx context.Context, arg db.TouchSessionLastSeenParams) error

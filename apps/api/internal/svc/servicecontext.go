@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/wati/config-center/apps/api/internal/authruntime"
 	"github.com/wati/config-center/apps/api/internal/config"
 	"github.com/wati/config-center/apps/api/internal/repository"
 )
@@ -15,6 +16,7 @@ type ServiceContext struct {
 	Config       config.Config
 	DBPool       *pgxpool.Pool
 	Repositories repository.Repositories
+	Auth         *authruntime.Runtime
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -33,11 +35,48 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	ctx.DBPool = pool
 	ctx.Repositories = repository.NewPostgresRepositories(pool)
+	ctx.Auth = newAuthRuntime(c, ctx.Repositories)
 	return ctx
 }
 
 func (s *ServiceContext) Close() {
 	if s.DBPool != nil {
 		s.DBPool.Close()
+	}
+}
+
+func newAuthRuntime(c config.Config, repos repository.Repositories) *authruntime.Runtime {
+	if !c.Auth.Enabled || repos == nil {
+		return nil
+	}
+
+	authConfig := authruntime.Config{
+		Enabled:            c.Auth.Enabled,
+		AllowedDomain:      c.Auth.AllowedDomain,
+		SessionCookieName:  c.Auth.SessionCookieName,
+		SessionTTLHours:    c.Auth.SessionTTLHours,
+		CookieSecure:       c.Auth.CookieSecure,
+		RedirectURL:        c.Auth.RedirectURL,
+		AppRedirectURL:     c.Auth.AppRedirectURL,
+		GoogleClientID:     c.Auth.GoogleClientID,
+		GoogleClientSecret: c.Auth.GoogleClientSecret,
+		GoogleScopes:       c.Auth.GoogleScopes,
+	}
+	if err := authConfig.Validate(); err != nil {
+		panic(err)
+	}
+
+	provider, err := authruntime.NewGoogleOIDCProvider(context.Background(), authConfig)
+	if err != nil {
+		panic(err)
+	}
+
+	return &authruntime.Runtime{
+		Config:   authConfig,
+		Provider: provider,
+		Sessions: &authruntime.SessionManager{
+			Config: authConfig,
+			Repo:   repos.AuthSessions(),
+		},
 	}
 }

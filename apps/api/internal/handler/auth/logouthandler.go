@@ -14,11 +14,12 @@ import (
 func LogoutHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		l := auth.NewLogoutLogic(r.Context(), svcCtx)
-		err := l.Logout()
+		err := l.Logout(w, r)
 		if err != nil {
+			if writeAuthError(w, err) {
+				return
+			}
 			httpx.ErrorCtx(r.Context(), w, err)
-		} else {
-			httpx.Ok(w)
 		}
 	}
 }

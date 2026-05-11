@@ -149,10 +149,19 @@ SELECT
     users.email,
     users.display_name,
     users.avatar_url,
-    users.role,
+    COALESCE(active_global_role.role, users.role) AS role,
     users.status
 FROM sessions
 JOIN users ON users.id = sessions.user_id
+LEFT JOIN LATERAL (
+    SELECT role
+    FROM role_assignments
+    WHERE user_id = users.id
+      AND scope_type = 'global'
+      AND revoked_at IS NULL
+    ORDER BY granted_at DESC, id DESC
+    LIMIT 1
+) AS active_global_role ON TRUE
 WHERE sessions.session_hash = $1
   AND sessions.revoked_at IS NULL
   AND sessions.expires_at > $2
@@ -228,6 +237,44 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const listActiveRoleAssignmentsByUser = `-- name: ListActiveRoleAssignmentsByUser :many
+SELECT id, user_id, role, scope_type, service_name, environment_name, granted_by, granted_at, revoked_at
+FROM role_assignments
+WHERE user_id = $1
+  AND revoked_at IS NULL
+ORDER BY granted_at ASC
+`
+
+func (q *Queries) ListActiveRoleAssignmentsByUser(ctx context.Context, userID string) ([]RoleAssignment, error) {
+	rows, err := q.db.Query(ctx, listActiveRoleAssignmentsByUser, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []RoleAssignment{}
+	for rows.Next() {
+		var i RoleAssignment
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Role,
+			&i.ScopeType,
+			&i.ServiceName,
+			&i.EnvironmentName,
+			&i.GrantedBy,
+			&i.GrantedAt,
+			&i.RevokedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const revokeSessionByHash = `-- name: RevokeSessionByHash :exec
