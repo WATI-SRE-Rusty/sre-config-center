@@ -24,8 +24,7 @@ const navItems = [
   { key: 'overview',  label: 'Overview', icon: 'grid' },
   { key: 'workspace', label: 'Workspace', icon: 'folder' },
   { key: 'requests',  label: 'Requests', icon: 'inbox',  badge: 6 },
-  { key: 'drift',     label: 'Drift',    icon: 'bolt',   badge: 2 },
-  { key: 'access',    label: 'Access',   icon: 'shield' }
+  { key: 'users',     label: 'Users & Roles', icon: 'users' }
 ];
 
 const envStageOrder = ['dev', 'stage', 'prod'];
@@ -36,10 +35,11 @@ const envStageLabels = { dev: 'Dev', stage: 'Stage', prod: 'Prod' };
 const MOCK_REQUESTS = [
   {
     id: 'REQ-043', service: 'cloud-api-waba-webhook', env: 'mt-dev-analytics',
-    sourceType: 'envVariables', type: 'restore', submitter: 'grace.yu@wati.io',
+    sourceType: 'envVariables', requestType: 'changeConfig', submitter: 'grace.yu@wati.io',
     submittedAt: '2026-04-16T10:45:00Z', status: 'pending',
-    restoreNote: 'Restore to state before REQ-041 — trace sampling change caused unexpected load in dev.',
-    restoreHistoryRef: 'HIST-002',
+    requesterRole: 'dev',
+    requiredApproverRole: 'TL or SRE',
+    approvalSummary: 'Dev changes in non-QA dev require approval by TL or SRE.',
     changes: [
       { kind: 'update', label: 'LOG_LEVEL', from: 'debug', to: 'info' },
       { kind: 'delete', label: 'ENABLE_TRACE_SAMPLING', from: 'true' }
@@ -47,8 +47,11 @@ const MOCK_REQUESTS = [
   },
   {
     id: 'REQ-042', service: 'whatsapp_inbox', env: 'mt-dev-analytics',
-    sourceType: 'helmSections', submitter: 'alan.chan@wati.io',
+    sourceType: 'helmSections', requestType: 'changeConfig', submitter: 'alan.chan@wati.io',
     submittedAt: '2026-04-16T08:14:00Z', status: 'pending',
+    requesterRole: 'dev',
+    requiredApproverRole: 'TL or SRE',
+    approvalSummary: 'Dev changes in non-QA dev require approval by TL or SRE.',
     sectionName: 'configmap[common].data',
     changes: [
       { kind: 'update', label: 'ConversationQuery__UseAtlasSearch', from: '"true"', to: '"false"' },
@@ -57,8 +60,11 @@ const MOCK_REQUESTS = [
   },
   {
     id: 'REQ-041', service: 'cloud-api-waba-webhook', env: 'mt-dev-analytics',
-    sourceType: 'envVariables', submitter: 'grace.yu@wati.io',
+    sourceType: 'envVariables', requestType: 'changeConfig', submitter: 'grace.yu@wati.io',
     submittedAt: '2026-04-15T17:52:00Z', status: 'pending',
+    requesterRole: 'dev',
+    requiredApproverRole: 'TL or SRE',
+    approvalSummary: 'Dev changes in non-QA dev require approval by TL or SRE.',
     changes: [
       { kind: 'update', label: 'LOG_LEVEL', from: 'info', to: 'debug' },
       { kind: 'add', label: 'ENABLE_TRACE_SAMPLING', to: 'true' }
@@ -66,8 +72,11 @@ const MOCK_REQUESTS = [
   },
   {
     id: 'REQ-040', service: 'instagram-webhook-service', env: 'mt-stage',
-    sourceType: 'secretVariables', submitter: 'bob.lee@wati.io',
+    sourceType: 'secretVariables', requestType: 'changeConfig', submitter: 'bob.lee@wati.io',
     submittedAt: '2026-04-15T14:30:00Z', status: 'pending',
+    requesterRole: 'EM',
+    requiredApproverRole: 'SRE',
+    approvalSummary: 'Stage and prod changes by TL or EM require SRE approval.',
     changes: [
       { kind: 'update', label: 'FACEBOOK_APP_SECRET', from: '<masked:FACEBOOK_APP_SECRET>', to: '<masked:FACEBOOK_APP_SECRET>' }
     ],
@@ -75,16 +84,23 @@ const MOCK_REQUESTS = [
   },
   {
     id: 'REQ-039', service: 'whatsapp_inbox', env: 'mt-qa',
-    sourceType: 'kubernetesSecret', submitter: 'alan.chan@wati.io',
+    sourceType: 'kubernetesSecret', requestType: 'viewSecret', submitter: 'alan.chan@wati.io',
     submittedAt: '2026-04-15T11:00:00Z', status: 'pending',
+    requesterRole: 'QA',
+    requiredApproverRole: 'SRE',
+    approvalSummary: 'QA environments in dev are limited to QA and SRE; QA changes require SRE approval.',
     changes: [
-      { kind: 'add', label: 'AlloyDB__ConnectionString', to: '<masked:ConnectionString>' }
+      { kind: 'update', label: 'AlloyDB__ConnectionString', from: '<masked:ConnectionString>', to: 'View current value' },
+      { kind: 'update', label: 'Security__JwtAuth__Secret', from: '<masked:JwtAuthSecret>', to: 'View current value' }
     ]
   },
   {
     id: 'REQ-038', service: 'campaign-service', env: 'mt-dev',
-    sourceType: 'envVariables', submitter: 'sarah.kim@wati.io',
+    sourceType: 'envVariables', requestType: 'changeConfig', submitter: 'sarah.kim@wati.io',
     submittedAt: '2026-04-14T16:20:00Z', status: 'pending',
+    requesterRole: 'dev',
+    requiredApproverRole: 'TL or SRE',
+    approvalSummary: 'Dev changes in non-QA dev require approval by TL or SRE.',
     changes: [
       { kind: 'update', label: 'MAX_BATCH_SIZE', from: '500', to: '1000' },
       { kind: 'update', label: 'WORKER_CONCURRENCY', from: '4', to: '8' }
@@ -92,8 +108,11 @@ const MOCK_REQUESTS = [
   },
   {
     id: 'REQ-037', service: 'hubspot-backend', env: 'mt-dev',
-    sourceType: 'envVariables', submitter: 'david.wong@wati.io',
+    sourceType: 'envVariables', requestType: 'changeConfig', submitter: 'david.wong@wati.io',
     submittedAt: '2026-04-14T09:05:00Z', status: 'pending',
+    requesterRole: 'dev',
+    requiredApproverRole: 'TL or SRE',
+    approvalSummary: 'Dev changes in non-QA dev require approval by TL or SRE.',
     changes: [
       { kind: 'delete', label: 'LEGACY_SYNC_ENABLED', from: 'true' },
       { kind: 'add', label: 'HUBSPOT_V3_API_ENABLED', to: 'true' }
@@ -101,18 +120,24 @@ const MOCK_REQUESTS = [
   },
   {
     id: 'REQ-036', service: 'astra-llm-service', env: 'mt-stage',
-    sourceType: 'envVariables', submitter: 'grace.yu@wati.io',
+    sourceType: 'envVariables', requestType: 'changeConfig', submitter: 'grace.yu@wati.io',
     submittedAt: '2026-04-13T15:40:00Z', status: 'approved',
     approvedBy: 'alan.chan@wati.io', approvedAt: '2026-04-13T18:00:00Z',
+    requesterRole: 'TL',
+    requiredApproverRole: 'SRE',
+    approvalSummary: 'Stage and prod changes by TL or EM require SRE approval.',
     changes: [
       { kind: 'update', label: 'MODEL_TIMEOUT_MS', from: '30000', to: '45000' }
     ]
   },
   {
     id: 'REQ-035', service: 'dead-letter-recovery', env: 'mt-prod',
-    sourceType: 'envVariables', submitter: 'bob.lee@wati.io',
+    sourceType: 'envVariables', requestType: 'changeConfig', submitter: 'bob.lee@wati.io',
     submittedAt: '2026-04-12T10:10:00Z', status: 'rejected',
     rejectedBy: 'alan.chan@wati.io', rejectedAt: '2026-04-12T14:00:00Z',
+    requesterRole: 'EM',
+    requiredApproverRole: 'SRE',
+    approvalSummary: 'Stage and prod changes by TL or EM require SRE approval.',
     rejectionReason: 'Prod change requires dual approval. Re-submit with two approvers.',
     changes: [
       { kind: 'update', label: 'RETRY_DELAY_SECONDS', from: '30', to: '5' }
@@ -217,6 +242,8 @@ const MOCK_USERS = [
   { id: 'u-001', name: 'Grace Yu',      email: 'grace.yu@wati.io',      role: 'tl',  team: 'SRE',      status: 'active',   lastActive: '2026-04-16T10:00:00Z' },
   { id: 'u-002', name: 'Alan Chan',     email: 'alan.chan@wati.io',      role: 'sre', team: 'Platform', status: 'active',   lastActive: '2026-04-16T09:45:00Z' },
   { id: 'u-003', name: 'Bob Lee',       email: 'bob.lee@wati.io',        role: 'sre', team: 'Platform', status: 'active',   lastActive: '2026-04-15T15:00:00Z' },
+  { id: 'u-013', name: 'Mia Chen',      email: 'mia.chen@wati.io',       role: 'em',  team: 'Platform', status: 'active',   lastActive: '2026-04-16T08:55:00Z' },
+  { id: 'u-014', name: 'Noah Patel',    email: 'noah.patel@wati.io',     role: 'em',  team: 'Backend',  status: 'active',   lastActive: '2026-04-15T17:35:00Z' },
   { id: 'u-004', name: 'Sarah Kim',     email: 'sarah.kim@wati.io',      role: 'qa',  team: 'Quality',  status: 'active',   lastActive: '2026-04-14T11:20:00Z' },
   { id: 'u-005', name: 'Carol Wang',    email: 'carol.wang@wati.io',     role: 'qa',  team: 'Quality',  status: 'active',   lastActive: '2026-04-15T14:22:00Z' },
   { id: 'u-006', name: 'David Kim',     email: 'david.kim@wati.io',      role: 'dev', team: 'Backend',  status: 'active',   lastActive: '2026-04-16T09:15:00Z' },
@@ -229,11 +256,51 @@ const MOCK_USERS = [
 ];
 
 const ROLE_META = {
-  tl:  { label: 'TL',  badgeClass: 'subtle',  desc: 'Tech Lead',                permissions: ['Approve requests', 'Reject requests', 'Manage scopes', 'Manage users', 'Reveal secrets', 'View all'] },
-  sre: { label: 'SRE', badgeClass: 'success', desc: 'Site Reliability Engineer', permissions: ['Create requests', 'Manage own scopes', 'Reveal secrets', 'View all'] },
-  qa:  { label: 'QA',  badgeClass: 'warn',    desc: 'Quality Assurance',         permissions: ['Create read requests', 'View own team configs', 'Limited reveal'] },
-  dev: { label: 'Dev', badgeClass: '',         desc: 'Developer',                 permissions: ['Create change requests', 'View own team configs'] }
+  tl:  { label: 'TL',  badgeClass: 'subtle',  desc: 'Tech Lead',                permissions: ['Direct apply in non-QA dev', 'Approve dev requests', 'Request stage and prod changes', 'Manage owned scopes', 'Reveal under environment policy'] },
+  sre: { label: 'SRE', badgeClass: 'success', desc: 'Site Reliability Engineer', permissions: ['Direct apply across all environments', 'Approve QA dev, stage, and prod requests', 'Reveal under environment policy', 'View all managed scopes'] },
+  em:  { label: 'EM',  badgeClass: 'info',    desc: 'Engineering Manager',       permissions: ['Direct apply in non-QA dev', 'Request stage and prod changes', 'View owned scopes', 'Reveal under environment policy'] },
+  qa:  { label: 'QA',  badgeClass: 'warn',    desc: 'Quality Assurance',         permissions: ['Request changes in QA dev environments', 'View QA-owned scopes', 'Reveal under QA dev policy'] },
+  dev: { label: 'Dev', badgeClass: '',        desc: 'Developer',                 permissions: ['Request changes in non-QA dev', 'View owned team scopes'] }
 };
+
+const ENV_PERMISSION_MATRIX = [
+  {
+    envClass: 'Dev (non-QA)',
+    coverage: 'Regular dev environments such as mt-dev, mt-dev-inbox, and mt-dev-api.',
+    policyNote: 'Change, delete, rollback, and reveal follow the same policy.',
+    cells: {
+      tl: ['Direct apply', 'Approve Dev'],
+      sre: ['Direct apply', 'Approve Dev'],
+      em: ['Direct apply'],
+      qa: ['No access'],
+      dev: ['Submit request', 'Approved by TL or SRE']
+    }
+  },
+  {
+    envClass: 'Dev QA',
+    coverage: 'QA-only dev environments such as mt-qa and qa sub-environments.',
+    policyNote: 'QA operations stay isolated to QA and SRE workflows.',
+    cells: {
+      tl: ['No access'],
+      sre: ['Direct apply', 'Approve QA'],
+      em: ['No access'],
+      qa: ['Submit request', 'Approved by SRE'],
+      dev: ['No access']
+    }
+  },
+  {
+    envClass: 'Stage / Prod',
+    coverage: 'Shared pre-production and production environments such as mt-stage, mt-prod, and eu-prod.',
+    policyNote: 'SRE is the approval gate for TL and EM requests.',
+    cells: {
+      tl: ['Submit request', 'Approved by SRE'],
+      sre: ['Direct apply', 'Approve TL and EM'],
+      em: ['Submit request', 'Approved by SRE'],
+      qa: ['No access'],
+      dev: ['No access']
+    }
+  }
+];
 
 const sourceTypeMeta = {
   envVariables: { title: 'Cloud Run Env Variables', label: 'Env variables' },
@@ -256,12 +323,16 @@ const state = {
   selectedSourceType: null,
   sourceDetailMode: 'view',
   expandedHistoryId: null,
-  selectedRequestId: null
+  selectedRequestId: null,
+  serviceListPage: 1,
+  requestListPage: 1,
+  userListPage: 1,
+  userSearch: ''
 };
 
 /* ── Hash Router ── */
 
-const viewToRoute = { overview: 'overview', workspace: 'workspace', requests: 'requests', drift: 'drift', access: 'access', users: 'users' };
+const viewToRoute = { overview: 'overview', workspace: 'workspace', requests: 'requests', users: 'users' };
 const routeToView = Object.fromEntries(Object.entries(viewToRoute).map(([k, v]) => [v, k]));
 
 const buildHash = () => {
@@ -499,6 +570,139 @@ const renderSidebar = (activeView) => `
   </aside>
 `;
 
+const getActiveNavItem = (view) => navItems.find((item) => item.key === view) ?? navItems[0];
+
+const renderShellTopbar = () => {
+  const activeItem = getActiveNavItem(state.activeView);
+  const crumbs = [
+    { label: 'Config Center', type: 'root' },
+    { label: activeItem.label, type: 'view', view: activeItem.key }
+  ];
+
+  if (state.activeView === 'workspace' && state.selectedServiceName) {
+    crumbs.push({ label: state.selectedServiceName, type: 'service' });
+  }
+
+  if (state.activeView === 'workspace' && state.selectedEnvName) {
+    crumbs.push({ label: state.selectedEnvName, type: 'env' });
+  }
+
+  if (state.activeView === 'requests' && state.selectedRequestId) {
+    crumbs.push({ label: state.selectedRequestId, type: 'request' });
+  }
+
+  const tabs = [
+    { key: activeItem.key, label: activeItem.label, action: 'view' },
+    ...(state.activeView === 'workspace' && state.selectedServiceName
+      ? [{ key: `service:${state.selectedServiceName}`, label: state.selectedServiceName, action: 'service' }]
+      : []),
+    ...(state.activeView === 'workspace' && state.selectedEnvName
+      ? [{ key: `env:${state.selectedEnvName}`, label: state.selectedEnvName, action: 'env' }]
+      : []),
+    ...(state.activeView === 'requests' && state.selectedRequestId
+      ? [{ key: `request:${state.selectedRequestId}`, label: state.selectedRequestId, action: 'request' }]
+      : [])
+  ];
+
+  return `
+    <header class="shell-topbar">
+      <div class="shell-topbar-main">
+        <div class="shell-topbar-copy">
+          <span class="shell-overline">Config Center Prototype</span>
+          <strong>${escapeHtml(activeItem.label)}</strong>
+        </div>
+        <div class="shell-topbar-actions">
+          <label class="shell-search">
+            <span>Search service, env, request...</span>
+          </label>
+          <span class="shell-status-chip">${icons.clock} Light console</span>
+          <button class="shell-ghost-action" type="button">${icons.refresh} Refresh</button>
+          <span class="shell-user-chip">${icons.user}<strong>SRE Operator</strong></span>
+        </div>
+      </div>
+      <div class="shell-subnav">
+        <nav class="shell-breadcrumbs" aria-label="Global breadcrumb">
+          ${crumbs.map((crumb, index) => {
+            const isLast = index === crumbs.length - 1;
+            if (isLast) return `<span class="shell-crumb current">${escapeHtml(crumb.label)}</span>`;
+            if (crumb.type === 'view') return `<button class="shell-crumb" data-shell-nav="view" data-shell-view="${escapeHtml(crumb.view)}">${escapeHtml(crumb.label)}</button>`;
+            if (crumb.type === 'service') return `<button class="shell-crumb" data-shell-nav="service">${escapeHtml(crumb.label)}</button>`;
+            return `<span class="shell-crumb">${escapeHtml(crumb.label)}</span>`;
+          }).join('<span class="shell-crumb-sep">/</span>')}
+        </nav>
+        <div class="shell-tabs" role="tablist" aria-label="Context tabs">
+          ${tabs.map((tab, index) => `
+            <button
+              class="shell-tab ${index === tabs.length - 1 ? 'active' : ''}"
+              data-shell-nav="${tab.action}"
+              ${tab.action === 'view' ? `data-shell-view="${tab.key}"` : ''}
+            >
+              ${escapeHtml(tab.label)}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </header>
+  `;
+};
+
+const renderPageHeader = ({ title, description, badge }) => `
+  <div class="page-header">
+    <div>
+      <h1>${escapeHtml(title)}</h1>
+      <p>${escapeHtml(description)}</p>
+    </div>
+    ${badge ? `<span class="refresh-meta">${badge.icon ?? ''} ${escapeHtml(badge.label)}</span>` : ''}
+  </div>
+`;
+
+const renderSummaryStrip = (items) => `
+  <section class="request-summary-strip">
+    ${items.map((item) => `
+      <article class="request-summary-card">
+        <span>${escapeHtml(item.label)}</span>
+        <strong>${escapeHtml(String(item.value))}</strong>
+        <em>${escapeHtml(item.caption)}</em>
+      </article>
+    `).join('')}
+  </section>
+`;
+
+const renderSectionTitle = ({ title, countBadge, description }) => `
+  <div class="req-section-title">
+    <h2>${escapeHtml(title)}${countBadge !== undefined ? ` <span class="badge warn">${escapeHtml(String(countBadge))}</span>` : ''}</h2>
+    ${description ? `<p>${escapeHtml(description)}</p>` : ''}
+  </div>
+`;
+
+const PAGE_SIZE = 5;
+
+const paginateItems = (items, page, pageSize = PAGE_SIZE) => {
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const start = (currentPage - 1) * pageSize;
+  return {
+    items: items.slice(start, start + pageSize),
+    total,
+    totalPages,
+    currentPage,
+    start: total === 0 ? 0 : start + 1,
+    end: Math.min(start + pageSize, total)
+  };
+};
+
+const renderPagination = ({ scope, currentPage, totalPages, total, start, end }) => `
+  <div class="table-pagination">
+    <span class="table-pagination-meta">${total === 0 ? 'No items' : `Showing ${start}-${end} of ${total}`}</span>
+    <div class="table-pagination-controls">
+      <button ${currentPage <= 1 ? 'disabled' : ''} data-page-nav="${scope}" data-page-direction="prev">Previous</button>
+      <span class="table-pagination-page">Page ${currentPage} / ${totalPages}</span>
+      <button ${currentPage >= totalPages ? 'disabled' : ''} data-page-nav="${scope}" data-page-direction="next">Next</button>
+    </div>
+  </div>
+`;
+
 /* ── Overview ── */
 
 const renderOverview = (data) => `
@@ -507,7 +711,7 @@ const renderOverview = (data) => `
       <div>
         <span class="eyebrow">Control Plane</span>
         <h1>Overview</h1>
-        <p>Operational snapshot across approvals, drift, failures, and sensitive access activity.</p>
+        <p>Operational snapshot across request workload, approval outcomes, and managed configuration coverage.</p>
       </div>
       <span class="refresh-meta">${icons.refresh} Updated just now</span>
     </header>
@@ -517,9 +721,9 @@ const renderOverview = (data) => `
         <span class="eyebrow">Health</span>
         <div class="metric-grid">
           <article class="metric-card warn"><span>Pending Requests</span><strong>${data.health.pendingRequests}</strong><em>Awaiting approval</em></article>
-          <article class="metric-card warn"><span>Open Drift</span><strong>${data.health.openDrift}</strong><em>Needs reconciliation</em></article>
-          <article class="metric-card danger"><span>Failed Actions</span><strong>${data.health.failedActions}</strong><em>Requires retry</em></article>
-          <article class="metric-card info"><span>Access Events</span><strong>${data.health.recentAccessEvents}</strong><em>Secret activity</em></article>
+          <article class="metric-card info"><span>View Secret Requests</span><strong>${data.health.recentAccessEvents}</strong><em>Sensitive access queue</em></article>
+          <article class="metric-card danger"><span>Rejected Requests</span><strong>${data.health.failedActions}</strong><em>Returned for revision</em></article>
+          <article class="metric-card"><span>Approved Today</span><strong>${data.health.openDrift}</strong><em>Completed review decisions</em></article>
         </div>
       </div>
       <div class="hero-rail">
@@ -534,9 +738,9 @@ const renderOverview = (data) => `
       <article class="summary-panel">
         <h2>Operational Summary</h2>
         <ul>
-          <li>One failed write visible from the last action window.</li>
-          <li>Two drift scopes remain open — triage before new edits.</li>
-          <li>Secret access activity is within normal baseline.</li>
+          <li>Approval work is centralized in one request queue.</li>
+          <li>View secret access is governed as a request type instead of a separate module.</li>
+          <li>All reads come directly from live configuration sources rather than an internal config store.</li>
         </ul>
       </article>
       <article class="summary-panel">
@@ -823,17 +1027,51 @@ const getSubmittedChanges = (type, draft) => {
   return draft.changes ?? [];
 };
 
+const getApprovalPolicy = (envName) => {
+  const lowerEnv = String(envName ?? '').toLowerCase();
+  const isQaEnv = /\bqa\b/.test(lowerEnv);
+  const isDevEnv = lowerEnv.includes('dev');
+
+  if (isDevEnv && isQaEnv) {
+    return {
+      requesterRole: 'QA',
+      requiredApproverRole: 'SRE',
+      approvalSummary: 'QA environments in dev are limited to QA and SRE; QA changes require SRE approval.'
+    };
+  }
+
+  if (isDevEnv) {
+    return {
+      requesterRole: 'Dev',
+      requiredApproverRole: 'TL or SRE',
+      approvalSummary: 'Dev changes in non-QA dev require approval by TL or SRE.'
+    };
+  }
+
+  return {
+    requesterRole: 'TL',
+    requiredApproverRole: 'SRE',
+    approvalSummary: 'Stage and prod changes by TL or EM require SRE approval.'
+  };
+};
+
+const SAMPLE_REQUESTER_EMAIL_BY_ROLE = {
+  Dev: 'david.wong@wati.io',
+  QA: 'sarah.kim@wati.io',
+  TL: 'grace.yu@wati.io'
+};
+
 const buildSubmissionReceipt = (type, draft) => {
   const serviceName = state.selectedServiceName ?? 'service';
   const envName = state.selectedEnvName ?? 'env';
   const sourceLabel = sourceTypeMeta[type]?.title ?? draft.title;
   const changes = getSubmittedChanges(type, draft);
   const requestId = getNextRequestId();
-  const requestNumber = Number(requestId.split('-')[1] ?? 0);
   const title = `${serviceName} / ${envName} / ${sourceLabel}`;
   const summary = changes.length === 0
-    ? 'No net content changes detected, but the approval handoff is still queued for review.'
+    ? 'No net content changes detected, but the approval request still records the workspace review state.'
     : `${changes.length} change${changes.length === 1 ? '' : 's'} captured from the workspace draft.`;
+  const policy = getApprovalPolicy(envName);
   return {
     requestId,
     status: 'pending',
@@ -841,10 +1079,11 @@ const buildSubmissionReceipt = (type, draft) => {
     envName,
     sourceType: type,
     sourceLabel,
-    workflowId: `wf-${type}-${serviceName}-${envName}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
-    workflowType: 'config_change',
-    slackChannelId: 'C01234567',
     title,
+    requesterRole: policy.requesterRole,
+    requesterEmail: SAMPLE_REQUESTER_EMAIL_BY_ROLE[policy.requesterRole] ?? 'grace.yu@wati.io',
+    requiredApproverRole: policy.requiredApproverRole,
+    approvalSummary: policy.approvalSummary,
     details: {
       service: serviceName,
       environment: envName,
@@ -852,11 +1091,10 @@ const buildSubmissionReceipt = (type, draft) => {
       summary,
       change_count: changes.length
     },
-    slackThreadTs: `${1713024000 + requestNumber * 60}.000000`,
     changeCount: changes.length,
     submittedAt: new Date().toISOString(),
     routeSummary: `Workspace -> ${serviceName} -> ${envName} -> ${sourceLabel} -> Requests`,
-    nextStepSummary: 'Awaiting reviewer approval in Slack before the current workspace change can be applied.',
+    nextStepSummary: `${policy.requiredApproverRole} approval is required before the current workspace change can be applied.`,
     changes
   };
 };
@@ -866,27 +1104,31 @@ const renderApprovalPathContext = (receipt) => `
     <div class="approval-context-head">
       <div>
         <span class="eyebrow">Approval handoff</span>
-        <h4>Slack request payload</h4>
-        <p>This prototype shows the request that would be created for the third-party approval service.</p>
+        <h4>Internal approval request</h4>
+        <p>This prototype shows the internal request record created by Config Center for role-based approval.</p>
       </div>
-      <span class="badge subtle">POST /api/v1/approval-requests</span>
+      <span class="badge subtle">Config Center approval</span>
     </div>
     <div class="approval-context-grid">
       <article>
-        <span>workflow_id</span>
-        <strong>${escapeHtml(receipt.workflowId)}</strong>
+        <span>request_id</span>
+        <strong>${escapeHtml(receipt.requestId)}</strong>
       </article>
       <article>
-        <span>workflow_type</span>
-        <strong>${escapeHtml(receipt.workflowType)}</strong>
+        <span>requester_role</span>
+        <strong>${escapeHtml(receipt.requesterRole)}</strong>
       </article>
       <article>
-        <span>slack_channel_id</span>
-        <strong>${escapeHtml(receipt.slackChannelId)}</strong>
+        <span>required_approver_role</span>
+        <strong>${escapeHtml(receipt.requiredApproverRole)}</strong>
       </article>
       <article class="approval-context-wide">
-        <span>title</span>
+        <span>request_title</span>
         <strong>${escapeHtml(receipt.title)}</strong>
+      </article>
+      <article class="approval-context-wide">
+        <span>approval_rule</span>
+        <strong>${escapeHtml(receipt.approvalSummary)}</strong>
       </article>
       <article class="approval-context-wide">
         <span>details.summary</span>
@@ -1688,7 +1930,7 @@ const renderSourceSubmittedState = (type, source, draft) => {
         <div>
           <span class="eyebrow">Submitted</span>
           <h3>${escapeHtml(draft.title)}</h3>
-          <p>Request ${escapeHtml(receipt.requestId)} was created and queued for approval in Slack.</p>
+          <p>Request ${escapeHtml(receipt.requestId)} was created and is now pending internal approval.</p>
         </div>
         <span class="mode-badge mode-submitted">${sourceDetailModeLabels.submitted}</span>
       </div>
@@ -1697,7 +1939,7 @@ const renderSourceSubmittedState = (type, source, draft) => {
         ${icons.inbox}
         <div>
           <strong>Approval request created</strong>
-          <p>${serviceName} / ${envName} / ${sourceLabel} is now waiting for review in Slack. The UI shows the created request and pending state.</p>
+          <p>${serviceName} / ${envName} / ${sourceLabel} is now waiting for internal review. The UI shows the created request and pending approval state.</p>
         </div>
       </div>
 
@@ -1705,7 +1947,7 @@ const renderSourceSubmittedState = (type, source, draft) => {
         <article class="submission-summary">
           <span>Request</span>
           <strong>${escapeHtml(receipt.requestId)}</strong>
-          <em>Status: pending · ${receipt.changeCount} change${receipt.changeCount === 1 ? '' : 's'} captured</em>
+          <em>Status: pending approval · ${receipt.changeCount} change${receipt.changeCount === 1 ? '' : 's'} captured</em>
         </article>
         <article class="submission-summary">
           <span>Approval route</span>
@@ -1714,13 +1956,13 @@ const renderSourceSubmittedState = (type, source, draft) => {
         </article>
         <article class="submission-summary">
           <span>Next step</span>
-          <strong>Pending in Slack</strong>
+          <strong>Pending approval</strong>
           <em>${escapeHtml(receipt.nextStepSummary)}</em>
         </article>
         <article class="submission-summary">
-          <span>Slack thread</span>
-          <strong>${escapeHtml(receipt.slackThreadTs)}</strong>
-          <em>Thread anchor returned by the approval service.</em>
+          <span>Required approver</span>
+          <strong>${escapeHtml(receipt.requiredApproverRole)}</strong>
+          <em>${escapeHtml(receipt.approvalSummary)}</em>
         </article>
       </div>
 
@@ -1907,33 +2149,38 @@ const renderServiceDetail = (service, detail, errorMessage) => {
 
 /* ── Level 1: Service List (full-width) ── */
 
-const renderServiceListPage = (services) => `
-  <section class="page workspace">
-    <header class="page-header">
-      <div>
-        <span class="eyebrow">Workspace</span>
-        <h1>Managed Services</h1>
-        <p>Select a service to view its environments and configuration sources.</p>
+const renderServiceListPage = (services) => {
+  const paged = paginateItems(services.items, state.serviceListPage);
+  state.serviceListPage = paged.currentPage;
+  return `
+    <section class="page workspace">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">Workspace</span>
+          <h1>Managed Services</h1>
+          <p>Select a service to view its environments and configuration sources.</p>
+        </div>
+        <span class="refresh-meta">${icons.refresh} ${services.items.length} services</span>
+      </header>
+      <div class="service-table">
+        <div class="service-list-header">
+          <span></span>
+          <span>Service</span>
+          <span>Owner</span>
+          <span>Type</span>
+          <span>Stages</span>
+          <span>Envs</span>
+          <span>Sources</span>
+          <span></span>
+        </div>
+        <section class="service-list">
+          ${paged.items.map((s) => renderServiceCardLg(s)).join('')}
+        </section>
+        ${renderPagination({ scope: 'services', ...paged })}
       </div>
-      <span class="refresh-meta">${icons.refresh} ${services.items.length} services</span>
-    </header>
-    <div class="service-table">
-      <div class="service-list-header">
-        <span></span>
-        <span>Service</span>
-        <span>Owner</span>
-        <span>Type</span>
-        <span>Stages</span>
-        <span>Envs</span>
-        <span>Sources</span>
-        <span></span>
-      </div>
-      <section class="service-list">
-        ${services.items.map((s) => renderServiceCardLg(s)).join('')}
-      </section>
-    </div>
-  </section>
-`;
+    </section>
+  `;
+};
 
 /* ── Level 2: Service > Environments ── */
 
@@ -2095,9 +2342,28 @@ const fmtDate = (iso) => {
     ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 };
 
-const REQUEST_STATUS_LABELS = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
-const DRIFT_SEVERITY_LABELS = { high: 'High', medium: 'Medium', low: 'Low' };
-const ACCESS_ACTION_LABELS = { reveal: 'Reveal', rotate: 'Rotate', check: 'Check' };
+const REQUEST_STATUS_LABELS = { pending: 'Pending approval', approved: 'Approved', rejected: 'Rejected' };
+const REQUEST_TYPE_LABELS = { changeConfig: 'Change config', viewSecret: 'View secret' };
+const applyInternalDecision = (req, resolution) => {
+  if (!req || !resolution) return;
+
+  req.status = resolution.status;
+  req.decisionSource = resolution.source;
+
+  if (resolution.status === 'approved') {
+    req.approvedBy = resolution.actedBy;
+    req.approvedAt = resolution.actedAt;
+    req.rejectedBy = null;
+    req.rejectedAt = null;
+    req.rejectionReason = null;
+  } else if (resolution.status === 'rejected') {
+    req.rejectedBy = resolution.actedBy;
+    req.rejectedAt = resolution.actedAt;
+    req.rejectionReason = resolution.reason ?? 'Rejected in Config Center approval review.';
+    req.approvedBy = null;
+    req.approvedAt = null;
+  }
+};
 
 const renderRequestChanges = (req) => {
   if (req.sourceType === 'secretVariables') {
@@ -2125,7 +2391,37 @@ const renderRequestChanges = (req) => {
 const renderRequestDetail = (req) => {
   const statusClass = req.status === 'approved' ? 'success' : req.status === 'rejected' ? 'danger' : 'warn';
   const sourceLabel = sourceTypeMeta[req.sourceType]?.title ?? req.sourceType;
-  const isSlackApprovalRequest = Boolean(req.workflowId && req.workflowType && req.slackChannelId && req.slackThreadTs);
+  const requestTypeLabel = REQUEST_TYPE_LABELS[req.requestType] ?? 'Change config';
+  const decisionTitle = 'Approval status';
+  const decisionCopy = req.status === 'pending'
+    ? 'Track where this request sits in the approval flow and take action when it reaches your queue.'
+    : req.status === 'approved'
+      ? 'This request completed the approval flow inside Config Center.'
+      : 'This request was rejected inside Config Center and needs a revised submission to continue.';
+  const latestActor = req.approvedBy ?? req.rejectedBy ?? 'Pending reviewer';
+  const latestAt = req.approvedAt ?? req.rejectedAt ?? req.submittedAt;
+  const approvalNodes = [
+    {
+      label: 'Submitted',
+      state: 'completed',
+      meta: `${req.submitter} · ${fmtDate(req.submittedAt)}`,
+      note: `request_id: ${req.id}`
+    },
+    {
+      label: 'Approval rule',
+      state: req.status === 'pending' ? 'active' : 'completed',
+      meta: `required approver: ${req.requiredApproverRole ?? 'SRE'}`,
+      note: `approval_rule: ${req.approvalSummary ?? 'Approval follows the built-in environment policy.'}`
+    },
+    {
+      label: req.status === 'rejected' ? 'Rejected' : req.status === 'approved' ? 'Approved' : 'Pending reviewer',
+      state: req.status === 'pending' ? 'waiting' : req.status === 'approved' ? 'completed' : 'rejected',
+      meta: `${latestActor} · ${fmtDate(latestAt)}`,
+      note: req.status === 'pending'
+        ? `${req.requesterRole ?? 'requester'} change waiting on ${req.requiredApproverRole ?? 'SRE'}`
+        : req.rejectionReason ?? 'Decision recorded in Config Center.'
+    }
+  ];
   return `
     <div class="page-container">
       <div class="page-breadcrumb">
@@ -2133,79 +2429,68 @@ const renderRequestDetail = (req) => {
         <span>/</span>
         <span>${escapeHtml(req.id)}</span>
       </div>
-      <div class="req-detail-header">
-        <div class="req-detail-meta">
-          <h2>${escapeHtml(req.id)}</h2>
-          <div class="req-detail-tags">
-            <span class="badge subtle">${escapeHtml(req.service)} / ${escapeHtml(req.env)}</span>
-            <span class="badge subtle">${escapeHtml(sourceLabel)}</span>
-            <span class="badge ${statusClass}">${REQUEST_STATUS_LABELS[req.status]}</span>
-          </div>
-          <p class="req-meta-line">Submitted by <strong>${escapeHtml(req.submitter)}</strong> · ${fmtDate(req.submittedAt)}</p>
-          ${isSlackApprovalRequest ? `
-            <p class="req-meta-line">Pending in Slack · request <strong>${escapeHtml(req.requestId ?? req.id)}</strong> · thread <strong>${escapeHtml(req.slackThreadTs)}</strong></p>
-          ` : ''}
-          ${isSlackApprovalRequest ? `
-            <div class="approval-context" style="margin-top:0.875rem">
-              <div class="approval-context-head">
-                <div>
-                  <span class="eyebrow">Approval handoff</span>
-                  <h4>Slack-owned request metadata</h4>
-                  <p>This request is created by the third-party approval service. Review happens in Slack, not in-app.</p>
-                </div>
-                <span class="badge subtle">pending</span>
+      <div class="req-review-layout">
+        <div class="req-main-column">
+          <div class="req-detail-header">
+            <div class="req-detail-meta">
+              <h2>${escapeHtml(req.id)}</h2>
+              <div class="req-detail-tags">
+                <span class="badge subtle">${escapeHtml(req.service)} / ${escapeHtml(req.env)}</span>
+                <span class="badge">${escapeHtml(requestTypeLabel)}</span>
+                <span class="badge subtle">${escapeHtml(sourceLabel)}</span>
+                <span class="badge ${statusClass}">${REQUEST_STATUS_LABELS[req.status]}</span>
               </div>
-              <div class="approval-context-grid">
-                <article>
-                  <span>request_id</span>
-                  <strong>${escapeHtml(req.requestId ?? req.id)}</strong>
-                </article>
-                <article>
-                  <span>workflow_id</span>
-                  <strong>${escapeHtml(req.workflowId)}</strong>
-                </article>
-                <article>
-                  <span>workflow_type</span>
-                  <strong>${escapeHtml(req.workflowType)}</strong>
-                </article>
-                <article>
-                  <span>slack_channel_id</span>
-                  <strong>${escapeHtml(req.slackChannelId)}</strong>
-                </article>
-                <article>
-                  <span>slack_thread_ts</span>
-                  <strong>${escapeHtml(req.slackThreadTs)}</strong>
-                </article>
-                <article>
-                  <span>status</span>
-                  <strong>pending</strong>
-                </article>
-              </div>
+              <p class="req-meta-line">Submitted by <strong>${escapeHtml(req.submitter)}</strong> · ${fmtDate(req.submittedAt)}</p>
+              ${req.approvedBy ? `<p class="req-meta-line">Approved by <strong>${escapeHtml(req.approvedBy)}</strong> · ${fmtDate(req.approvedAt)}</p>` : ''}
+              ${req.rejectedBy ? `<p class="req-meta-line req-rejected">Rejected by <strong>${escapeHtml(req.rejectedBy)}</strong> · ${fmtDate(req.rejectedAt)}</p>` : ''}
+              ${req.decisionSource ? `<p class="req-meta-line">Latest decision source: <strong>${escapeHtml(req.decisionSource)}</strong></p>` : ''}
+              ${req.rejectionReason ? `<p class="req-rejection-reason">${escapeHtml(req.rejectionReason)}</p>` : ''}
             </div>
-          ` : ''}
-          ${req.approvedBy ? `<p class="req-meta-line">Approved by <strong>${escapeHtml(req.approvedBy)}</strong> · ${fmtDate(req.approvedAt)}</p>` : ''}
-          ${req.rejectedBy ? `<p class="req-meta-line req-rejected">Rejected by <strong>${escapeHtml(req.rejectedBy)}</strong> · ${fmtDate(req.rejectedAt)}</p>` : ''}
-          ${req.rejectionReason ? `<p class="req-rejection-reason">${escapeHtml(req.rejectionReason)}</p>` : ''}
+          </div>
+
+          <div class="req-changes-section">
+            <div class="req-section-head">
+              <div>
+                <span class="eyebrow">Review surface</span>
+                <h3>${req.requestType === 'viewSecret' ? 'Requested secrets' : 'Changes'}</h3>
+              </div>
+              <span class="badge warn">${req.changes.length} change${req.changes.length === 1 ? '' : 's'}</span>
+            </div>
+            ${renderRequestChanges(req)}
+          </div>
         </div>
-        ${req.status === 'pending' && !isSlackApprovalRequest ? `
-          <div class="req-detail-actions">
-            <button class="danger-btn">Reject</button>
-            <button class="primary">Approve</button>
-          </div>
-        ` : ''}
-      </div>
-      <div class="req-changes-section">
-        <h3>Changes</h3>
-        ${req.type === 'restore' && req.restoreNote ? `
-          <div class="restore-banner" style="margin-bottom:0.875rem">
-            ${icons.shield}
-            <div>
-              <strong>Rollback request</strong>
-              <p>${escapeHtml(req.restoreNote)}</p>
+
+        <aside class="req-side-column">
+          <section class="req-decision-panel">
+            <span class="eyebrow">Approval flow</span>
+            <h3>${decisionTitle}</h3>
+            <p>${decisionCopy}</p>
+            <div class="approval-status-flow">
+              ${approvalNodes.map((node, index) => `
+                <article class="approval-node ${node.state}">
+                  <div class="approval-node-rail">
+                    <span class="approval-node-dot ${node.state}"></span>
+                    ${index < approvalNodes.length - 1 ? '<span class="approval-node-line"></span>' : ''}
+                  </div>
+                  <div class="approval-node-body">
+                    <div class="approval-node-head">
+                      <strong>${escapeHtml(node.label)}</strong>
+                      <span class="badge ${node.state === 'rejected' ? 'danger' : node.state === 'waiting' ? 'warn' : node.state === 'active' ? 'subtle' : 'success'}">${escapeHtml(node.state)}</span>
+                    </div>
+                    <span>${escapeHtml(node.meta)}</span>
+                    <p>${escapeHtml(node.note)}</p>
+                  </div>
+                </article>
+              `).join('')}
             </div>
-          </div>
-        ` : ''}
-        ${renderRequestChanges(req)}
+            ${req.status === 'pending' ? `
+              <div class="req-detail-actions">
+                <button class="danger-btn" data-request-action="reject">Reject</button>
+                <button class="primary" data-request-action="approve">Approve</button>
+              </div>
+            ` : ''}
+          </section>
+        </aside>
       </div>
     </div>
   `;
@@ -2213,15 +2498,21 @@ const renderRequestDetail = (req) => {
 
 const renderRequestsList = () => {
   const pending = MOCK_REQUESTS.filter(r => r.status === 'pending');
-  const history = MOCK_REQUESTS.filter(r => r.status !== 'pending');
+  const approved = MOCK_REQUESTS.filter(r => r.status === 'approved');
+  const rejected = MOCK_REQUESTS.filter(r => r.status === 'rejected');
+  const viewSecretCount = MOCK_REQUESTS.filter(r => r.requestType === 'viewSecret').length;
+  const paged = paginateItems(MOCK_REQUESTS, state.requestListPage);
+  state.requestListPage = paged.currentPage;
   const renderRow = (req) => {
     const statusClass = req.status === 'approved' ? 'success' : req.status === 'rejected' ? 'danger' : 'warn';
     const sourceLabel = sourceTypeMeta[req.sourceType]?.label ?? req.sourceType;
+    const requestTypeLabel = REQUEST_TYPE_LABELS[req.requestType] ?? 'Change config';
     return `
       <div class="req-row" data-request-id="${escapeHtml(req.id)}">
         <span class="req-id">${escapeHtml(req.id)}</span>
         <span class="req-target">${escapeHtml(req.service)}<em>/${escapeHtml(req.env)}</em></span>
-        <span class="req-source">${escapeHtml(sourceLabel)}${req.type === 'restore' ? ' <span class="badge warn" style="font-size:0.625rem;padding:0.1rem 0.35rem;vertical-align:middle">Rollback</span>' : ''}</span>
+        <span class="req-source"><span class="badge subtle">${escapeHtml(requestTypeLabel)}</span></span>
+        <span class="req-source">${escapeHtml(sourceLabel)}</span>
         <span class="req-changes">${req.changes.length} change${req.changes.length === 1 ? '' : 's'}</span>
         <span class="req-submitter">${escapeHtml(req.submitter.split('@')[0])}</span>
         <span class="req-date">${fmtDate(req.submittedAt)}</span>
@@ -2232,32 +2523,34 @@ const renderRequestsList = () => {
   };
   return `
     <div class="page-container">
-      <div class="page-header">
-        <h1>Requests</h1>
-        <p>${pending.length} pending approval</p>
-      </div>
+      ${renderPageHeader({
+        title: 'Requests',
+        description: `${pending.length} pending approval across change-config and view-secret requests.`,
+        badge: { icon: icons.inbox, label: 'Approval inbox' }
+      })}
+
+      ${renderSummaryStrip([
+        { label: 'Pending approval', value: pending.length, caption: 'Needs reviewer action' },
+        { label: 'View secret', value: viewSecretCount, caption: 'Sensitive access requests' },
+        { label: 'Rejected', value: rejected.length, caption: 'Sent back for revision' },
+        { label: 'Approved', value: approved.length, caption: 'Completed decisions' }
+      ])}
+
       <section class="req-section">
-        <h2>Pending <span class="badge warn">${pending.length}</span></h2>
+        ${renderSectionTitle({
+          title: 'Request list',
+          countBadge: paged.total,
+          description: 'Requests cover both configuration changes and view-secret approvals.'
+        })}
         <div class="req-table">
           <div class="req-header">
-            <span>ID</span><span>Target</span><span>Source</span><span>Changes</span>
+            <span>ID</span><span>Target</span><span>Type</span><span>Source</span><span>Changes</span>
             <span>Submitter</span><span>Date</span><span>Status</span><span></span>
           </div>
-          ${pending.map(renderRow).join('')}
+          ${paged.items.map(renderRow).join('')}
         </div>
+        ${renderPagination({ scope: 'requests', ...paged })}
       </section>
-      ${history.length > 0 ? `
-        <section class="req-section">
-          <h2>History</h2>
-          <div class="req-table">
-            <div class="req-header">
-              <span>ID</span><span>Target</span><span>Source</span><span>Changes</span>
-              <span>Submitter</span><span>Date</span><span>Status</span><span></span>
-            </div>
-            ${history.map(renderRow).join('')}
-          </div>
-        </section>
-      ` : ''}
     </div>
   `;
 };
@@ -2272,75 +2565,121 @@ const renderRequests = () => {
 
 /* ── Drift Page ── */
 
-const renderDrift = () => `
-  <div class="page-container">
-    <div class="page-header">
-      <h1>Drift</h1>
-      <p>${MOCK_DRIFT.length} open drift scope${MOCK_DRIFT.length === 1 ? '' : 's'} need reconciliation</p>
-    </div>
-    <div class="req-table">
-      <div class="req-header drift-header">
-        <span>ID</span><span>Target</span><span>Source</span>
-        <span>Class</span><span>Severity</span><span>Detected</span>
-      </div>
-      ${MOCK_DRIFT.map((d) => `
-        <div class="req-row drift-row">
-          <span class="req-id">${escapeHtml(d.id)}</span>
-          <span class="req-target">${escapeHtml(d.service)}<em>/${escapeHtml(d.env)}</em></span>
-          <span class="req-source">${escapeHtml(sourceTypeMeta[d.sourceType]?.label ?? d.sourceType)}</span>
-          <span class="drift-class">${escapeHtml(d.driftClass)}</span>
-          <span class="badge ${d.severity === 'high' ? 'danger' : d.severity === 'medium' ? 'warn' : 'subtle'}">${DRIFT_SEVERITY_LABELS[d.severity]}</span>
-          <span class="req-date">${fmtDate(d.detectedAt)}</span>
-        </div>
-        <div class="drift-detail-row">
-          <span></span>
-          <div class="drift-detail-body">
-            <p>${escapeHtml(d.description)}</p>
-            ${renderKvDiff(d.driftedKeys.map(k => ({ kind: 'update', label: k.key, from: k.expected, to: k.actual })))}
+const renderDrift = () => {
+  const highCount = MOCK_DRIFT.filter((d) => d.severity === 'high').length;
+  const configLagCount = MOCK_DRIFT.filter((d) => d.driftClass === 'config-lag').length;
+  return `
+    <div class="page-container">
+      ${renderPageHeader({
+        title: 'Drift',
+        description: `${MOCK_DRIFT.length} open drift scope${MOCK_DRIFT.length === 1 ? '' : 's'} need reconciliation.`,
+        badge: { icon: icons.bolt, label: 'Drift monitoring' }
+      })}
+
+      ${renderSummaryStrip([
+        { label: 'Open drift', value: MOCK_DRIFT.length, caption: 'Scopes under investigation' },
+        { label: 'High severity', value: highCount, caption: 'Needs immediate attention' },
+        { label: 'Config lag', value: configLagCount, caption: 'Applied changes not fully propagated' }
+      ])}
+
+      <section class="req-section">
+        ${renderSectionTitle({
+          title: 'Open investigations',
+          description: 'Review the affected source, drift class, and detected mismatch before deciding on repair.'
+        })}
+        <div class="req-table">
+          <div class="req-header drift-header">
+            <span>ID</span><span>Target</span><span>Source</span>
+            <span>Class</span><span>Severity</span><span>Detected</span>
           </div>
+          ${MOCK_DRIFT.map((d) => `
+            <div class="req-row drift-row">
+              <span class="req-id">${escapeHtml(d.id)}</span>
+              <span class="req-target">${escapeHtml(d.service)}<em>/${escapeHtml(d.env)}</em></span>
+              <span class="req-source">${escapeHtml(sourceTypeMeta[d.sourceType]?.label ?? d.sourceType)}</span>
+              <span class="drift-class">${escapeHtml(d.driftClass)}</span>
+              <span class="badge ${d.severity === 'high' ? 'danger' : d.severity === 'medium' ? 'warn' : 'subtle'}">${DRIFT_SEVERITY_LABELS[d.severity]}</span>
+              <span class="req-date">${fmtDate(d.detectedAt)}</span>
+            </div>
+            <div class="drift-detail-row">
+              <span></span>
+              <div class="drift-detail-body">
+                <p>${escapeHtml(d.description)}</p>
+                ${renderKvDiff(d.driftedKeys.map(k => ({ kind: 'update', label: k.key, from: k.expected, to: k.actual })))}
+              </div>
+            </div>
+          `).join('')}
         </div>
-      `).join('')}
+      </section>
     </div>
-  </div>
-`;
+  `;
+};
 
 /* ── Access Page ── */
 
-const renderAccess = () => `
-  <div class="page-container">
-    <div class="page-header">
-      <h1>Access</h1>
-      <p>Recent secret reveal and rotation activity</p>
-    </div>
-    <div class="req-table">
-      <div class="req-header access-header">
-        <span>ID</span><span>User</span><span>Target</span><span>Source</span>
-        <span>Action</span><span>Keys</span><span>Time</span>
-      </div>
-      ${MOCK_ACCESS.map((a) => `
-        <div class="req-row access-row">
-          <span class="req-id">${escapeHtml(a.id)}</span>
-          <span class="req-submitter">${escapeHtml(a.user)}</span>
-          <span class="req-target">${escapeHtml(a.service)}<em>/${escapeHtml(a.env)}</em></span>
-          <span class="req-source">${escapeHtml(sourceTypeMeta[a.sourceType]?.label ?? a.sourceType)}</span>
-          <span class="badge ${a.action === 'rotate' ? 'warn' : 'subtle'}">${ACCESS_ACTION_LABELS[a.action]}</span>
-          <span class="access-keys">${a.keys.map(k => `<code>${escapeHtml(k)}</code>`).join(' ')}</span>
-          <span class="req-date">${fmtDate(a.accessedAt)}</span>
+const renderAccess = () => {
+  const revealCount = MOCK_ACCESS.filter((a) => a.action === 'reveal').length;
+  const rotateCount = MOCK_ACCESS.filter((a) => a.action === 'rotate').length;
+  const uniqueScopes = new Set(MOCK_ACCESS.map((a) => `${a.service}/${a.env}`)).size;
+  return `
+    <div class="page-container">
+      ${renderPageHeader({
+        title: 'Access',
+        description: 'Recent secret reveal and rotation activity across managed scopes.',
+        badge: { icon: icons.shield, label: 'Access audit' }
+      })}
+
+      ${renderSummaryStrip([
+        { label: 'Reveal events', value: revealCount, caption: 'Direct secret visibility actions' },
+        { label: 'Rotation events', value: rotateCount, caption: 'Secret value updates' },
+        { label: 'Affected scopes', value: uniqueScopes, caption: 'Services and environments touched' }
+      ])}
+
+      <section class="req-section">
+        ${renderSectionTitle({
+          title: 'Access activity log',
+          description: 'Review actor, target, and action reason for every reveal or rotation event.'
+        })}
+        <div class="req-table">
+          <div class="req-header access-header">
+            <span>ID</span><span>User</span><span>Target</span><span>Source</span>
+            <span>Action</span><span>Keys</span><span>Time</span>
+          </div>
+          ${MOCK_ACCESS.map((a) => `
+            <div class="req-row access-row">
+              <span class="req-id">${escapeHtml(a.id)}</span>
+              <span class="req-submitter">${escapeHtml(a.user)}</span>
+              <span class="req-target">${escapeHtml(a.service)}<em>/${escapeHtml(a.env)}</em></span>
+              <span class="req-source">${escapeHtml(sourceTypeMeta[a.sourceType]?.label ?? a.sourceType)}</span>
+              <span class="badge ${a.action === 'rotate' ? 'warn' : 'subtle'}">${ACCESS_ACTION_LABELS[a.action]}</span>
+              <span class="access-keys">${a.keys.map(k => `<code>${escapeHtml(k)}</code>`).join(' ')}</span>
+              <span class="req-date">${fmtDate(a.accessedAt)}</span>
+            </div>
+            <div class="access-reason-row">
+              <span></span><span></span>
+              <span class="access-reason">${escapeHtml(a.reason)}</span>
+            </div>
+          `).join('')}
         </div>
-        <div class="access-reason-row">
-          <span></span><span></span>
-          <span class="access-reason">${escapeHtml(a.reason)}</span>
-        </div>
-      `).join('')}
+      </section>
     </div>
-  </div>
-`;
+  `;
+};
 
 /* ── Users Page ── */
 
 const renderUsers = () => {
-  const roleOrder = ['tl', 'sre', 'qa', 'dev'];
-  const roleCounts = roleOrder.map(r => ({ role: r, count: MOCK_USERS.filter(u => u.role === r).length }));
+  const roleOrder = ['tl', 'sre', 'em', 'qa', 'dev'];
+  const search = state.userSearch.trim().toLowerCase();
+  const filteredUsers = MOCK_USERS.filter((u) => {
+    if (!search) return true;
+    return [u.name, u.email, u.team, ROLE_META[u.role]?.label ?? u.role]
+      .join(' ')
+      .toLowerCase()
+      .includes(search);
+  });
+  const paged = paginateItems(filteredUsers, state.userListPage);
+  state.userListPage = paged.currentPage;
 
   const getInitials = (name) => name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
 
@@ -2386,78 +2725,85 @@ const renderUsers = () => {
     `;
   };
 
-  const grouped = roleOrder.map(role => ({
-    role,
-    users: MOCK_USERS.filter(u => u.role === role)
-  })).filter(g => g.users.length > 0);
-
   return `
     <div class="page-container">
-      <div class="page-header">
-        <div>
-          <h1>Users</h1>
-          <p>${MOCK_USERS.filter(u => u.status === 'active').length} active · ${MOCK_USERS.length} total</p>
+      ${renderPageHeader({
+        title: 'Users & Roles',
+        description: `${MOCK_USERS.filter(u => u.status === 'active').length} active · ${MOCK_USERS.length} total`,
+        badge: { icon: icons.users, label: 'Access control' }
+      })}
+
+      ${renderSummaryStrip([
+        { label: 'Active users', value: MOCK_USERS.filter(u => u.status === 'active').length, caption: 'Assignable accounts' },
+        { label: 'Role groups', value: roleOrder.length, caption: 'TL, SRE, EM, QA, Dev' },
+        { label: 'Env policies', value: ENV_PERMISSION_MATRIX.length, caption: 'Environment-scoped rule sets' }
+      ])}
+
+      <div class="page-action-row">
+        <label class="table-search">
+          <input
+            type="text"
+            placeholder="Search user, email, team, role"
+            value="${escapeHtml(state.userSearch)}"
+            data-user-search
+          />
+        </label>
+        <div class="inline-actions">
+          <button>Refresh</button>
+          <button class="primary">+ Invite User</button>
         </div>
-        <button class="primary" style="align-self:flex-start">+ Invite User</button>
       </div>
 
-      <div class="role-stat-row">
-        ${roleCounts.map(({ role, count }) => {
-    const meta = ROLE_META[role];
-    return `
-          <div class="role-stat-card">
-            <div class="role-stat-top">
-              <span class="badge ${meta.badgeClass} user-role-badge">${meta.label}</span>
-              <strong>${count}</strong>
-            </div>
-            <span class="role-stat-desc">${meta.desc}</span>
+      <section class="req-section">
+        ${renderSectionTitle({
+          title: 'User list',
+          countBadge: paged.total,
+          description: 'Review account status and assigned role from one searchable table.'
+        })}
+        <div class="user-table user-table-flat">
+          <div class="user-header">
+            <span>User</span>
+            <span>Role</span>
+            <span>Team</span>
+            <span>Status</span>
+            <span>Email</span>
+            <span>Last active</span>
+            <span></span>
           </div>
-        `;
-  }).join('')}
-      </div>
-
-      ${grouped.map(({ role, users }) => {
-    const meta = ROLE_META[role];
-    return `
-        <section class="req-section">
-          <h2>
-            <span class="badge ${meta.badgeClass} user-role-badge">${meta.label}</span>
-            ${meta.desc}
-            <span class="user-section-count">${users.length}</span>
-          </h2>
-          <div class="user-table">
-            <div class="user-header">
-              <span>User</span>
-              <span>Role</span>
-              <span>Team</span>
-              <span>Status</span>
-              <span>Last active</span>
-              <span></span>
-            </div>
-            ${users.map(renderUserRow).join('')}
-          </div>
-        </section>
-      `;
-  }).join('')}
-
-      <section class="role-permissions-section">
-        <h2>Role Permissions</h2>
-        <div class="role-permissions-grid">
-          ${roleOrder.map(role => {
-    const meta = ROLE_META[role];
-    return `
-            <div class="role-permission-card">
-              <div class="role-permission-head">
-                <span class="badge ${meta.badgeClass} user-role-badge">${meta.label}</span>
-                <strong>${meta.desc}</strong>
+          ${paged.items.map((u) => {
+            const meta = ROLE_META[u.role] ?? ROLE_META.dev;
+            const initials = getInitials(u.name);
+            const isInactive = u.status === 'inactive';
+            return `
+              <div class="user-row${isInactive ? ' user-inactive' : ''}">
+                <div class="user-cell-identity">
+                  <div class="user-avatar" data-role="${u.role}">${initials}</div>
+                  <div class="user-identity-info">
+                    <strong>${escapeHtml(u.name)}</strong>
+                    <span>${escapeHtml(u.team)}</span>
+                  </div>
+                </div>
+                <div class="user-cell-role">
+                  <span class="badge ${meta.badgeClass} user-role-badge">${meta.label}</span>
+                  <span class="user-role-desc">${meta.desc}</span>
+                </div>
+                <span class="user-cell-team">
+                  <span class="badge subtle">${escapeHtml(u.team)}</span>
+                </span>
+                <span class="user-cell-status">
+                  <span class="user-status-dot ${isInactive ? 'inactive' : 'active'}"></span>
+                  <span>${isInactive ? 'Inactive' : 'Active'}</span>
+                </span>
+                <span class="user-cell-email">${escapeHtml(u.email)}</span>
+                <span class="user-cell-last">${fmtLastActive(u.lastActive)}</span>
+                <div class="user-cell-actions">
+                  <button class="ghost-button user-action-btn">Edit role</button>
+                </div>
               </div>
-              <ul class="role-permission-list">
-                ${meta.permissions.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
-              </ul>
-            </div>
-          `;
-  }).join('')}
+            `;
+          }).join('')}
         </div>
+        ${renderPagination({ scope: 'users', ...paged })}
       </section>
     </div>
   `;
@@ -2488,8 +2834,6 @@ const renderContent = () => {
     );
   }
   if (state.activeView === 'requests') return renderRequests();
-  if (state.activeView === 'drift') return renderDrift();
-  if (state.activeView === 'access') return renderAccess();
   if (state.activeView === 'users') return renderUsers();
   return renderPlaceholder(state.activeView);
 };
@@ -2501,7 +2845,10 @@ const renderApp = () => {
     <main class="app-shell">
       ${renderSidebar(state.activeView)}
       <section class="app-main">
-        <div class="content-frame">${renderContent()}</div>
+        ${renderShellTopbar()}
+        <div class="app-main-scroll">
+          <div class="content-frame">${renderContent()}</div>
+        </div>
       </section>
     </main>
   `;
@@ -2533,10 +2880,54 @@ const renderApp = () => {
     });
   });
 
+  app.querySelectorAll('[data-shell-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.shellNav;
+      if (action === 'view' && btn.dataset.shellView) {
+        navigateTo(btn.dataset.shellView);
+      } else if (action === 'service' && state.selectedServiceName) {
+        navigateTo('workspace', state.selectedServiceName);
+      } else if (action === 'env' && state.selectedServiceName && state.selectedEnvName) {
+        navigateTo('workspace', state.selectedServiceName, state.selectedEnvName);
+      } else if (action === 'request' && state.selectedRequestId) {
+        state.activeView = 'requests';
+        pushRoute();
+        renderApp();
+      }
+    });
+  });
+
   app.querySelectorAll('[data-request-id]').forEach((row) => {
     row.addEventListener('click', () => {
       state.selectedRequestId = row.dataset.requestId;
       pushRoute();
+      renderApp();
+    });
+  });
+
+  app.querySelectorAll('[data-request-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const req = MOCK_REQUESTS.find((item) => item.id === state.selectedRequestId);
+      if (!req) return;
+
+      const action = button.dataset.requestAction;
+      if (action === 'approve') {
+        applyInternalDecision(req, {
+          status: 'approved',
+          actedBy: 'alan.chan@wati.io',
+          actedAt: new Date().toISOString(),
+          source: 'Web'
+        });
+      } else if (action === 'reject') {
+        applyInternalDecision(req, {
+          status: 'rejected',
+          actedBy: 'alan.chan@wati.io',
+          actedAt: new Date().toISOString(),
+          source: 'Web',
+          reason: 'Rejected in Config Center approval review.'
+        });
+      }
+
       renderApp();
     });
   });
@@ -2592,16 +2983,16 @@ const renderApp = () => {
           id: receipt.requestId,
           service: receipt.serviceName,
           env: receipt.envName,
+          requestType: 'changeConfig',
           sourceType: receipt.sourceType,
-          submitter: 'grace.yu@wati.io',
+          submitter: receipt.requesterEmail,
           submittedAt: receipt.submittedAt,
           status: 'pending',
+          requesterRole: receipt.requesterRole,
+          requiredApproverRole: receipt.requiredApproverRole,
+          approvalSummary: receipt.approvalSummary,
           requestTitle: receipt.title,
           requestSummary: receipt.details.summary,
-          workflowId: receipt.workflowId,
-          workflowType: receipt.workflowType,
-          slackChannelId: receipt.slackChannelId,
-          slackThreadTs: receipt.slackThreadTs,
           changes: cloneData(receipt.changes),
           ...(receipt.sourceType === 'helmSections' ? { sectionName: currentDraft.sectionName } : {}),
           ...(receipt.sourceType === 'secretVariables'
@@ -2642,18 +3033,31 @@ const renderApp = () => {
         id: newId,
         service: state.selectedServiceName ?? 'whatsapp_inbox',
         env: state.selectedEnvName ?? 'mt-dev',
+        requestType: 'changeConfig',
         sourceType: state.selectedSourceType ?? 'envVariables',
-        type: 'restore',
         submitter: 'grace.yu@wati.io',
         submittedAt: new Date().toISOString(),
         status: 'pending',
-        restoreNote: `Restore to state before ${entry.summary} (${entry.id})`,
-        restoreHistoryRef: entry.id,
+        approvalSummary: getApprovalPolicy(state.selectedEnvName).approvalSummary,
+        requesterRole: getApprovalPolicy(state.selectedEnvName).requesterRole,
+        requiredApproverRole: getApprovalPolicy(state.selectedEnvName).requiredApproverRole,
         changes: entry.changes
       });
       state.sourceDetailMode = 'view';
       state.expandedHistoryId = null;
       navigateTo('requests');
+    });
+  });
+
+  app.querySelectorAll('[data-page-nav]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const scope = button.dataset.pageNav;
+      const direction = button.dataset.pageDirection;
+      const delta = direction === 'next' ? 1 : -1;
+      if (scope === 'services') state.serviceListPage = Math.max(1, state.serviceListPage + delta);
+      if (scope === 'requests') state.requestListPage = Math.max(1, state.requestListPage + delta);
+      if (scope === 'users') state.userListPage = Math.max(1, state.userListPage + delta);
+      renderApp();
     });
   });
 };
@@ -2662,6 +3066,12 @@ const renderApp = () => {
 
 app.addEventListener('input', (event) => {
   const target = event.target;
+  if (target instanceof HTMLInputElement && target.hasAttribute('data-user-search')) {
+    state.userSearch = target.value;
+    state.userListPage = 1;
+    renderApp();
+    return;
+  }
   if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || !target.dataset.draftType) return;
 
   const draftType = target.dataset.draftType;

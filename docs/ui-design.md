@@ -1,7 +1,7 @@
 # WATI Config Center UI Design
 
-> Version: v1.1
-> Date: 2026-04-17
+> Version: v1.2
+> Date: 2026-04-27
 > Status: Design-Complete (derived from working prototype)
 > Audience: Product, Design, Frontend Developers, SRE
 
@@ -23,17 +23,25 @@ Figures below are PNG exports from that prototype (regenerate with `npm run scre
 
 ## 2. Product Navigation
 
-Config Center uses **five** top-level navigation areas rendered in a fixed left sidebar:
+Config Center uses **four** top-level navigation areas rendered in a fixed left sidebar:
 
 | Key | Label | Icon | Badge |
 |-----|-------|------|-------|
 | `overview` | Overview | Grid | — |
 | `workspace` | Workspace | Folder | — |
 | `requests` | Requests | Inbox | pending count (red) |
-| `drift` | Drift | Bolt | open count (red) |
-| `access` | Access | Shield | — |
+| `users` | Users & Roles | Users | — |
 
 Navigation items are product domains. Source-type differences appear inside page content, not in the top-level nav.
+
+The shell visual direction should follow a modern lightweight admin style close to Soybean Admin / Naive UI:
+
+- light, low-saturation background surfaces
+- white content cards with soft shadow and rounded corners
+- left sidebar + top navigation bar
+- breadcrumb and tag-style context navigation inside the top shell
+- compact but breathable spacing
+- data tables should read like lightweight work surfaces, not heavy enterprise grids
 
 ### 2.1 URL Route Structure
 
@@ -44,12 +52,23 @@ Navigation items are product domains. Source-type differences appear inside page
 #/workspace/{serviceName}/{envName}
 #/requests
 #/requests/{requestId}
-#/drift
-#/access
 #/users
 ```
 
 Hash-based routing. All segments are `encodeURIComponent`-encoded. Default route on load: `#/overview`.
+
+### 2.1.1 Login Experience
+
+Before a user enters the main shell, the product shows a dedicated login page.
+
+The login page contains:
+
+- product name
+- short description
+- one primary button: `Continue with Google`
+- one helper line: `Only @clare.ai accounts are supported`
+
+No password form, multi-provider picker, or self-service registration is part of v1.
 
 ### 2.2 `Overview`
 
@@ -57,7 +76,7 @@ Hash-based routing. All segments are `encodeURIComponent`-encoded. Default route
 
 It shows:
 
-- health metrics: pending requests, open drift, failed actions, recent access events
+- health metrics: pending requests, view secret requests, rejected requests, approved requests
 - asset summary: managed services, environments, sources, secrets
 - operational summary and coverage notes
 
@@ -79,27 +98,33 @@ The purpose is to give an SRE arriving at the tool an immediate read on system h
 
 `Requests` is the unified queue for actionable governed requests.
 
-It covers: configuration change requests, reveal requests, access requests, and support-path rollback requests.
+It covers two user-facing request types:
 
-Approval actions happen in Slack. The UI surfaces the created request, its pending state, and the follow-up detail needed to inspect it later.
+- `Change config`
+- `View secret`
+
+Config Center owns this approval state directly. It uses a simple built-in approval flow.
+
+The request detail page must therefore support:
+
+- request metadata inspection (`request_id`, requester role, required approver role)
+- direct `Approve` / `Reject` actions in web
+- approval rule visibility for the current environment class
+- approved/rejected audit metadata after a decision
+
+The built-in policy model is environment-based:
+
+- non-QA `dev`: `TL / SRE / EM` may direct-apply; `Dev` changes require `TL` or `SRE` approval
+- `dev` QA environments: only `QA / SRE` may modify; `QA` changes require `SRE` approval
+- `stage / prod`: only `TL / SRE / EM` may modify; `SRE` may direct-apply; `TL / EM` changes require `SRE` approval
 
 Request list → request detail is a master–detail pattern within the same page.
 
-### 2.5 `Drift`
+### 2.5 `Users`
 
-`Drift` is the state-mismatch domain.
+`Users & Roles` is a first-class top-level page for role assignment review and environment-scoped permission visibility.
 
-Each drift item is shown as an inline-expandable row: summary row followed by description + key-level diff.
-
-### 2.6 `Access`
-
-`Access` is the reveal governance page.
-
-It shows recent secret reveal and rotation activity. Each access record is shown as an inline-expandable row with a reason field below.
-
-### 2.7 `Users`
-
-`Users` is kept as a direct-maintenance screen for role and permission review, but it is not part of the primary top-level navigation model.
+Users are created automatically on first Google login. The page is used to review and adjust local roles and scope-based permissions after that first sign-in.
 
 ---
 
@@ -165,8 +190,8 @@ All values below are the authoritative CSS custom property specifications. Imple
 |-------|-------|
 | `--primary` | Interactive elements: primary buttons, active nav, focus rings, selected states |
 | `--success` | Completed, approved, healthy, added items |
-| `--warning` | Pending, cautionary, drift medium severity, amber indicators |
-| `--danger` | Failed, rejected, blocked, high-risk actions, high severity drift |
+| `--warning` | Pending, cautionary, amber indicators |
+| `--danger` | Failed, rejected, blocked, high-risk actions |
 | `--muted` | Secondary labels, metadata, placeholder text |
 | `--border` | Default dividers and card edges |
 | `--border-strong` | Hover states, focused card edges |
@@ -195,7 +220,7 @@ Inter is used for all interface text. Fira Code is used for: service names, envi
 | 16px | 1rem | Detail workspace titles (`h3`), request IDs in detail headers |
 | 18px | 1.125rem | Scope/service name in context headers, detail panel `h2` |
 | 20px | 1.25rem | Stat numbers in `stat-pill` components |
-| 22px | 1.375rem | Page `h1` in list pages (Requests, Drift, Access) |
+| 22px | 1.375rem | Page `h1` in list pages (Requests, Users & Roles) |
 | 24px | 1.5rem | Page `h1` in main pages (Overview, Workspace) |
 
 **Weight usage:**
@@ -273,19 +298,30 @@ Applied to: `background`, `color`, `border-color`, `box-shadow`, `opacity`.
 ### 4.1 App Shell
 
 ```
-┌─────────────────────────────────────────────────────┐
-│ .app-shell: grid, 240px | 1fr, min-height: 100vh    │
-│ ┌────────────┐ ┌──────────────────────────────────┐ │
-│ │  .sidebar  │ │          .app-main               │ │
-│ │  240px     │ │  padding: 1.5rem                 │ │
-│ │  bg: dark  │ │  max-height: 100vh               │ │
-│ │            │ │  overflow-y: auto                │ │
-│ │            │ │  .content-frame                  │ │
-│ │            │ │    max-width: 1280px              │ │
-│ │            │ │    margin: 0 auto                │ │
-│ └────────────┘ └──────────────────────────────────┘ │
-└─────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ .app-shell: grid, 248px | 1fr, min-height: 100vh            │
+│ ┌──────────────┐ ┌────────────────────────────────────────┐ │
+│ │  .sidebar    │ │ .shell-topbar                         │ │
+│ │  light nav   │ │  shell title / search / user actions │ │
+│ │              │ │  breadcrumb + tag tabs               │ │
+│ │              │ ├────────────────────────────────────────┤ │
+│ │              │ │ .app-main-scroll                      │ │
+│ │              │ │   .content-frame                      │ │
+│ │              │ │   max-width: 1440px                   │ │
+│ └──────────────┘ └────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────┘
 ```
+
+### 4.1.1 Pre-Login Shell
+
+The login page does not use the main sidebar shell.
+
+It uses a centered auth layout:
+
+- full-page soft background
+- one raised white card
+- brand title, short subtitle, and Google sign-in button
+- optional small error banner for unsupported account or expired session
 
 ### 4.2 Sidebar Structure
 
@@ -307,6 +343,20 @@ Applied to: `background`, `color`, `border-color`, `box-shadow`, `opacity`.
 - Hover: `background: --sidebar-surface; color: --sidebar-text`
 - Nav badges (for pending counts): `background: rgba(220,38,38,0.25); color: #FCA5A5; font-family: Fira Code`
 - Focus-visible: same style as hover, `outline: none` (custom focus managed by color change)
+
+### 4.3 Topbar User Area
+
+The topbar must show the current signed-in Google identity.
+
+It contains:
+
+- avatar
+- display name
+- email
+- role badge
+- `Sign out`
+
+This area is always visible after login and is the only account control in v1.
 
 ---
 
@@ -350,7 +400,7 @@ Used by: Workspace Level 2 (service detail environment boards).
 
 ### 5.4 Table Pattern
 
-Used by: Workspace Level 1 (service list), Requests, Drift, Access, Users (direct route).
+Used by: Workspace Level 1 (service list), Requests, and Users & Roles.
 
 ```
 .service-table / .req-table / .user-table
@@ -379,9 +429,11 @@ Full-width table layout. Service table columns:
 
 Row hover: `background: --surface-hover`. Row click navigates to Level 2.
 
+Service list includes pagination at the bottom of the table surface.
+
 *Prototype — Level 1 (service list):*
 
-![Workspace Level 1 — service table](screenshots/config-center-ui/scopes-list.png)
+![Workspace Level 1 — service table](screenshots/config-center-ui/workspace-list.png)
 
 ### 6.2 Level 2 — Service Detail
 
@@ -406,7 +458,7 @@ Card hover: `border-color: --primary; box-shadow: --shadow-md`.
 
 *Prototype — Level 2 (`whatsapp_inbox` service detail with grouped environment boards):*
 
-![Workspace Level 2 — environment cards for whatsapp_inbox](screenshots/config-center-ui/scopes-whatsapp_inbox.png)
+![Workspace Level 2 — environment cards for whatsapp_inbox](screenshots/config-center-ui/workspace-whatsapp_inbox.png)
 
 ### 6.3 Level 3 — Env Workspace (Source Detail)
 
@@ -430,7 +482,7 @@ Layout: 220px source sidebar + remaining source detail.
 
 *Prototype — Level 3 (env workspace for `whatsapp_inbox` / `mt-dev-analytics`, Helm source in view mode):*
 
-![Workspace Level 3 — source sidebar and detail](screenshots/config-center-ui/scopes-whatsapp_inbox-mt-dev-analytics.png)
+![Workspace Level 3 — source sidebar and detail](screenshots/config-center-ui/workspace-whatsapp_inbox-mt-dev-analytics.png)
 
 ---
 
@@ -484,7 +536,7 @@ Edit mode rules:
 
 *Prototype — Edit mode (same scope after **Manage …** on the default source):*
 
-![Source detail — Edit mode](screenshots/config-center-ui/scopes-workspace-edit-mode.png)
+![Source detail — Edit mode](screenshots/config-center-ui/workspace-edit-mode.png)
 
 ### 7.3 Diff Preview Mode
 
@@ -558,9 +610,8 @@ Submitted Result State is a static confirmation view inside the same source deta
 It shows:
 
 1. Request creation confirmation with the generated `request_id`, `status: pending`, and change count
-2. Approval route context with `workflow_id`, `workflow_type`, and `slack_channel_id`
-3. Slack thread metadata with `slack_thread_ts`
-4. Next-step summary that makes it clear approval happens in Slack, not inside the UI
+2. Approval route context with `requester_role`, `required_approver_role`, and `approval_rule`
+3. A next-step summary that makes it clear the request is waiting for internal approval inside Config Center
 5. Actions to `Return to source` or `Open Request`
 
 The prototype seeds the local Requests list with the submitted request so the handoff feels connected even without a backend.
@@ -582,9 +633,9 @@ Health metric cards:
 | Metric | Token | State label |
 |--------|-------|-------------|
 | Pending Requests | `--warning` (warn class) | Awaiting approval |
-| Open Drift | `--warning` (warn class) | Needs reconciliation |
-| Failed Actions | `--danger` (danger class) | Requires retry |
-| Access Events | `--primary` (info class) | Secret activity |
+| View Secret Requests | `--primary` (info class) | Sensitive access queue |
+| Rejected Requests | `--danger` (danger class) | Returned for revision |
+| Approved Requests | default | Completed review decisions |
 
 **Summary row** (2-column): Operational Summary + Coverage panels.
 
@@ -598,22 +649,26 @@ Health metric cards:
 
 ```
 .page-container
-  .page-header
-    h1 "Requests"
-    p "{n} pending approval"
+  .page-header          ← title + lightweight inbox badge
+  .summary-strip        ← Pending approval / View secret / Rejected / Approved
   .req-section
-    h2 "Pending" + count badge
+    .req-section-title  ← "Request list" + helper description
     .req-table
       .req-header      ← column labels
       [.req-row]       ← clickable, navigates to detail
-  .req-section
-    h2 "History"
-    .req-table
+    .table-pagination
 ```
 
-Request table columns: ID / Target / Source / Changes / Submitter / Date / Status / Arrow
+Request table columns: ID / Target / Type / Source / Changes / Submitter / Date / Status / Arrow
 
-*Prototype — list (pending + history):*
+The list page is an approval inbox, not a neutral audit table. It should make both request kinds visible:
+
+- `Change config`
+- `View secret`
+
+All request lists include pagination.
+
+*Prototype — list:*
 
 ![Requests — list](screenshots/config-center-ui/requests-list.png)
 
@@ -621,103 +676,106 @@ Request table columns: ID / Target / Source / Changes / Submitter / Date / Statu
 
 ```
 .page-container
-  .page-breadcrumb    ← "← Requests / REQ-042"
-  .req-detail-header  ← ID, scope+source badges, status, submitter, approval chain
-  .approval-context   ← Slack-owned metadata for provider-backed requests
-  .req-detail-actions ← hidden for Slack-backed approval requests; legacy direct-review requests may still show in-app controls
-  .req-changes-section
-    h3 "Changes"
-    [diff table by source type]
+  .page-breadcrumb        ← "← Requests / REQ-039"
+  .req-review-layout      ← 2-column review surface
+    .req-main-column
+      .req-detail-header  ← ID, target/source badges, submitter, final decision metadata
+      .req-changes-section
+        h3 "Changes"
+        [diff table by source type]
+    .req-side-column
+      .req-decision-panel ← "Approval status" flow + action buttons
 ```
 
-Status badge colors: pending → warn, approved → success, rejected → danger.
+Status badge colors: pending → warn, approved → success, rejected → danger. The request type badge is separate from the status badge.
 
-Rejection reason displayed in `--danger-soft` background panel when present.
+The right decision panel no longer duplicates request metadata. It exists only to show the approval flow:
 
-*Prototype — detail (`REQ-042`):*
+- `Submitted`
+- `Approval rule`
+- `Pending reviewer` / `Approved` / `Rejected`
 
-![Requests — detail for REQ-042](screenshots/config-center-ui/requests-req-042.png)
+Each node has:
 
-### 8.3 Drift Page
+- state dot
+- node badge
+- actor/time metadata
+- explanatory note
 
-Drift items use an inline-expandable pattern: main row + always-visible detail row below.
+`Approve / Reject` remain pinned at the bottom of the right rail for pending requests only.
 
-```
-.req-table
-  .req-header.drift-header   ← ID / Target / Source / Class / Severity / Detected
-  .req-row.drift-row         ← summary row
-  .drift-detail-row          ← description text + KV diff (inline, not a modal)
-```
+Rejection reason is displayed inline in the left header area when present.
 
-Drift severity badges: high → danger, medium → warn, low → subtle.
+*Prototype — detail (`REQ-039`):*
 
-Drift classes are free-text (e.g. `untracked-mutation`, `config-lag`). Display as-is.
+![Requests — detail for REQ-039](screenshots/config-center-ui/requests-req-039.png)
 
-*Prototype:*
-
-![Drift page](screenshots/config-center-ui/drift.png)
-
-### 8.4 Access Page
-
-```
-.req-table
-  .req-header.access-header  ← ID / User / Target / Source / Action / Keys / Time
-  .req-row.access-row        ← summary row
-  .access-reason-row         ← reason text, left-aligned below target column
-```
-
-Access action badges: reveal → subtle (primary), rotate → warn.
-
-Keys displayed as inline `<code>` chips with border.
-
-*Prototype:*
-
-![Access page](screenshots/config-center-ui/access.png)
-
-### 8.5 Users Page
+### 8.3 Users Page
 
 ```
 .page-container
-  .page-header
-    div: h1 "Users" + "{n} active · {n} total"
-    button.primary "+ Invite User"
-  .role-stat-row (4 columns)   ← TL / SRE / QA / Dev stat cards
-  [grouped sections by role]
-    h2: role badge + role desc + count pill
+  .page-header              ← title + access-control badge
+  .summary-strip            ← Active users / Role groups / Env policies
+  .page-action-row          ← search + refresh + invite
+  .req-section
+    .req-section-title      ← "User list"
     .user-table
       .user-header
       [.user-row]
-  .role-permissions-section
-    h2 "Role Permissions"
-    .role-permissions-grid (4 cols)
+    .table-pagination
 ```
 
-**User row columns:** Identity (avatar + name + email) / Role / Team / Status / Last Active / Actions
+**User row columns:** Identity / Role / Team / Status / Email / Last Active / Actions
 
 **User avatar** (32×32, `--radius-sm`): initials, color by role:
 - TL: `--primary`
 - SRE: `--success`
+- EM: `--accent`
 - QA: `--warning`
 - Dev: `--muted`
 
 **Role badge classes:**
 - TL: `subtle` (primary/indigo)
 - SRE: `success`
+- EM: `info`
 - QA: `warn`
 - Dev: (default/neutral)
 
-**Roles and permissions:**
+The page does not split the list by role. Role ownership is shown inline in the table, and the search bar filters by user, email, team, or role.
 
-| Role | Label | Permissions |
-|------|-------|-------------|
-| TL | Tech Lead | Approve/reject requests, manage scopes, manage users, reveal secrets, view all |
-| SRE | Site Reliability Engineer | Create requests, manage own scopes, reveal secrets, view all |
-| QA | Quality Assurance | Create read requests, view own team configs, limited reveal |
-| Dev | Developer | Create change requests, view own team configs |
+All user lists include pagination.
 
 *Prototype:*
 
 ![Users page](screenshots/config-center-ui/users.png)
+
+**Additional SSO fields:**
+
+- `Created From` (`google_sso`)
+- `Last Login`
+- `Permission Summary`
+
+### 8.4 Login Page
+
+The login page is a standalone entry page shown when no valid session exists.
+
+Layout:
+
+- centered auth card
+- product title and short subtitle
+- one primary Google sign-in button
+- one small support line for company-account-only access
+
+Error states:
+
+- unsupported account: `Please sign in with your @clare.ai account.`
+- expired session: `Your session has expired. Please sign in again.`
+
+After successful login:
+
+- if this is the first login, the user is created automatically with role `dev`
+- the user enters the main shell with default read-only access
+- high-privilege actions remain hidden or disabled until granted in `Users & Roles`
 
 ---
 
@@ -868,7 +926,7 @@ Workspace / whatsapp_inbox / mt-dev-analytics
 
 ### 10.10 KV Diff Table (inline diff, `.kv-diff-table`)
 
-Used on Drift page.
+Used on list-level diff displays where needed.
 - 3 columns: sign / key / value
 - ADD rows: `rgba(5,150,105,0.06)` bg, `+` sign in success
 - REMOVE rows: `rgba(220,38,38,0.05)` bg, `−` sign in danger
@@ -921,10 +979,13 @@ Compact variant (`.empty-state.compact`): `min-height: auto; padding: 1.25rem`. 
 
 - Load errors: surface inside a `summary-panel` with "Load error" label
 - Rejection reasons: `--danger-soft` background panel inline in request detail
+- Unsupported login domain: return to login card with a clear error banner
+- Expired session: return to login card with an expiration message
+- Unauthorized actions inside the shell: show disabled states or permission text, not a broken page shell
 
 ### 11.4 Success / Confirmation States
 
-Approved requests show: approved-by line + approval timestamp. Slack-backed pending requests show request metadata inline instead of in-app approval controls. No toast or overlay — the state change is reflected inline through status badge color.
+Approved requests show: approved-by line + approval timestamp. Pending requests show an approval-flow rail plus in-page approval controls. Rejected requests show approver, timestamp, and rejection reason inline.
 
 ### 11.5 Interaction Feedback
 
@@ -943,15 +1004,17 @@ Approved requests show: approved-by line + approval timestamp. Slack-backed pend
 
 ### 12.1 Page Tone
 
-Config Center should have the visual tone of a professional management application:
+Config Center should have the visual tone of a professional management application with a modern Soybean Admin / Naive UI-like lightness:
 
 - Calm, controlled, operationally serious
-- Light background with a dark sidebar for context
+- Low-saturation backgrounds and restrained theme color usage
+- White cards on soft gray canvas
 - Data-dense but never cluttered
+- Light admin shell instead of a heavy enterprise console
 
 It must not look like:
 - A dark-mode-only SRE terminal clone
-- A generic enterprise dashboard with 3-column feature cards
+- A heavy legacy admin with thick borders and crowded tables
 - A lightweight consumer admin tool
 
 ### 12.2 Layout Discipline
@@ -985,8 +1048,8 @@ Use these exact labels consistently across all pages. Do not introduce synonyms.
 | Enter edit mode | `Edit` (button) or `Manage {Source Type}` (context button in view mode) |
 | Submit changes for approval | `Submit for Approval` |
 | Apply without approval | `Direct Apply` |
-| Request a reveal | `Request Reveal` |
-| Reveal a value (privileged) | `Reveal` |
+| Request secret viewing | `Request View Secret` |
+| View a secret value (privileged) | `View Secret` |
 | Initiate a restore from history | `Restore` (inline button on each history entry in Restore Mode) |
 | Open the workspace | `Open Workspace` |
 | Go back from preview | `Back to Edit` |
@@ -1021,7 +1084,7 @@ Use these exact labels consistently across all pages. Do not introduce synonyms.
 On mobile (≤ 860px):
 - The sidebar becomes a top navigation bar
 - All multi-column layouts collapse to single column
-- Table layouts on Requests/Drift/Access maintain horizontal scrolling within `.req-table` (`overflow-x: auto`)
+- Table layouts on Requests and Users maintain horizontal scrolling within their list surfaces (`overflow-x: auto`)
 - Touch targets for buttons and nav items must be at least 44px tall
 - Action rows wrap with `flex-wrap: wrap`
 
@@ -1070,9 +1133,10 @@ This document does not define:
 - Frontend routing implementation (React Router, Next.js, etc.)
 - API contracts or payload shapes
 - Backend logic for approval workflows
+- Google Cloud console setup steps
 - Real-time updates or WebSocket connections
-- Pagination or infinite scroll (not present in prototype scope)
-- Search and filter UI (referenced but not implemented in prototype)
+- Infinite scroll
+- Advanced filtering beyond the implemented user search and built-in list pagination
 - Notification or toast system
 - Dark mode
 
@@ -1082,14 +1146,16 @@ This document does not define:
 
 The UI design is complete when all of the following are satisfied:
 
-- The product has a clear 5-item top-level navigation model (Overview, Workspace, Requests, Drift, Access)
+- The product has a clear 4-item top-level navigation model (Overview, Workspace, Requests, Users & Roles)
+- A dedicated Google login page exists outside the main app shell
 - All design tokens (color, typography, spacing, radius, shadow, motion) are defined and used consistently
 - `Workspace` three-level navigation (Service List → Service Detail → Env Workspace) is implemented
 - All five source types have correct View / Edit / Diff Preview mode rendering
 - History Mode and Restore Mode (secondary support path) are implemented in the Env Workspace source detail
 - Submitted Result State is shown after `Submit for Approval` and preserves the approval-path handoff
-- Clicking "Submit for Approval" produces a same-page pending receipt with Slack request context
-- `Requests`, `Drift`, and `Access` pages match the layout and component specs in this document
+- Clicking "Submit for Approval" produces a same-page pending receipt with built-in approval context
+- `Requests` and `Users & Roles` pages match the layout and component specs in this document
+- The topbar user area shows current Google identity and supports sign-out
 - All interaction states (loading, empty, error, active, hover, focus) are covered
 - Responsive behavior is correct at both ≤1100px and ≤860px breakpoints
 - Keyboard navigation works for all interactive elements

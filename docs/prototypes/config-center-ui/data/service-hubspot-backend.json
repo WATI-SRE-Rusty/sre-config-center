@@ -121,6 +121,34 @@
         }
       },
       {
+        "name": "ksa-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "ConnectionStrings__DatabaseName": "ksa_prod_hubspot_db",
+              "AppSettings__WatiBackendUrl": "https://ksa-api.wati.io",
+              "AppSettings__SecureRequestKey": ""
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "ConnectionStrings__MongoDB",
+                "secret": "ksa-prod_cloud-run-DB-URI",
+                "version": "latest",
+                "currentValue": "<masked:ConnectionStrings__MongoDB>"
+              },
+              {
+                "name": "AppSettings__AppSecret",
+                "secret": "prod_hubspot-backend-AppSettings__AppSecret",
+                "version": "latest",
+                "currentValue": "<masked:AppSettings__AppSecret>"
+              }
+            ]
+          }
+        }
+      },
+      {
         "name": "mt-prod",
         "sources": {
           "envVariables": {

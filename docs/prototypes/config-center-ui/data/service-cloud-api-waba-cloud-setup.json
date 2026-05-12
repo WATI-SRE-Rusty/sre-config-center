@@ -40,7 +40,8 @@
               "VERSION": "EBD",
               "BILLING_SERVICE": "https://mt-dev-analytics-billing.clare.ai",
               "OVERRIDE_WABA_WEBHOOK": "",
-              "SECURE_REQUEST_KEY": ""
+              "SECURE_REQUEST_KEY": "",
+              "ENV": "DEV"
             }
           },
           "secretVariables": {
@@ -152,6 +153,12 @@
                 "secret": "mt-dev-waba-cloud-setup-VERIFY_TOKEN",
                 "version": "latest",
                 "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev-onboarding-STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
               }
             ]
           }
@@ -1559,7 +1566,8 @@
               "SECURE_REQUEST_KEY": "",
               "BILLING_SERVICE": "https://mt-dev-shopify-billing.clare.ai",
               "OVERRIDE_WABA_WEBHOOK": "https://mt-dev-shopify-cloud-api-waba-webhook-7hnz7cqujq-as.a.run.app/api/v1/webhook",
-              "CLOUD_API_URL": "https://graph.facebook.com/v22.0"
+              "CLOUD_API_URL": "https://graph.facebook.com/v22.0",
+              "ENV": "DEV"
             }
           },
           "secretVariables": {
@@ -1665,6 +1673,12 @@
                 "secret": "mt-dev-shopify-waba-cloud-setup-VERIFY_TOKEN",
                 "version": "latest",
                 "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "mt-dev-api_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
               }
             ]
           }
@@ -3066,6 +3080,155 @@
               {
                 "name": "STATSIG_KEY",
                 "secret": "eu-prod_waba-cloud-setup_STATSIG_KEY",
+                "version": "latest",
+                "currentValue": "<masked:STATSIG_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "ksa-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "WATI_CLOUD_FUNCTIONS_REFRESH_STATUS_URL": "https://ksa-prod-refresh-status-1072602250106.me-central2.run.app",
+              "BOARDING_SHEET_CLIENT_BMID_COLUMN": "B",
+              "BOARDING_SHEET_STATE_COLUMN": "H",
+              "SLACK_AUTOMATION_DEPLOYMENT_NOTIFICATION_EMAIL": "bob@clare.ai",
+              "BOARDING_SHEET_SUBSCRIPTION_ID_COLUMN": "AD",
+              "WATI_STATE_REFRESH_INTERVAL": "1",
+              "BOARDING_SHEET_CLIENT_FRONTEND": "T",
+              "SLACK_WATI_ONBOADING_EMAIL": "errors_mt_cloud_api-aaaakv7mc254gjijq62v3hrybq@wati-io.slack.com",
+              "BOARDING_SHEET_CLIENT_PASSWORD_COLUMN": "W",
+              "PROVISION_MODE": "Auto",
+              "FBAPP_EBD_SYSUSR_PROD_ID": "263907981767900",
+              "REDIS_URL": "redis://10.216.48.5:6379",
+              "BOARDING_SHEET_CLIENT_ADMIN_COLUMN": "V",
+              "BOARDING_SHEET_WABA_ID_COLUMN": "I",
+              "BOARDING_SHEET_NAME": "Onboarding Form - WATI",
+              "MAX_TIMEOUT": "60000",
+              "FBAPP_EBD_SYSUSR_DEV_ID": "558326592226123",
+              "BOARDING_SHEET_API_SETUP_PROCESS_COLUMN": "AN",
+              "BOARDING_SHEET_CLIENT_DISPLAYNAME_COLUMN": "C",
+              "BOARDING_SHEET_CLIENT_URL_COLUMN": "Y",
+              "MAX_RETRY": "10",
+              "BOARDING_SHEET_PHONE_NUMBER_COLUMN": "A",
+              "GATEWAY_TYPE": "CLOUD_API",
+              "VERSION": "EBD",
+              "ENDPOINT_PROTECTION": "false",
+              "MT_FRONTEND_URL": "https://ksa.wati.io",
+              "MT_BACKEND_URL": "https://ksa-api.wati.io",
+              "BILLING_SERVICE": "https://ksa-client-wati-billing-service.clare.ai",
+              "SECURE_REQUEST_KEY": "",
+              "FBAPP_CLOUD_SYSUSR_DEV_ID": "",
+              "SYSTEM_USER_ID": "",
+              "SYSTEM_USER_TOKEN": "",
+              "OVERRIDE_WABA_WEBHOOK": "https://ksa-prod-cloud-api-waba-webhook-1072602250106.me-central2.run.app/api/v1/webhook",
+              "ENV": "ksa-prod"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "prod_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "NOTIFICATION_EMAILS",
+                "secret": "prod_NOTIFICATION_EMAILS",
+                "version": "latest",
+                "currentValue": "<masked:NOTIFICATION_EMAILS>"
+              },
+              {
+                "name": "BOARDING_SHEET_JSON_KEY",
+                "secret": "ksa-prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_JSON_KEY>"
+              },
+              {
+                "name": "APP_SECRET_PROOF",
+                "secret": "prod_APP_SECRET_PROOF",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET_PROOF>"
+              },
+              {
+                "name": "FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "secret": "prod_FB_SYSTEM_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FBAPP_EBD_SYSUSR_PROD_TOKEN>"
+              },
+              {
+                "name": "DB_TENANT_URI",
+                "secret": "ksa-prod_cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:DB_TENANT_URI>"
+              },
+              {
+                "name": "CREDIT_LINE_ID",
+                "secret": "prod_CREDIT_LINE_ID",
+                "version": "latest",
+                "currentValue": "<masked:CREDIT_LINE_ID>"
+              },
+              {
+                "name": "MAILGUN_DOMAIN",
+                "secret": "prod_MAILGUN_DOMAIN",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_DOMAIN>"
+              },
+              {
+                "name": "BUSINESS_ID",
+                "secret": "ksa-prod_BUSINESS_ID",
+                "version": "latest",
+                "currentValue": "<masked:BUSINESS_ID>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "BOARDING_SHEET_ID",
+                "secret": "ksa-prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:BOARDING_SHEET_ID>"
+              },
+              {
+                "name": "MAILGUN_API_KEY",
+                "secret": "prod_MAILGUN_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MAILGUN_API_KEY>"
+              },
+              {
+                "name": "CLOUD_API_URL",
+                "secret": "prod_CLOUD_API_URL",
+                "version": "latest",
+                "currentValue": "<masked:CLOUD_API_URL>"
+              },
+              {
+                "name": "ST_DB_TENANT_URI",
+                "secret": "ksa-prod_ksa_DB_TRIAL_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:ST_DB_TENANT_URI>"
+              },
+              {
+                "name": "HUBSPOT_ACCESS_TOKEN",
+                "secret": "prod_HubSpotAccessToken",
+                "version": "latest",
+                "currentValue": "<masked:HUBSPOT_ACCESS_TOKEN>"
+              },
+              {
+                "name": "DB_BILLING_URI",
+                "secret": "ksa-prod_cloud-run-billing-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:DB_BILLING_URI>"
+              },
+              {
+                "name": "STATSIG_KEY",
+                "secret": "prod_waba-cloud-setup_STATSIG_KEY",
                 "version": "latest",
                 "currentValue": "<masked:STATSIG_KEY>"
               }

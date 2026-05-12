@@ -15,7 +15,7 @@ Config Center is a configuration control plane for imported existing sources.
 
 It is:
 
-- a unified surface for read access, controlled changes, version tracking, drift handling, and restore orchestration
+- a unified surface for live read access, controlled changes, request-governed secret viewing, version tracking, and restore orchestration
 - scoped to `service + environment`, including real environment names such as `mt-dev-inbox`, `st-stage`, `mt-prod`, and `eu-prod`
 - aligned to the managed fragments that matter to a service in a given environment
 
@@ -37,19 +37,21 @@ The control model covers these source patterns:
 The system is composed of the following logical components:
 
 - `API and UI surface`
+- `Authentication and session layer`
 - `Registry`
 - `Connector layer`
 - `Change orchestrator`
-- `Version and drift control`
+- `Version and request control`
 - `Security and audit`
 - `Backup and restore support`
 
 ```mermaid
 graph TB
-    Client[User / UI / Automation] --> API[API Surface]
+    Client[User / UI] --> API[API Surface]
+    API --> Auth[Authentication and Session Layer]
     API --> Registry[Registry]
     API --> Orch[Change Orchestrator]
-    API --> Drift[Version and Drift Control]
+    API --> Version[Version and Request Control]
     API --> Sec[Security and Audit]
     API --> Conn[Connector Layer]
     Conn --> Git[Git Sources]
@@ -63,13 +65,14 @@ graph TB
 
 The system uses these core objects:
 
+- `user`: a locally managed identity record keyed by company email
+- `session`: a server-side login session bound to an authenticated browser user
 - `service`: a deployable unit or monolithic chart unit whose configuration is managed by the control plane
-- `environment`: a target context used to scope reads, writes, drift inspection, and restore actions
+- `environment`: a target context used to scope reads, writes, secret-view requests, and restore actions
 - `source`: a native configuration resource imported into Config Center, such as a Helm values file, Cloud Run config file, Kubernetes `Secret` resource, Filestore file, or Secret Manager secret
 - `fragment`: the exact editable portion of a native source exposed to the product, such as `configmap[common].data`, `envs`, or a managed Filestore file body
-- `change_request`: the only valid write entry point; it captures actor, scope, intent, safety context, execution status, and step history
+- `request`: the governed workflow record for approval-backed actions such as `change_config` and `view_secret`
 - `source_version`: the control-plane notion of a durable source version
-- `drift_record`: a record describing a mismatch between expected and observed state
 - `restore_job`: a tracked restore action that applies a prior source version as a new controlled current state
 
 ## 2. Backend API Design
@@ -80,38 +83,80 @@ This section defines the backend API model at semantic level. It explains what A
 
 The API surface follows these rules:
 
+- Google login is used only for Web user identity
+- only `@clare.ai` users can sign in
+- API access is session-based and serves the Web frontend only
+- the system does not expose machine-to-machine API authentication in v1
 - all resources are scoped by `service + environment`
 - reads and writes operate on imported managed sources and fragments only
 - fragment editing is exposed as whole-fragment native editing, not item-level patching
-- secret reveal is a dedicated workflow, not a normal read
+- viewing a secret is a dedicated workflow, not a normal read
 - rollback is a controlled restore action from an earlier saved state or backup
 
 ### 2.2 Resource Scope and Identifiers
 
 The main API-facing identifiers are:
 
+- `user`
+- `session`
 - `service`
 - `environment`
 - `source`
 - `fragment`
-- `change_request`
+- `request`
 - `source_version`
-- `drift_record`
 - `restore_job`
 
 For most workflows, the effective operational key is:
 
+- `email` for user identity and local authorization lookup
 - `service + environment` for authorization and serialization
 - `service + environment + fragment` for interactive reads and edits
 
-### 2.3 Read APIs
+### 2.3 Authentication and Session APIs
+
+Authentication and session APIs support the Web login flow only.
+
+They support:
+
+- redirect to Google login
+- Google callback handling
+- current session inspection
+- logout
+
+Authentication path semantics:
+
+1. browser starts `Continue with Google`
+2. backend redirects to Google OpenID Connect login
+3. Google returns the authenticated user to the backend callback
+4. backend validates identity and confirms the user belongs to `@clare.ai`
+5. backend finds or creates the local user by email
+6. backend creates a server-side session
+7. browser receives a secure session cookie
+
+User synchronization rules:
+
+- `email` is the local identity key
+- first login creates a local user automatically
+- the default first-login role is `dev`
+- default first-login authorization is product-wide read-only access to non-sensitive configuration
+- local role and scope assignments remain authoritative after user creation
+
+Session rules:
+
+- session cookies are `Secure` and `HttpOnly`
+- write actions must be protected against CSRF
+- session expiration returns the user to the login flow
+- permissions are evaluated server-side on each request rather than stored in the cookie
+
+### 2.4 Read APIs
 
 Read APIs answer these questions:
 
 - what managed fragments exist for a given `service + environment`
 - what current values or masked values are visible
 - what source and native location a fragment belongs to
-- what history, drift, or restore metadata is currently associated with the scope
+- what history or restore metadata is currently associated with the scope
 
 Read path semantics:
 
@@ -121,9 +166,11 @@ Read path semantics:
 4. security rules determine `plain` or `masked` rendering
 5. unified response is assembled
 
-### 2.4 Change APIs
+The control plane does not maintain a separate internal configuration source of truth. Current values are always fetched from imported native sources.
 
-Change APIs create and operate on `change_request`.
+### 2.5 Change APIs
+
+Change APIs create and operate on governed `request` records of type `change_config`.
 
 They support:
 
@@ -146,11 +193,11 @@ Write path semantics:
 9. execution, backup reference, and audit state are recorded
 10. deletions apply only to fields, entries, or bindings inside the managed fragment; deleting imported sources themselves is out of scope
 
-### 2.5 Reveal APIs
+### 2.6 View Secret APIs
 
-Reveal APIs support controlled access to masked values.
+View-secret APIs support controlled access to masked values through governed `request` records of type `view_secret`.
 
-They must remain separate from normal fragment reads because reveal is a governed workflow with:
+They must remain separate from normal fragment reads because viewing a secret is a governed workflow with:
 
 - explicit authorization
 - time-bounded access
@@ -159,29 +206,13 @@ They must remain separate from normal fragment reads because reveal is a governe
 - no client-side persistence of plaintext
 - full observability and audit redaction
 
-The reveal path is:
+The view-secret path is:
 
-1. client initiates a dedicated reveal flow
+1. client initiates a dedicated `view_secret` request
 2. authorization and approval are evaluated
-3. reveal constraints are enforced
-4. plaintext is returned only through the governed reveal path
+3. secret-view constraints are enforced
+4. plaintext is returned only through the governed secret-view path
 5. audit and observability remain redacted
-
-### 2.6 Drift APIs
-
-Drift APIs support:
-
-- mismatch inspection
-- drift classification
-- repair planning
-- reconcile request submission
-
-Drift path semantics:
-
-1. control plane evaluates expected versus observed state
-2. a `drift_record` is produced when mismatch is detected
-3. repair options are surfaced
-4. repair runs as a controlled workflow rather than an ad hoc action
 
 ### 2.7 Version and Restore APIs
 
@@ -226,13 +257,13 @@ Cloud Run `envs_secret` is a composite interaction model:
 - the repo fragment stores the binding from environment variable name to `secret_key_ref`
 - the linked Secret Manager secret stores the actual value
 - binding edits modify only the repo fragment
-- reveal and rotation apply to the linked Secret Manager secret through a dedicated flow
+- `view_secret` and rotation apply to the linked Secret Manager secret through a dedicated flow
 - rollback must distinguish binding rollback from linked secret-value rollback
 
 This means the backend API model must separate:
 
 - binding-oriented change operations
-- linked-secret reveal operations
+- linked-secret secret-view operations
 - linked-secret rotation operations
 - binding rollback and linked-secret rollback
 
@@ -250,6 +281,7 @@ This section defines the lifecycle states and transitions for the main control-p
 
 The following rules apply across workflows:
 
+- all authenticated access starts from a valid Web session
 - changes are serialized by `service + environment`
 - the system must prevent overlapping writes in the same operational scope
 - idempotency must prevent duplicate effects for the same intended action
@@ -257,9 +289,12 @@ The following rules apply across workflows:
 - the system does not perform item-level merge logic or automatic three-way merges
 - if a native source changes between draft preparation and apply, the workflow becomes `conflicted` and must be re-reviewed against the latest native state
 
-### 3.2 `change_request` State Machine
+### 3.2 `request` State Machine
 
-`change_request` is the primary write lifecycle.
+`request` is the primary approval-backed lifecycle. The main request types are:
+
+- `change_config`
+- `view_secret`
 
 Core states:
 
@@ -275,9 +310,9 @@ Core states:
 Transitions:
 
 - `draft -> pending_approval`
-  - actor submits a change without direct-apply privilege
+  - actor submits a governed request without direct-apply privilege
 - `draft -> approved`
-  - actor has direct-apply privilege or an equivalent internal shortcut is applied
+  - actor has direct-apply privilege or equivalent direct secret-view privilege
 - `pending_approval -> approved`
   - approver approves
 - `pending_approval -> failed`
@@ -285,15 +320,15 @@ Transitions:
 - `approved -> executing`
   - orchestrator starts work
 - `executing -> conflicted`
-  - expected revision no longer matches current native state
+  - expected revision no longer matches current native state for a `change_config` request
 - `executing -> failed`
   - write or validation step fails before success is established
 - `executing -> completed`
-  - write, backup reference, and finalize steps all succeed
+  - request side effects complete successfully
 - `executing -> finalize_failed`
   - source write succeeds but post-apply recording is incomplete
 - `conflicted -> draft`
-  - actor reloads the latest state and re-prepares the change
+  - actor reloads the latest state and re-prepares the request
 - `failed -> draft`
   - actor retries with a corrected request
 
@@ -303,40 +338,9 @@ Prohibited transitions:
 - `completed -> approved`
 - `failed -> completed` without a new execution attempt
 
-### 3.3 Reveal Request State Machine
+For `view_secret`, execution is the governed secret-view delivery path. For `change_config`, execution is source mutation plus backup and audit finalization.
 
-Reveal is governed separately from ordinary read behavior.
-
-Core states:
-
-- `draft`
-- `pending_approval`
-- `approved`
-- `revealing`
-- `completed`
-- `failed`
-- `expired`
-
-Transitions:
-
-- `draft -> approved`
-  - actor already holds direct reveal privilege
-- `draft -> pending_approval`
-  - actor requires approval
-- `pending_approval -> approved`
-  - reveal request approved
-- `pending_approval -> failed`
-  - request denied
-- `approved -> revealing`
-  - governed reveal session begins
-- `revealing -> completed`
-  - plaintext delivered through the dedicated flow
-- `approved -> expired`
-  - reveal window lapses before use
-- `revealing -> expired`
-  - reveal session times out
-
-### 3.4 `restore_job` State Machine
+### 3.3 `restore_job` State Machine
 
 Restore is a controlled workflow, not a history mutation.
 
@@ -350,38 +354,9 @@ Core states:
 - `completed`
 - `finalize_failed`
 
-Transitions mirror `change_request`, but the target action is restoring from earlier saved state or backup rather than applying new edited content.
+Transitions mirror `request`, but the target action is restoring from earlier saved state or backup rather than applying new edited content.
 
-### 3.5 `drift_record` and Reconcile State Machine
-
-Drift handling distinguishes discovery from repair.
-
-Drift states:
-
-- `detected`
-- `triaged`
-- `repair_pending`
-- `repair_executing`
-- `repaired`
-- `accepted`
-- `stale`
-
-Transitions:
-
-- `detected -> triaged`
-  - operator or automation classifies the mismatch
-- `triaged -> repair_pending`
-  - a controlled repair path is selected
-- `repair_pending -> repair_executing`
-  - orchestrator begins repair
-- `repair_executing -> repaired`
-  - mismatch is corrected
-- `triaged -> accepted`
-  - mismatch is acknowledged and intentionally left as-is
-- `detected -> stale`
-  - source state changes and the original drift observation is no longer current
-
-### 3.6 Compensation and Partial-Success Handling
+### 3.4 Compensation and Partial-Success Handling
 
 Multi-step changes must be reasoned about as recoverable workflows.
 
@@ -395,71 +370,85 @@ The system must track enough state to determine whether a partially applied chan
 
 ## 4. Approval and Permission Matrix
 
-This section defines actor categories, authorization boundary, approval rules, and action matrix.
+This section defines actor categories, authentication boundary, authorization boundary, approval rules, and action matrix.
 
-### 4.1 Authorization Boundary
+### 4.1 Authentication and Authorization Boundary
+
+Google login confirms who the user is. Local `Users & Roles` data decides what the user can do.
+
+The system follows these rules:
+
+- only `@clare.ai` Google Workspace accounts can sign in
+- email is the local user key
+- first login creates a local user with role `dev`
+- local role and scope assignments remain authoritative after user creation
+
+### 4.2 Authorization Boundary
 
 The primary authorization boundary is `service + environment`.
 
 A user may have different privileges across different scopes. The system must distinguish:
 
 - interactive users
-- automation actors
 - privileged operators
 - approvers
 
 Least privilege remains a core rule. The control plane must not require broad unnecessary access in order to perform routine operations.
 
-### 4.2 Actor Categories
+### 4.3 Actor Categories
 
 The baseline actor categories are:
 
 - `Normal Developer`
 - `TL / Decision-Maker`
 - `Approver`
-- `Automation Actor`
 - `Privileged Operator`
 
 Definitions:
 
-- `Normal Developer`: can inspect and propose changes within assigned scope but does not hold direct apply or direct reveal by default
-- `TL / Decision-Maker`: can directly apply approved classes of changes within assigned scope and can use the dedicated reveal flow directly
-- `Approver`: can approve change or reveal requests but does not necessarily execute them
-- `Automation Actor`: machine principal used for controlled workflows and integrations
+- `Normal Developer`: can inspect and propose changes within assigned scope but does not hold direct apply or direct secret-view access by default
+- `TL / Decision-Maker`: can directly apply approved classes of changes within assigned scope and can use the dedicated secret-view flow directly
+- `Approver`: can approve change-config or view-secret requests but does not necessarily execute them
 - `Privileged Operator`: operational role with elevated recovery or emergency permissions
 
-### 4.3 Approval Rules
+First-login default:
+
+- every newly created Google user starts as `dev`
+- default `dev` access is product-wide read-only access to non-sensitive configuration
+- default `dev` access does not include secret viewing, approval, direct apply, or restore execution
+
+### 4.4 Approval Rules
 
 The approval model follows these rules:
 
-- standard users submit `change_request`
+- standard users submit governed requests
 - direct apply is reserved for explicitly privileged actors
-- reveal for masked values uses a dedicated reveal flow
+- view-secret for masked values uses a dedicated flow
 - normal developers require request plus approval before plaintext is shown
-- authorized viewers, including TL and other explicitly approved operators, may use the dedicated reveal flow directly
+- authorized viewers, including TL and other explicitly approved operators, may use the dedicated secret-view flow directly
 - rollback may require stricter approval than normal edit actions, depending on role and scope
 - Cloud Run linked-secret rotation and binding edits may be permissioned differently
 
-### 4.4 Permission Matrix
+### 4.5 Permission Matrix
 
 `Allowed` means the action can be performed directly within assigned scope.  
 `Request` means the actor can initiate the action but not execute it without approval.  
 `Approve only` means the actor can approve but is not assumed to execute.  
-`Scoped` means the action is allowed only for explicitly authorized machine or operator paths.
+`Scoped` means the action is allowed only for explicitly authorized people or operator paths.
 
-| Action | Normal Developer | TL / Decision-Maker | Approver | Automation Actor | Privileged Operator |
-| --- | --- | --- | --- | --- | --- |
-| View plain values | Allowed | Allowed | Allowed | Scoped | Allowed |
-| View masked values | Masked only | Masked only | Masked only | Scoped | Masked only |
-| Request reveal | Allowed | Allowed | Allowed | Scoped | Allowed |
-| Use dedicated reveal flow directly | Request | Allowed | Scoped | Scoped | Allowed |
-| Approve reveal | No | Scoped | Allowed | No | Allowed |
-| Edit fragment | Allowed | Allowed | Scoped | Scoped | Allowed |
-| Submit change request | Allowed | Allowed | Scoped | Scoped | Allowed |
-| Direct apply | No | Allowed | Scoped | Scoped | Allowed |
-| Rotate linked secret value | Request | Allowed | Scoped | Scoped | Allowed |
-| Edit Cloud Run secret binding | Request | Allowed | Scoped | Scoped | Allowed |
-| Execute rollback | Request | Allowed | Scoped | Scoped | Allowed |
+| Action | Normal Developer | TL / Decision-Maker | Approver | Privileged Operator |
+| --- | --- | --- | --- | --- |
+| View plain values | Allowed | Allowed | Allowed | Allowed |
+| View masked values | Masked only | Masked only | Masked only | Masked only |
+| Request view secret | Scoped | Allowed | Allowed | Allowed |
+| Use dedicated secret-view flow directly | Request | Allowed | Scoped | Allowed |
+| Approve view secret | No | Scoped | Allowed | Allowed |
+| Edit fragment | Scoped | Allowed | Scoped | Allowed |
+| Submit change request | Scoped | Allowed | Scoped | Allowed |
+| Direct apply | No | Allowed | Scoped | Allowed |
+| Rotate linked secret value | Request | Allowed | Scoped | Allowed |
+| Edit Cloud Run secret binding | Request | Allowed | Scoped | Allowed |
+| Execute rollback | Request | Allowed | Scoped | Allowed |
 
 ### 4.5 Rendering and Masking Rules
 
@@ -484,8 +473,9 @@ The system must preserve sufficient recoverable material and history metadata to
 
 The system should expose engineering-facing control indicators such as:
 
+- login success and failure rate
 - write success and conflict rate
-- drift visibility and repair volume
+- request volume by `change_config` and `view_secret`
 - restore usage and restore outcome
 - sensitive access activity
 
@@ -493,12 +483,13 @@ The system should expose engineering-facing control indicators such as:
 
 The system needs persistent state for:
 
+- users
+- sessions
 - source registration
 - fragment definitions and selectors
 - user and access metadata
 - controlled change records
 - version chains
-- drift records
 - restore jobs
 - audit records
 - backup or snapshot references

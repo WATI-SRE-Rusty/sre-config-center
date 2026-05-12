@@ -1603,6 +1603,8 @@
                 "BackendFeature__AllValidSegmentJobSubscription": "false",
                 "BackendFeature__HandleTikTokCAPI": "false",
                 "BackendFeature__HandleTikTokCAPIJob": "false",
+                "BackendFeature__HandleContactMerge": "false",
+                "BackendFeature__HandleContactMergeJob": "false",
                 "AppSettings__BackendFeature__HandleCAPIJob": "true",
                 "AppSettings__Statsig__CapiShopifyTriggerGate": "capishopifytrigger-mt-dev-inbox",
                 "AppSettings__Statsig__CapiTemplateTriggerGate": "capitemplatetrigger-mt-dev-inbox"
@@ -1648,6 +1650,8 @@
                 "BackendFeature__HandleSyncTierDataEvent": "true",
                 "BackendFeature__HandleTikTokCAPI": "true",
                 "BackendFeature__HandleTikTokCAPIJob": "true",
+                "BackendFeature__HandleContactMerge": "true",
+                "BackendFeature__HandleContactMergeJob": "true",
                 "BackendFeature__HandleStaggeredCampaignBatchEvent": "true"
               }
             },

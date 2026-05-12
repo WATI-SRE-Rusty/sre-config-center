@@ -1241,6 +1241,87 @@
         }
       },
       {
+        "name": "ksa-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "TEMPLATE_PROCESS_URL": "https://prod-cloud-api-webhook-silo.wati.io",
+              "SINGLE_TEMPLATE_CATEGORY_UPDATE_PROCESS_URL": "https://prod-template-category-migration-uk4ukgre5a-as.a.run.app/api/v1/migration/single",
+              "REDIS_PUBSUB_CLEAR_WATIROUTE_CACHE_CHANNEL": "ksa-prod-waba-webohok-wati-route-cache",
+              "REDIS_HOST": "10.216.48.5",
+              "REDIS_PORT": "6379",
+              "REDIS_AUTH": "",
+              "REDIS_SCHEME": "redis",
+              "RAW_WEBHOOK_MESSAGE_TRY_LOCK_LIMIT": "50",
+              "RAW_WEBHOOK_MESSAGE_ACCEPTABLE_LOCKED_LIMIT": "10",
+              "RAW_WEBHOOK_MESSAGE_LOCK_DURATION_IN_MS": "30000",
+              "RAW_WEBHOOK_MESSAGE_POLL_UPDATE_CONCURRENT_LIMIT": "1",
+              "DD_SITE": "us5.datadoghq.com",
+              "DD_ENV": "ksa-prod",
+              "MESSAGES_BATCH_INSERT_SIZE": "20",
+              "AXIOS_TIMEOUT_MS": "40000",
+              "RETRY_RAW_WEBHOOK_MESSAGE_RETRY_LIMIT": "15",
+              "ENABLE_WHATSAPP_SERVICE": "true",
+              "WHATSAPP_SERVICE_AXIOS_TIMEOUT_MS": "120000",
+              "WHATSAPP_SERVICE_URL": "http://10.216.0.20:8080",
+              "WHATSAPP_SERVICE_TYPE": "http"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_URI",
+                "secret": "ksa-prod_cloud-run-DB-URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_URI>"
+              },
+              {
+                "name": "CLARE_SECRET_KEY",
+                "secret": "prod_CLARE_SECRET_KEY",
+                "version": "latest",
+                "currentValue": "<masked:CLARE_SECRET_KEY>"
+              },
+              {
+                "name": "APP_SECRET",
+                "secret": "prod_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:APP_SECRET>"
+              },
+              {
+                "name": "VERIFY_TOKEN",
+                "secret": "prod_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:VERIFY_TOKEN>"
+              },
+              {
+                "name": "RETOOL_BASIC_AUTH_KEY",
+                "secret": "prod_RETOOL_BASIC_AUTH_KEY",
+                "version": "latest",
+                "currentValue": "<masked:RETOOL_BASIC_AUTH_KEY>"
+              },
+              {
+                "name": "WEBHOOK_DB_URI",
+                "secret": "ksa-prod_cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:WEBHOOK_DB_URI>"
+              },
+              {
+                "name": "DD_API_KEY",
+                "secret": "prod_cloud-api-waba-webhook-DD_API_KEY",
+                "version": "latest",
+                "currentValue": "<masked:DD_API_KEY>"
+              },
+              {
+                "name": "MT_DB_URI",
+                "secret": "ksa-prod_cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:MT_DB_URI>"
+              }
+            ]
+          }
+        }
+      },
+      {
         "name": "mt-prod",
         "sources": {
           "envVariables": {

@@ -10,10 +10,10 @@ WATI service configuration is currently distributed across several systems, incl
 
 - what configuration is currently in effect for a service and environment
 - who changed it
-- whether runtime state matches declared state
+- what the latest live configuration is
 - how to recover safely from a bad change
 
-Config Center exists to solve this as a single control-plane product for configuration visibility, controlled changes, version tracking, drift handling, and recovery support.
+Config Center exists to solve this as a single control-plane product for configuration visibility, controlled changes, approval-governed sensitive access, version tracking, and recovery support.
 
 ## 2. Product Goals
 
@@ -22,7 +22,6 @@ Config Center exists to solve this as a single control-plane product for configu
 - Let users manage only imported, already-existing configuration sources
 - Show service-relevant configuration sections instead of forcing users to inspect full native resources
 - Track version history for managed sources
-- Detect and handle drift between declared and runtime state
 - Support safe rollback through a controlled restore workflow
 - Centralize sensitive access controls, approval, and auditability
 
@@ -37,9 +36,13 @@ Config Center does not aim to:
 
 ## 4. Users and Use Cases
 
+### Internal User
+
+Signs in with a `@clare.ai` Google Workspace account and uses Config Center through the Web UI.
+
 ### SRE
 
-Needs a safe way to inspect configuration state, understand drift, approve or execute sensitive operations, and recover from bad changes.
+Needs a safe way to inspect live configuration state, approve or execute sensitive operations, and recover from bad changes.
 
 ### Service Owner
 
@@ -49,11 +52,11 @@ Needs to view and update configuration for owned services without manually navig
 
 Needs to review or approve sensitive access and sensitive changes for owned services.
 
-### CI / Automation Actor
-
-Needs a controlled machine interface for approved, auditable configuration workflows.
-
 ## 5. Core Capabilities
+
+### Google SSO Login
+
+Users sign in with Google Workspace. Only `@clare.ai` accounts are allowed.
 
 ### Unified Configuration View
 
@@ -65,25 +68,25 @@ All supported changes are submitted through a controlled workflow rather than di
 
 ### Secret Management Workflow
 
-Sensitive values are handled with stricter access control, approval, and audit requirements than non-sensitive configuration. Secret references and secret values can follow separate product flows when the source distinguishes them.
+Sensitive values are handled with stricter access control, approval, and audit requirements than non-sensitive configuration. `View secret` is governed as a request type inside the same request queue used for configuration changes.
 
 ### Version History and Rollback
 
 Managed sources maintain usable version history, and rollback is supported as a controlled restore action from an earlier saved state or backup.
 
-### Drift Detection and Repair
-
-The product exposes mismatches between expected and live state and supports repair workflows.
-
 ### Audit and Approval
 
-Sensitive reads, sensitive writes, and high-risk repair or restore actions are reviewable and auditable.
+Sensitive reads, sensitive writes, and restore actions are reviewable and auditable.
 
 ## 6. Key Workflows
 
 ### View Configuration
 
 The user selects a service and environment and receives a unified view of managed sections, with sensitivity-aware rendering and source-level drill-down.
+
+### Sign In
+
+The user signs in with Google. If the account belongs to `@clare.ai`, the product creates or updates the local user record and starts a session. First-time users are created automatically with the default `dev` role.
 
 ### Update Configuration
 
@@ -93,13 +96,9 @@ The user updates the source through the product’s standard change flow, review
 
 The user submits a secret-related change. The product enforces the appropriate approval and audit path, then applies the change through the managed source workflow.
 
-### Reveal Secret
+### View Secret
 
-The user initiates a dedicated secret reveal flow rather than relying on normal read APIs. For secret-reference sources, reveal applies to the linked secret rather than the reference itself.
-
-### Resolve Drift
-
-The user inspects detected drift, understands the affected source and state mismatch, and chooses an allowed repair path.
+The user initiates a `View secret` request rather than relying on normal read APIs. For secret-reference sources, secret viewing applies to the linked secret rather than the reference itself.
 
 ### Initiate Rollback
 
@@ -109,10 +108,16 @@ The user selects an earlier saved state or backup snapshot and initiates a contr
 
 The product follows a few non-negotiable control principles:
 
+- only `@clare.ai` Google Workspace accounts can sign in
+- email is the user identity key inside Config Center
+- Google login proves identity, while `Users & Roles` decides permissions
+- first-time users are created automatically with role `dev`
+- default `dev` users can read non-sensitive configuration across the product but cannot view secret values
 - all changes go through a controlled workflow
 - source systems remain authoritative for native state
 - rollback is a controlled restore action
 - sensitive access follows a dedicated governance path
+- Config Center reads current state directly from imported source systems rather than maintaining an internal configuration store
 
 The detailed technical mechanics for these rules live in `docs/tech-design.md`.
 
@@ -120,14 +125,22 @@ The detailed technical mechanics for these rules live in `docs/tech-design.md`.
 
 Sensitive access must follow stricter requirements than normal product reads.
 
-### Secret Reveal Requirements
+### Secret View Requirements
 
-- reveal must use a dedicated flow
-- reveal access must be explicitly authorized
-- reveal access must be time-bound
-- reveal responses must not be cacheable
+- secret viewing must use a dedicated flow
+- secret viewing must be explicitly authorized
+- secret viewing must be time-bound
+- secret view responses must not be cacheable
 - plaintext must not be persisted client-side
 - observability and audit data must not expose secret values
+
+### Authentication and Session Requirements
+
+- login must use Google Workspace authentication
+- only `@clare.ai` accounts are allowed
+- the product must use a backend session rather than exposing Google tokens to the frontend
+- session cookies must be secure, `HttpOnly`, and protected against CSRF
+- session expiration must return the user to the login page
 
 ### Audit Requirements
 
@@ -142,17 +155,17 @@ This product is successful when:
 - users can find configuration faster and with less manual cross-system lookup
 - changes are auditable and understandable after execution
 - rollback is available as a standard workflow
-- drift is visible and actionable
 - sensitive access is controlled, reviewable, and safer than current ad hoc practices
 
 ## 10. Scope Boundary and Future Evolution
 
-Current scope is limited to managed configuration visibility, controlled changes, version-aware recovery, drift handling, and sensitive access control.
+Current scope is limited to managed configuration visibility, controlled changes, request-based sensitive access, version-aware recovery, and sensitive access control.
 
 Possible future evolution may include:
 
 - richer user experience around approvals and review
 - deeper integrations with deployment or release systems
+- machine-to-machine authentication for controlled API access
 - additional source types
 
 Those future directions are intentionally out of scope for this PRD unless explicitly added in a later revision.

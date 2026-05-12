@@ -541,6 +541,56 @@
         }
       },
       {
+        "name": "ksa-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "LOG_LEVEL": "error",
+              "SERVER_PORT": "8080",
+              "DB_NAME": "ksa-prod-Instagram",
+              "ENVIRONMENT": "ksa-prod",
+              "SECURE_REQUEST_KEY": "",
+              "REDIS_DB_ADDRESS": "10.216.48.5:6379",
+              "MT_PROD_HOST": "https://ksa-api.wati.io",
+              "MESSAGE_RETRY_CLIENT_ENABLED": "true",
+              "MESSAGE_RETRY_CLIENT_BASE_URL": "https://ksa-message-retry.wati.io",
+              "MESSAGE_RETRY_CLIENT_TIMEOUT": "20s",
+              "MESSAGE_RETRY_CLIENT_MAX_RETRY_TIME": "3",
+              "FACEBOOK_APP_ID": "249024343461757",
+              "MT_API_HOST": "https://ksa-api.wati.io"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "DB_ADDRESS",
+                "secret": "ksa-prod_cloud-run-DB-URI",
+                "version": "latest",
+                "currentValue": "<masked:DB_ADDRESS>"
+              },
+              {
+                "name": "FACEBOOK_APP_SECRET",
+                "secret": "prod_instagram-webhook-service-FACEBOOK_APP_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_APP_SECRET>"
+              },
+              {
+                "name": "FACEBOOK_VERIFY_TOKEN",
+                "secret": "prod_FACEBOOK_VERIFY_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:FACEBOOK_VERIFY_TOKEN>"
+              },
+              {
+                "name": "MESSAGE_RETRY_INTERNAL_SECRET",
+                "secret": "ksa-prod_instagram-webhook-service-MESSAGE_RETRY_INTERNAL_SECRET",
+                "version": "latest",
+                "currentValue": "<masked:MESSAGE_RETRY_INTERNAL_SECRET>"
+              }
+            ]
+          }
+        }
+      },
+      {
         "name": "mt-prod",
         "sources": {
           "envVariables": {

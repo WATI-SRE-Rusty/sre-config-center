@@ -7,8 +7,8 @@
   },
   "assets": {
     "managedServices": 11,
-    "totalEnvironments": 127,
-    "configSources": 227,
-    "secretManagedItems": 760
+    "totalEnvironments": 135,
+    "configSources": 241,
+    "secretManagedItems": 803
   }
 }

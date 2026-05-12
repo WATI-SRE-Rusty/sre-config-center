@@ -13,6 +13,16 @@
             }
           }
         }
+      },
+      {
+        "name": "mt-dev-integration",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "GIN_MODE": "release"
+            }
+          }
+        }
       }
     ],
     "stage": [
@@ -30,6 +40,16 @@
     "prod": [
       {
         "name": "eu-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "GIN_MODE": "release"
+            }
+          }
+        }
+      },
+      {
+        "name": "ksa-prod",
         "sources": {
           "envVariables": {
             "values": {

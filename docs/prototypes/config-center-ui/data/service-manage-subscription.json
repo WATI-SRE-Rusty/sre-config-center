@@ -827,6 +827,58 @@
         }
       },
       {
+        "name": "ksa-prod",
+        "sources": {
+          "envVariables": {
+            "values": {
+              "CHARGEBEE_SITE": "wati",
+              "MANAGE_SERVICE_URL": "https://ksa-prod-manage-subscription-1072602250106.me-central2.run.app/api/centralService",
+              "DB_NAME": "ksa-prod-Tenants"
+            }
+          },
+          "secretVariables": {
+            "items": [
+              {
+                "name": "SHEET_ID",
+                "secret": "ksa-prod_BOARDING_SHEET_ID",
+                "version": "latest",
+                "currentValue": "<masked:SHEET_ID>"
+              },
+              {
+                "name": "MONGO_CONNECTION_STRING",
+                "secret": "ksa-prod_cloud-run-DB-URI_with_dbname",
+                "version": "latest",
+                "currentValue": "<masked:MONGO_CONNECTION_STRING>"
+              },
+              {
+                "name": "ACCESS_TOKEN",
+                "secret": "prod_FBAPP_EBD_SYSUSR_PROD_TOKEN",
+                "version": "latest",
+                "currentValue": "<masked:ACCESS_TOKEN>"
+              },
+              {
+                "name": "GS_CRED",
+                "secret": "ksa-prod_BOARDING_SHEET_JSON_KEY",
+                "version": "latest",
+                "currentValue": "<masked:GS_CRED>"
+              },
+              {
+                "name": "MANAGE_SERVICE_KEY",
+                "secret": "prod_MANGAE_SERVICE_KEY",
+                "version": "latest",
+                "currentValue": "<masked:MANAGE_SERVICE_KEY>"
+              },
+              {
+                "name": "CHARGEBEE_KEY",
+                "secret": "prod_pricing-service-ChargebeeApiKey",
+                "version": "latest",
+                "currentValue": "<masked:CHARGEBEE_KEY>"
+              }
+            ]
+          }
+        }
+      },
+      {
         "name": "mt-prod",
         "sources": {
           "envVariables": {

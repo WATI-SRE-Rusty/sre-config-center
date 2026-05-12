@@ -169,16 +169,14 @@ async function main() {
 
   const shots = [
     { file: 'overview.png', segments: ['overview'] },
-    { file: 'scopes-list.png', segments: ['scopes'] },
-    { file: 'scopes-whatsapp_inbox.png', segments: ['scopes', 'whatsapp_inbox'] },
+    { file: 'workspace-list.png', segments: ['workspace'] },
+    { file: 'workspace-whatsapp_inbox.png', segments: ['workspace', 'whatsapp_inbox'] },
     {
-      file: 'scopes-whatsapp_inbox-mt-dev-analytics.png',
-      segments: ['scopes', 'whatsapp_inbox', 'mt-dev-analytics']
+      file: 'workspace-whatsapp_inbox-mt-dev-analytics.png',
+      segments: ['workspace', 'whatsapp_inbox', 'mt-dev-analytics']
     },
     { file: 'requests-list.png', segments: ['requests'] },
-    { file: 'requests-req-042.png', segments: ['requests', 'REQ-042'] },
-    { file: 'drift.png', segments: ['drift'] },
-    { file: 'access.png', segments: ['access'] },
+    { file: 'requests-req-039.png', segments: ['requests', 'REQ-039'] },
     { file: 'users.png', segments: ['users'] }
   ];
 
@@ -204,7 +202,7 @@ async function main() {
   }
 
   if (args.interactions) {
-    await page.goto(buildUrl(baseUrl, ['scopes', 'whatsapp_inbox', 'mt-dev-analytics']), {
+    await page.goto(buildUrl(baseUrl, ['workspace', 'whatsapp_inbox', 'mt-dev-analytics']), {
       waitUntil: 'domcontentloaded'
     });
     await page.waitForSelector('aside.sidebar', { timeout: 20_000 });
@@ -214,7 +212,7 @@ async function main() {
     await manage.click();
     await page.waitForSelector('.mode-badge.mode-edit', { timeout: 10_000 });
     await delay(200);
-    const editPath = path.join(args.out, 'scopes-workspace-edit-mode.png');
+    const editPath = path.join(args.out, 'workspace-edit-mode.png');
     await page.screenshot({ path: editPath, fullPage: args.fullPage });
     process.stdout.write(`Wrote ${path.relative(REPO_ROOT, editPath)}\n`);
   }
