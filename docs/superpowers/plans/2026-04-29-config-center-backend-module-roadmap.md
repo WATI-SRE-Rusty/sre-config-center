@@ -164,6 +164,10 @@ Read these before implementing any module:
 
 ### Module 10: Version, Snapshot, And Restore Foundation
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-10-version-snapshot-and-restore-foundation.md`
+
 **Purpose:** Implement source version chain, snapshot metadata, restore preview, and restore request creation without real native restore adapters.
 
 **Exit criteria:**
@@ -225,11 +229,12 @@ Read these before implementing any module:
 - Module 07: Request And Built-In Approval Workflow
 - Module 08: Execution Orchestrator, Locks, And Idempotency
 - Module 09: Secret View Protocol
+- Module 10: Version, Snapshot, And Restore Foundation
 
 ## Current Next Step
 
-Start with Module 10:
+Start with Module 11:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-10-version-snapshot-and-restore-foundation.md`
-- Implement source version chain, snapshot metadata, restore preview, and restore request creation without real native restore adapters.
-- Ensure restore execution creates a new current version rather than mutating historical rows.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-11-source-adapters.md`
+- Implement real source adapters in order: Helm values, Cloud Run `envs`, Cloud Run `envs_secret`, Secret Manager secret value, Kubernetes Secret, and NFS file.
+- Preserve masking rules, conflict detection, backup/apply/restore boundaries, and secret-resolution safety for each adapter.

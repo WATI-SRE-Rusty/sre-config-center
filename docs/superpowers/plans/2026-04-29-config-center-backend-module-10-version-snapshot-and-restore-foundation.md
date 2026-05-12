@@ -4,6 +4,12 @@
 
 **Goal:** Add source version creation, snapshot metadata, restore preview, and restore request creation without real native restore adapters.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `d32231e feat: implement version snapshot restore foundation`
+
+**Merged commit:** `4bbf978 merge: config center backend module 10`
+
 **Architecture:** Keep source version and restore orchestration in focused backend logic packages while preserving thin go-zero handlers. Request execution will persist snapshot metadata and a new monotonic source version after fake-adapter apply succeeds. Restore preview/request APIs will use existing version rows and redacted metadata only; real native restore adapter behavior remains Module 11.
 
 **Tech Stack:** Go 1.24, go-zero 1.9.x, goctl 1.10.1, PostgreSQL/sqlc repositories, pgx/v5, fake adapters, Go `testing`.
@@ -139,9 +145,9 @@ post /restore/requests (RestoreRequestBody) returns (RequestResponse)
 
 - [x] Run `cd apps/api && go test ./...`.
 - [x] Run `npm test`.
-- [ ] Commit Module 10 on `codex/config-center-backend-module-10`.
-- [ ] Merge locally to `main`.
-- [ ] Update Module 10 plan and roadmap status after merge.
+- [x] Commit Module 10 on `codex/config-center-backend-module-10`.
+- [x] Merge locally to `main`.
+- [x] Update Module 10 plan and roadmap status after merge.
 
 ## Self-Review
 
