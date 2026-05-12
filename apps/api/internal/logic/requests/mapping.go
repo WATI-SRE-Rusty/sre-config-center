@@ -58,6 +58,17 @@ func jsonBytesOrDefault(value string) ([]byte, error) {
 	return []byte(value), nil
 }
 
+func decodeObject(raw []byte) (map[string]any, error) {
+	if len(raw) == 0 {
+		return map[string]any{}, nil
+	}
+	var object map[string]any
+	if err := json.Unmarshal(raw, &object); err != nil {
+		return nil, err
+	}
+	return object, nil
+}
+
 func policyActionForRequestType(requestType string) (policydomain.Action, error) {
 	switch requestType {
 	case "change_config":

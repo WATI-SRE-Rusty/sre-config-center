@@ -17,6 +17,8 @@ var (
 	ErrPermissionDenied       = errors.New("permission denied")
 	ErrInvalidRequest         = errors.New("invalid request")
 	ErrInvalidStateTransition = errors.New("invalid state transition")
+	ErrScopeLocked            = errors.New("scope locked")
+	ErrSourceUnavailable      = errors.New("source unavailable")
 	ErrUnauthenticated        = errors.New("unauthenticated")
 	ErrNotFound               = errors.New("not found")
 	ErrAuthRuntimeUnavailable = errors.New("auth runtime is unavailable")

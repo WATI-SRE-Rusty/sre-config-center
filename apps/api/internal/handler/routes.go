@@ -110,6 +110,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 			{
 				Method:  http.MethodPost,
+				Path:    "/requests/:requestId/execute",
+				Handler: requests.ExecuteRequestHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodPost,
 				Path:    "/requests/:requestId/reject",
 				Handler: requests.RejectRequestHandler(serverCtx),
 			},

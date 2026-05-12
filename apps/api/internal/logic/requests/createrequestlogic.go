@@ -5,10 +5,12 @@ package requests
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	policydomain "github.com/wati/config-center/apps/api/internal/domain/policy"
 	"github.com/wati/config-center/apps/api/internal/domain/requeststate"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
@@ -54,6 +56,21 @@ func (l *CreateRequestLogic) CreateRequest(r *http.Request, req *types.CreateReq
 	}
 	if source.ServiceID != service.ID || source.EnvironmentID != environment.ID {
 		return nil, ErrNotFound
+	}
+	if strings.TrimSpace(req.IdempotencyKey) != "" {
+		existing, err := requestRepo.GetRequestByIdempotencyKey(l.ctx, db.GetRequestByIdempotencyKeyParams{
+			RequesterID:    actor.UserID,
+			ServiceID:      service.ID,
+			EnvironmentID:  environment.ID,
+			Type:           req.Type,
+			IdempotencyKey: nullableText(req.IdempotencyKey),
+		})
+		if err == nil {
+			return &types.RequestResponse{Request: mapRequest(existing)}, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrRepositoryUnavailable
+		}
 	}
 	if req.FragmentId != "" {
 		fragment, err := registry.GetFragmentByID(l.ctx, req.FragmentId)

@@ -10,6 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
 	"github.com/wati/config-center/apps/api/internal/repository"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
@@ -88,6 +89,34 @@ func TestCreateRequestRejectsDeniedPolicy(t *testing.T) {
 	}
 	if len(requestRepo.created) != 0 {
 		t.Fatalf("created requests = %d, want none", len(requestRepo.created))
+	}
+}
+
+func TestCreateRequestReturnsExistingIdempotentRequest(t *testing.T) {
+	requestRepo := &fakeRequestRepository{
+		idempotentRequest: testRequestRow("req-existing", "draft", "dev"),
+	}
+	logic := NewCreateRequestLogic(context.Background(), testServiceContext("dev", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("dev", "whatsapp_inbox", "mt-dev"),
+	}))
+
+	got, err := logic.CreateRequest(authedRequest(http.MethodPost, "/api/v1/requests"), &types.CreateRequestBody{
+		Type:           "change_config",
+		Service:        "whatsapp_inbox",
+		Environment:    "mt-dev",
+		SourceId:       "src-env",
+		Reason:         "same operation",
+		IdempotencyKey: "idem-001",
+	})
+
+	if err != nil {
+		t.Fatalf("CreateRequest() error = %v", err)
+	}
+	if got.Request.Id != "req-existing" {
+		t.Fatalf("CreateRequest() id = %q, want existing request", got.Request.Id)
+	}
+	if len(requestRepo.created) != 0 {
+		t.Fatalf("created requests = %d, want none for idempotent replay", len(requestRepo.created))
 	}
 }
 
@@ -238,6 +267,79 @@ func TestRejectCancelAndRetryRequests(t *testing.T) {
 	}
 }
 
+func TestExecuteRequestReturnsScopeLockedWhenScopeAlreadyExecuting(t *testing.T) {
+	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "approved", "sre"), executingCount: 1}
+	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
+	}, successfulReaders()))
+
+	_, err := logic.ExecuteRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/execute"), &types.RequestPath{RequestId: "req-001"})
+
+	if !errors.Is(err, ErrScopeLocked) {
+		t.Fatalf("ExecuteRequest() error = %v, want %v", err, ErrScopeLocked)
+	}
+}
+
+func TestExecuteRequestMovesRevisionMismatchToConflicted(t *testing.T) {
+	request := testRequestRow("req-001", "approved", "sre")
+	request.ExpectedNativeRevision = pgtype.Text{String: "rv-old", Valid: true}
+	requestRepo := &fakeRequestRepository{request: request}
+	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
+	}, successfulReaders()))
+
+	got, err := logic.ExecuteRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/execute"), &types.RequestPath{RequestId: "req-001"})
+
+	if err != nil {
+		t.Fatalf("ExecuteRequest() error = %v", err)
+	}
+	if got.Request.Status != "conflicted" {
+		t.Fatalf("ExecuteRequest() status = %q, want conflicted", got.Request.Status)
+	}
+	if len(requestRepo.updates) < 2 || requestRepo.updates[0].Status != "executing" || requestRepo.updates[1].Status != "conflicted" {
+		t.Fatalf("updates = %+v, want executing then conflicted", requestRepo.updates)
+	}
+}
+
+func TestExecuteRequestCompletesWithFakeAdapter(t *testing.T) {
+	request := testRequestRow("req-001", "approved", "sre")
+	request.ExpectedNativeRevision = pgtype.Text{String: "rv-001", Valid: true}
+	requestRepo := &fakeRequestRepository{request: request}
+	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
+	}, successfulReaders()))
+
+	got, err := logic.ExecuteRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/execute"), &types.RequestPath{RequestId: "req-001"})
+
+	if err != nil {
+		t.Fatalf("ExecuteRequest() error = %v", err)
+	}
+	if got.Request.Status != "completed" {
+		t.Fatalf("ExecuteRequest() status = %q, want completed", got.Request.Status)
+	}
+	if len(requestRepo.updates) < 2 || requestRepo.updates[0].Status != "executing" || requestRepo.updates[len(requestRepo.updates)-1].Status != "completed" {
+		t.Fatalf("updates = %+v, want executing then completed", requestRepo.updates)
+	}
+}
+
+func TestExecuteRequestMovesFinalizeStepFailureToFinalizeFailed(t *testing.T) {
+	request := testRequestRow("req-001", "approved", "sre")
+	request.ExpectedNativeRevision = pgtype.Text{String: "rv-001", Valid: true}
+	requestRepo := &fakeRequestRepository{request: request, stepErr: errors.New("step insert failed")}
+	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
+	}, successfulReaders()))
+
+	got, err := logic.ExecuteRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/execute"), &types.RequestPath{RequestId: "req-001"})
+
+	if err != nil {
+		t.Fatalf("ExecuteRequest() error = %v", err)
+	}
+	if got.Request.Status != "finalize_failed" {
+		t.Fatalf("ExecuteRequest() status = %q, want finalize_failed", got.Request.Status)
+	}
+}
+
 type fakeRepositories struct {
 	auth     repository.AuthSessionRepository
 	registry repository.RegistryRepository
@@ -332,14 +434,21 @@ func (f *fakeRegistryRepository) GetFragmentByID(ctx context.Context, id string)
 }
 
 type fakeRequestRepository struct {
-	request   db.Request
-	created   []db.CreateRequestParams
-	updates   []db.UpdateRequestStatusParams
-	decisions []db.CreateRequestDecisionParams
-	steps     []db.CreateRequestStepParams
+	request           db.Request
+	idempotentRequest db.Request
+	executingCount    int64
+	stepErr           error
+	created           []db.CreateRequestParams
+	updates           []db.UpdateRequestStatusParams
+	decisions         []db.CreateRequestDecisionParams
+	steps             []db.CreateRequestStepParams
 }
 
 var _ repository.RequestRepository = (*fakeRequestRepository)(nil)
+
+func (f *fakeRequestRepository) CountExecutingRequestsByScope(context.Context, db.CountExecutingRequestsByScopeParams) (int64, error) {
+	return f.executingCount, nil
+}
 
 func (f *fakeRequestRepository) CreateRequest(ctx context.Context, arg db.CreateRequestParams) (db.Request, error) {
 	f.created = append(f.created, arg)
@@ -363,6 +472,9 @@ func (f *fakeRequestRepository) GetRequestByID(ctx context.Context, id string) (
 	return db.Request{}, pgx.ErrNoRows
 }
 func (f *fakeRequestRepository) GetRequestByIdempotencyKey(context.Context, db.GetRequestByIdempotencyKeyParams) (db.Request, error) {
+	if f.idempotentRequest.ID != "" {
+		return f.idempotentRequest, nil
+	}
 	return db.Request{}, pgx.ErrNoRows
 }
 func (f *fakeRequestRepository) ListRecentRequests(context.Context, int32) ([]db.Request, error) {
@@ -382,6 +494,9 @@ func (f *fakeRequestRepository) CreateRequestDecision(ctx context.Context, arg d
 	return db.RequestDecision{ID: arg.ID, RequestID: arg.RequestID, Decision: arg.Decision, ActorID: arg.ActorID, ActorRole: arg.ActorRole, Reason: arg.Reason, CreatedAt: arg.CreatedAt}, nil
 }
 func (f *fakeRequestRepository) CreateRequestStep(ctx context.Context, arg db.CreateRequestStepParams) (db.RequestStep, error) {
+	if f.stepErr != nil {
+		return db.RequestStep{}, f.stepErr
+	}
 	f.steps = append(f.steps, arg)
 	return db.RequestStep{ID: arg.ID, RequestID: arg.RequestID, StepName: arg.StepName, Status: arg.Status, Metadata: arg.Metadata}, nil
 }
@@ -430,6 +545,10 @@ func (f *fakeUserRepository) ReplaceUserRoleAssignments(context.Context, reposit
 }
 
 func testServiceContext(role string, status string, requestRepo repository.RequestRepository, assignments []db.RoleAssignment) *svc.ServiceContext {
+	return testServiceContextWithReaders(role, status, requestRepo, assignments, nil)
+}
+
+func testServiceContextWithReaders(role string, status string, requestRepo repository.RequestRepository, assignments []db.RoleAssignment, readers *adapter.Registry) *svc.ServiceContext {
 	authRepo := &fakeAuthSessionRepository{activeSession: activeSessionRow(role, status)}
 	return &svc.ServiceContext{
 		Repositories: fakeRepositories{
@@ -446,7 +565,20 @@ func testServiceContext(role string, status string, requestRepo repository.Reque
 				Repo:   authRepo,
 			},
 		},
+		SourceReaders: readers,
 	}
+}
+
+func successfulReaders() *adapter.Registry {
+	return adapter.NewRegistry(map[string]adapter.Connector{
+		"cloud_run_envs": &adapter.MemoryConnector{
+			Results: map[string]adapter.ReadResult{
+				"src-env/frag-envs": {NativeRevision: "rv-001", Format: "env_table", Rendered: "LOG_LEVEL=info"},
+			},
+			BackupSnapshotID:    "snapshot-001",
+			ApplyNativeRevision: "rv-002",
+		},
+	})
 }
 
 func testRegistryRepository() *fakeRegistryRepository {
@@ -454,7 +586,7 @@ func testRegistryRepository() *fakeRegistryRepository {
 		service:     db.Service{ID: "svc-001", Name: "whatsapp_inbox", OwnerTeam: "sre", DeploymentType: "cloud_run", Status: "active"},
 		environment: db.Environment{ID: "env-001", ServiceID: "svc-001", Name: "mt-dev", Stage: "dev", Status: "active"},
 		source:      db.Source{ID: "src-env", ServiceID: "svc-001", EnvironmentID: "env-001", SourceType: "cloud_run_envs", Status: "active"},
-		fragment:    db.Fragment{ID: "frag-envs", SourceID: "src-env", FragmentKey: "envs", FragmentType: "env_table", Editable: true},
+		fragment:    db.Fragment{ID: "frag-envs", SourceID: "src-env", FragmentKey: "envs", FragmentType: "env_table", Selector: []byte(`{"path":"envs"}`), Editable: true},
 	}
 }
 

@@ -11,6 +11,28 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countExecutingRequestsByScope = `-- name: CountExecutingRequestsByScope :one
+SELECT count(*)
+FROM requests
+WHERE service_id = $1
+  AND environment_id = $2
+  AND status = 'executing'
+  AND id <> $3
+`
+
+type CountExecutingRequestsByScopeParams struct {
+	ServiceID     string `json:"service_id"`
+	EnvironmentID string `json:"environment_id"`
+	ID            string `json:"id"`
+}
+
+func (q *Queries) CountExecutingRequestsByScope(ctx context.Context, arg CountExecutingRequestsByScopeParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countExecutingRequestsByScope, arg.ServiceID, arg.EnvironmentID, arg.ID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createRequest = `-- name: CreateRequest :one
 INSERT INTO requests (
     id,
