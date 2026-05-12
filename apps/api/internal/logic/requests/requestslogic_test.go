@@ -166,6 +166,37 @@ func TestSubmitRequestDirectApprovesElevatedActor(t *testing.T) {
 	}
 }
 
+func TestSubmitRequestDirectApprovalCreatesSecretViewGrant(t *testing.T) {
+	withDeterministicClock(t)
+	request := testRequestRow("req-001", "draft", "tl")
+	request.Type = "view_secret"
+	request.RedactedPayload = []byte(`{"secret":"projects/p/secrets/s"}`)
+	requestRepo := &fakeRequestRepository{request: request}
+	secretViews := &fakeSecretViewRepository{}
+	logic := NewSubmitRequestLogic(context.Background(), testServiceContextWithSecretViews("tl", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("tl", "whatsapp_inbox", "mt-dev"),
+	}, secretViews))
+
+	got, err := logic.SubmitRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/submit"), &types.RequestPath{RequestId: "req-001"})
+
+	if err != nil {
+		t.Fatalf("SubmitRequest() error = %v", err)
+	}
+	if got.SecretView.Id != "secret_view-fixed" || got.SecretView.Token != "secret-token-fixed" {
+		t.Fatalf("secret view grant = %+v, want deterministic grant token", got.SecretView)
+	}
+	if len(secretViews.created) != 1 {
+		t.Fatalf("created secret views = %d, want 1", len(secretViews.created))
+	}
+	arg := secretViews.created[0]
+	if arg.Status != "approved" || arg.ViewerID != "usr-requester" || arg.SingleUseTokenHash != authruntime.HashToken("secret-token-fixed") {
+		t.Fatalf("CreateSecretView params = %+v, want approved hashed grant for requester", arg)
+	}
+	if string(arg.SecretRef) != `{"secret":"projects/p/secrets/s"}` {
+		t.Fatalf("secret ref = %s, want redacted payload persisted as ref", arg.SecretRef)
+	}
+}
+
 func TestSubmitRequestRejectsInvalidTransition(t *testing.T) {
 	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "approved", "dev")}
 	logic := NewSubmitRequestLogic(context.Background(), testServiceContext("dev", "active", requestRepo, []db.RoleAssignment{
@@ -344,6 +375,7 @@ type fakeRepositories struct {
 	auth     repository.AuthSessionRepository
 	registry repository.RegistryRepository
 	requests repository.RequestRepository
+	secrets  repository.SecretViewRepository
 	audit    repository.AuditRepository
 	users    repository.UserRepository
 }
@@ -351,7 +383,7 @@ type fakeRepositories struct {
 func (f fakeRepositories) AuthSessions() repository.AuthSessionRepository { return f.auth }
 func (f fakeRepositories) Registry() repository.RegistryRepository        { return f.registry }
 func (f fakeRepositories) Requests() repository.RequestRepository         { return f.requests }
-func (f fakeRepositories) SecretViews() repository.SecretViewRepository   { return nil }
+func (f fakeRepositories) SecretViews() repository.SecretViewRepository   { return f.secrets }
 func (f fakeRepositories) Audit() repository.AuditRepository              { return f.audit }
 func (f fakeRepositories) Versions() repository.VersionRepository         { return nil }
 func (f fakeRepositories) Users() repository.UserRepository               { return f.users }
@@ -501,6 +533,40 @@ func (f *fakeRequestRepository) CreateRequestStep(ctx context.Context, arg db.Cr
 	return db.RequestStep{ID: arg.ID, RequestID: arg.RequestID, StepName: arg.StepName, Status: arg.Status, Metadata: arg.Metadata}, nil
 }
 
+type fakeSecretViewRepository struct {
+	created []db.CreateSecretViewParams
+}
+
+var _ repository.SecretViewRepository = (*fakeSecretViewRepository)(nil)
+
+func (f *fakeSecretViewRepository) CreateSecretView(ctx context.Context, arg db.CreateSecretViewParams) (db.SecretView, error) {
+	f.created = append(f.created, arg)
+	return db.SecretView{
+		ID:                 arg.ID,
+		RequestID:          arg.RequestID,
+		SourceID:           arg.SourceID,
+		FragmentID:         arg.FragmentID,
+		SecretRef:          arg.SecretRef,
+		ViewerID:           arg.ViewerID,
+		Status:             arg.Status,
+		SingleUseTokenHash: arg.SingleUseTokenHash,
+		ExpiresAt:          arg.ExpiresAt,
+		CreatedAt:          arg.CreatedAt,
+	}, nil
+}
+func (f *fakeSecretViewRepository) GetSecretViewByID(context.Context, string) (db.SecretView, error) {
+	return db.SecretView{}, pgx.ErrNoRows
+}
+func (f *fakeSecretViewRepository) GetApprovedSecretViewForConsume(context.Context, db.GetApprovedSecretViewForConsumeParams) (db.SecretView, error) {
+	return db.SecretView{}, pgx.ErrNoRows
+}
+func (f *fakeSecretViewRepository) MarkSecretViewConsumed(context.Context, db.MarkSecretViewConsumedParams) (db.SecretView, error) {
+	return db.SecretView{}, pgx.ErrNoRows
+}
+func (f *fakeSecretViewRepository) UpdateSecretViewStatus(context.Context, db.UpdateSecretViewStatusParams) (db.SecretView, error) {
+	return db.SecretView{}, nil
+}
+
 type fakeAuditRepository struct {
 	events []db.CreateAuditEventParams
 }
@@ -549,12 +615,21 @@ func testServiceContext(role string, status string, requestRepo repository.Reque
 }
 
 func testServiceContextWithReaders(role string, status string, requestRepo repository.RequestRepository, assignments []db.RoleAssignment, readers *adapter.Registry) *svc.ServiceContext {
+	return testServiceContextFull(role, status, requestRepo, assignments, nil, readers)
+}
+
+func testServiceContextWithSecretViews(role string, status string, requestRepo repository.RequestRepository, assignments []db.RoleAssignment, secretViews repository.SecretViewRepository) *svc.ServiceContext {
+	return testServiceContextFull(role, status, requestRepo, assignments, secretViews, nil)
+}
+
+func testServiceContextFull(role string, status string, requestRepo repository.RequestRepository, assignments []db.RoleAssignment, secretViews repository.SecretViewRepository, readers *adapter.Registry) *svc.ServiceContext {
 	authRepo := &fakeAuthSessionRepository{activeSession: activeSessionRow(role, status)}
 	return &svc.ServiceContext{
 		Repositories: fakeRepositories{
 			auth:     authRepo,
 			registry: testRegistryRepository(),
 			requests: requestRepo,
+			secrets:  secretViews,
 			audit:    &fakeAuditRepository{},
 			users:    &fakeUserRepository{assignments: assignments},
 		},
@@ -641,10 +716,13 @@ func withDeterministicClock(t *testing.T) {
 	fixedNow := time.Date(2024, 1, 1, 10, 0, 0, 0, time.UTC)
 	oldNow := now
 	oldNewID := newID
+	oldNewSecretViewToken := newSecretViewToken
 	now = func() time.Time { return fixedNow }
 	newID = func(prefix string) string { return prefix + "-fixed" }
+	newSecretViewToken = func() (string, error) { return "secret-token-fixed", nil }
 	t.Cleanup(func() {
 		now = oldNow
 		newID = oldNewID
+		newSecretViewToken = oldNewSecretViewToken
 	})
 }

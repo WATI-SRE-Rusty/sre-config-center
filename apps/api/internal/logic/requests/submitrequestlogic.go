@@ -53,6 +53,7 @@ func (l *SubmitRequestLogic) SubmitRequest(r *http.Request, req *types.RequestPa
 	if err != nil {
 		return nil, ErrRepositoryUnavailable
 	}
+	secretViews := l.svcCtx.Repositories.SecretViews()
 	selectedRole, hasAccess := selectedScopedRole(actor, assignments, service, environment)
 	action, err := policyActionForRequestType(request.Type)
 	if err != nil {
@@ -68,6 +69,7 @@ func (l *SubmitRequestLogic) SubmitRequest(r *http.Request, req *types.RequestPa
 			extraStepNames: []string{"request.approved"},
 			decision:       "approved",
 			reason:         "direct approval",
+			secretViews:    secretViews,
 		})
 	case policydomain.DecisionRequestRequired:
 		return transitionRequest(l.ctx, r, actor.UserID, actor.Email, string(selectedRole), registry, users, requestRepo, audit, transitionInput{
