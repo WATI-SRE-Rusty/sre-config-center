@@ -18,6 +18,36 @@ func TestNativeRegistryRegistersAllSourceTypes(t *testing.T) {
 	}
 }
 
+func TestNativeRegistryFailsClosedForExternalClients(t *testing.T) {
+	ctx := context.Background()
+	registry := NewNativeRegistry(NativeConfig{Enabled: true})
+	for _, sourceType := range []string{"cloud_run_envs", "cloud_run_envs_secret", "secret_manager_secret", "kubernetes_secret"} {
+		_, err := registry.Read(ctx, SourceRef{Type: sourceType}, FragmentRef{})
+		if !errors.Is(err, ErrConnectorUnavailable) {
+			t.Fatalf("Read(%q) error = %v, want %v", sourceType, err, ErrConnectorUnavailable)
+		}
+	}
+}
+
+func TestNativeRegistryUsesInjectedClients(t *testing.T) {
+	ctx := context.Background()
+	cloudRun := NewMemoryCloudRunClient()
+	cloudRun.Env["svc"] = map[string]string{"LOG_LEVEL": "info"}
+	registry := NewNativeRegistry(NativeConfig{
+		Enabled: true,
+		Clients: NativeClients{
+			CloudRun: cloudRun,
+		},
+	})
+	read, err := registry.Read(ctx, SourceRef{Type: "cloud_run_envs", NativeRef: map[string]any{"service": "svc"}}, FragmentRef{Selector: map[string]any{"keys": []any{"LOG_LEVEL"}}})
+	if err != nil {
+		t.Fatalf("Read() error = %v", err)
+	}
+	if !strings.Contains(read.Rendered, "LOG_LEVEL") {
+		t.Fatalf("Read() = %+v, want injected cloud run client data", read)
+	}
+}
+
 func TestHelmValuesReadApplyAndRevisionConflict(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()

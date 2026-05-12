@@ -133,6 +133,7 @@ CREATE TABLE requests (
 );
 
 CREATE UNIQUE INDEX requests_idempotency_key_idx ON requests(requester_id, service_id, environment_id, type, idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX requests_executing_scope_idx ON requests(service_id, environment_id) WHERE status = 'executing';
 CREATE INDEX requests_scope_status_idx ON requests(service_id, environment_id, status);
 CREATE INDEX requests_requester_id_idx ON requests(requester_id);
 

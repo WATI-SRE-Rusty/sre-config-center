@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
@@ -172,10 +173,9 @@ func TestSubmitRequestDirectApprovalCreatesSecretViewGrant(t *testing.T) {
 	request.Type = "view_secret"
 	request.RedactedPayload = []byte(`{"secret":"projects/p/secrets/s"}`)
 	requestRepo := &fakeRequestRepository{request: request}
-	secretViews := &fakeSecretViewRepository{}
 	logic := NewSubmitRequestLogic(context.Background(), testServiceContextWithSecretViews("tl", "active", requestRepo, []db.RoleAssignment{
 		scopedRole("tl", "whatsapp_inbox", "mt-dev"),
-	}, secretViews))
+	}, nil))
 
 	got, err := logic.SubmitRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/submit"), &types.RequestPath{RequestId: "req-001"})
 
@@ -185,10 +185,10 @@ func TestSubmitRequestDirectApprovalCreatesSecretViewGrant(t *testing.T) {
 	if got.SecretView.Id != "secret_view-fixed" || got.SecretView.Token != "secret-token-fixed" {
 		t.Fatalf("secret view grant = %+v, want deterministic grant token", got.SecretView)
 	}
-	if len(secretViews.created) != 1 {
-		t.Fatalf("created secret views = %d, want 1", len(secretViews.created))
+	if len(requestRepo.secretViews) != 1 {
+		t.Fatalf("created secret views = %d, want 1", len(requestRepo.secretViews))
 	}
-	arg := secretViews.created[0]
+	arg := requestRepo.secretViews[0]
 	if arg.Status != "approved" || arg.ViewerID != "usr-requester" || arg.SingleUseTokenHash != authruntime.HashToken("secret-token-fixed") {
 		t.Fatalf("CreateSecretView params = %+v, want approved hashed grant for requester", arg)
 	}
@@ -300,6 +300,22 @@ func TestRejectCancelAndRetryRequests(t *testing.T) {
 
 func TestExecuteRequestReturnsScopeLockedWhenScopeAlreadyExecuting(t *testing.T) {
 	requestRepo := &fakeRequestRepository{request: testRequestRow("req-001", "approved", "sre"), executingCount: 1}
+	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
+	}, successfulReaders()))
+
+	_, err := logic.ExecuteRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/execute"), &types.RequestPath{RequestId: "req-001"})
+
+	if !errors.Is(err, ErrScopeLocked) {
+		t.Fatalf("ExecuteRequest() error = %v, want %v", err, ErrScopeLocked)
+	}
+}
+
+func TestExecuteRequestReturnsScopeLockedOnAtomicExecutingConstraint(t *testing.T) {
+	requestRepo := &fakeRequestRepository{
+		request:   testRequestRow("req-001", "approved", "sre"),
+		updateErr: &pgconn.PgError{Code: "23505"},
+	}
 	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
 		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
 	}, successfulReaders()))
@@ -497,10 +513,12 @@ type fakeRequestRepository struct {
 	idempotentRequest db.Request
 	executingCount    int64
 	stepErr           error
+	updateErr         error
 	created           []db.CreateRequestParams
 	updates           []db.UpdateRequestStatusParams
 	decisions         []db.CreateRequestDecisionParams
 	steps             []db.CreateRequestStepParams
+	secretViews       []db.CreateSecretViewParams
 }
 
 var _ repository.RequestRepository = (*fakeRequestRepository)(nil)
@@ -540,6 +558,9 @@ func (f *fakeRequestRepository) ListRecentRequests(context.Context, int32) ([]db
 	return nil, nil
 }
 func (f *fakeRequestRepository) UpdateRequestStatus(ctx context.Context, arg db.UpdateRequestStatusParams) (db.Request, error) {
+	if f.updateErr != nil {
+		return db.Request{}, f.updateErr
+	}
 	f.updates = append(f.updates, arg)
 	f.request.Status = arg.Status
 	f.request.SubmittedAt = arg.SubmittedAt
@@ -558,6 +579,35 @@ func (f *fakeRequestRepository) CreateRequestStep(ctx context.Context, arg db.Cr
 	}
 	f.steps = append(f.steps, arg)
 	return db.RequestStep{ID: arg.ID, RequestID: arg.RequestID, StepName: arg.StepName, Status: arg.Status, Metadata: arg.Metadata}, nil
+}
+func (f *fakeRequestRepository) TransitionWithSecretViewGrant(ctx context.Context, arg repository.TransitionWithSecretViewGrantParams) (db.Request, db.SecretView, error) {
+	updated, err := f.UpdateRequestStatus(ctx, arg.Update)
+	if err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	if arg.Decision != nil {
+		if _, err := f.CreateRequestDecision(ctx, *arg.Decision); err != nil {
+			return db.Request{}, db.SecretView{}, err
+		}
+	}
+	for _, step := range arg.Steps {
+		if _, err := f.CreateRequestStep(ctx, step); err != nil {
+			return db.Request{}, db.SecretView{}, err
+		}
+	}
+	f.secretViews = append(f.secretViews, arg.SecretView)
+	return updated, db.SecretView{
+		ID:                 arg.SecretView.ID,
+		RequestID:          arg.SecretView.RequestID,
+		SourceID:           arg.SecretView.SourceID,
+		FragmentID:         arg.SecretView.FragmentID,
+		SecretRef:          arg.SecretView.SecretRef,
+		ViewerID:           arg.SecretView.ViewerID,
+		Status:             arg.SecretView.Status,
+		SingleUseTokenHash: arg.SecretView.SingleUseTokenHash,
+		ExpiresAt:          arg.SecretView.ExpiresAt,
+		CreatedAt:          arg.SecretView.CreatedAt,
+	}, nil
 }
 
 type fakeSecretViewRepository struct {

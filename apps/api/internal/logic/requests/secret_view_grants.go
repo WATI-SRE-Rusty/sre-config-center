@@ -1,12 +1,10 @@
 package requests
 
 import (
-	"context"
 	"net/http"
 	"time"
 
 	"github.com/wati/config-center/apps/api/internal/authruntime"
-	"github.com/wati/config-center/apps/api/internal/repository"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
 	"github.com/wati/config-center/apps/api/internal/types"
 )
@@ -15,18 +13,15 @@ const secretViewTTL = 15 * time.Minute
 
 var newSecretViewToken = authruntime.GenerateOpaqueToken
 
-func createSecretViewGrant(ctx context.Context, req *http.Request, secretViews repository.SecretViewRepository, audit repository.AuditRepository, actorID string, actorEmail string, actorRole string, request db.Request) (types.SecretViewGrantInfo, error) {
-	if secretViews == nil {
-		return types.SecretViewGrantInfo{}, ErrRepositoryUnavailable
-	}
+func buildSecretViewGrant(req *http.Request, actorID string, actorEmail string, actorRole string, request db.Request, ts time.Time) (types.SecretViewGrantInfo, db.CreateSecretViewParams, db.CreateAuditEventParams, error) {
 	token, err := newSecretViewToken()
 	if err != nil {
-		return types.SecretViewGrantInfo{}, ErrRepositoryUnavailable
+		return types.SecretViewGrantInfo{}, db.CreateSecretViewParams{}, db.CreateAuditEventParams{}, ErrRepositoryUnavailable
 	}
-	ts := now()
 	expiresAt := ts.Add(secretViewTTL)
-	grant, err := secretViews.CreateSecretView(ctx, db.CreateSecretViewParams{
-		ID:                 newID("secret_view"),
+	grantID := newID("secret_view")
+	grantParams := db.CreateSecretViewParams{
+		ID:                 grantID,
 		RequestID:          request.ID,
 		SourceID:           request.SourceID,
 		FragmentID:         request.FragmentID,
@@ -36,21 +31,19 @@ func createSecretViewGrant(ctx context.Context, req *http.Request, secretViews r
 		SingleUseTokenHash: authruntime.HashToken(token),
 		ExpiresAt:          nullableTimestamptz(expiresAt),
 		CreatedAt:          nullableTimestamptz(ts),
-	})
-	if err != nil {
-		return types.SecretViewGrantInfo{}, ErrRepositoryUnavailable
 	}
-	if err := createAudit(ctx, req, audit, actorID, actorEmail, actorRole, "secret_view.created", map[string]any{
+	auditEvent, err := auditParams(req, actorID, actorEmail, actorRole, "secret_view.created", map[string]any{
 		"request_id":     request.ID,
-		"secret_view_id": grant.ID,
+		"secret_view_id": grantID,
 		"source_id":      request.SourceID,
 		"fragment_id":    textValue(request.FragmentID),
-	}); err != nil {
-		return types.SecretViewGrantInfo{}, ErrRepositoryUnavailable
+	})
+	if err != nil {
+		return types.SecretViewGrantInfo{}, db.CreateSecretViewParams{}, db.CreateAuditEventParams{}, err
 	}
 	return types.SecretViewGrantInfo{
-		Id:        grant.ID,
+		Id:        grantID,
 		Token:     token,
 		ExpiresAt: expiresAt.UTC().Format(time.RFC3339),
-	}, nil
+	}, grantParams, auditEvent, nil
 }

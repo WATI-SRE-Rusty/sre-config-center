@@ -32,6 +32,7 @@ type registryRepository struct {
 
 type requestRepository struct {
 	*db.Queries
+	db db.DBTX
 }
 
 type secretViewRepository struct {
@@ -48,6 +49,7 @@ type versionRepository struct {
 
 type restoreRepository struct {
 	*db.Queries
+	db db.DBTX
 }
 
 type userRepository struct {
@@ -65,11 +67,11 @@ func NewPostgresRepositoriesWithQuerier(q db.DBTX) *PostgresRepositories {
 	return &PostgresRepositories{
 		authSessions: authSessionRepository{Queries: queries},
 		registry:     registryRepository{Queries: queries},
-		requests:     requestRepository{Queries: queries},
+		requests:     requestRepository{Queries: queries, db: q},
 		secretViews:  secretViewRepository{Queries: queries},
 		audit:        auditRepository{Queries: queries},
 		versions:     versionRepository{Queries: queries},
-		restoreJobs:  restoreRepository{Queries: queries},
+		restoreJobs:  restoreRepository{Queries: queries, db: q},
 		users:        userRepository{Queries: queries, db: q},
 	}
 }
@@ -220,4 +222,84 @@ func (r userRepository) ReplaceUserRoleAssignments(ctx context.Context, arg Repl
 		return nil, err
 	}
 	return created, nil
+}
+
+func (r requestRepository) TransitionWithSecretViewGrant(ctx context.Context, arg TransitionWithSecretViewGrantParams) (db.Request, db.SecretView, error) {
+	beginner, ok := r.db.(txBeginner)
+	if !ok || beginner == nil {
+		return db.Request{}, db.SecretView{}, ErrTransactionsUnavailable
+	}
+
+	tx, err := beginner.Begin(ctx)
+	if err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	queries := r.Queries.WithTx(tx)
+	updated, err := queries.UpdateRequestStatus(ctx, arg.Update)
+	if err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	if arg.Decision != nil {
+		if _, err := queries.CreateRequestDecision(ctx, *arg.Decision); err != nil {
+			return db.Request{}, db.SecretView{}, err
+		}
+	}
+	for _, step := range arg.Steps {
+		if _, err := queries.CreateRequestStep(ctx, step); err != nil {
+			return db.Request{}, db.SecretView{}, err
+		}
+	}
+	if _, err := queries.CreateAuditEvent(ctx, arg.RequestAudit); err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	grant, err := queries.CreateSecretView(ctx, arg.SecretView)
+	if err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	if _, err := queries.CreateAuditEvent(ctx, arg.SecretViewAudit); err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return db.Request{}, db.SecretView{}, err
+	}
+	return updated, grant, nil
+}
+
+func (r restoreRepository) CreateRestoreRequestWithJob(ctx context.Context, arg CreateRestoreRequestWithJobParams) (db.Request, db.RestoreJob, error) {
+	beginner, ok := r.db.(txBeginner)
+	if !ok || beginner == nil {
+		return db.Request{}, db.RestoreJob{}, ErrTransactionsUnavailable
+	}
+
+	tx, err := beginner.Begin(ctx)
+	if err != nil {
+		return db.Request{}, db.RestoreJob{}, err
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	queries := r.Queries.WithTx(tx)
+	request, err := queries.CreateRequest(ctx, arg.Request)
+	if err != nil {
+		return db.Request{}, db.RestoreJob{}, err
+	}
+	if _, err := queries.CreateRequestStep(ctx, arg.Step); err != nil {
+		return db.Request{}, db.RestoreJob{}, err
+	}
+	if _, err := queries.CreateAuditEvent(ctx, arg.AuditEvent); err != nil {
+		return db.Request{}, db.RestoreJob{}, err
+	}
+	job, err := queries.CreateRestoreJob(ctx, arg.RestoreJob)
+	if err != nil {
+		return db.Request{}, db.RestoreJob{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return db.Request{}, db.RestoreJob{}, err
+	}
+	return request, job, nil
 }

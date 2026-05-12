@@ -2,7 +2,9 @@ package requests
 
 import (
 	"context"
+	"errors"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/domain/requeststate"
 	"github.com/wati/config-center/apps/api/internal/repository"
@@ -24,9 +26,17 @@ func transitionExecutionStatus(ctx context.Context, repo repository.RequestRepos
 	}
 	updated, err := repo.UpdateRequestStatus(ctx, update)
 	if err != nil {
+		if event == requeststate.EventStartExecution && isUniqueViolation(err) {
+			return db.Request{}, ErrScopeLocked
+		}
 		return db.Request{}, ErrRepositoryUnavailable
 	}
 	return updated, nil
+}
+
+func isUniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }
 
 func adapterRefs(source db.Source, fragment db.Fragment) (adapter.SourceRef, adapter.FragmentRef, error) {

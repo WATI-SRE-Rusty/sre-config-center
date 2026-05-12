@@ -49,6 +49,7 @@ type RequestRepository interface {
 	UpdateRequestStatus(ctx context.Context, arg db.UpdateRequestStatusParams) (db.Request, error)
 	CreateRequestDecision(ctx context.Context, arg db.CreateRequestDecisionParams) (db.RequestDecision, error)
 	CreateRequestStep(ctx context.Context, arg db.CreateRequestStepParams) (db.RequestStep, error)
+	TransitionWithSecretViewGrant(ctx context.Context, arg TransitionWithSecretViewGrantParams) (db.Request, db.SecretView, error)
 }
 
 type SecretViewRepository interface {
@@ -75,6 +76,7 @@ type VersionRepository interface {
 
 type RestoreRepository interface {
 	CreateRestoreJob(ctx context.Context, arg db.CreateRestoreJobParams) (db.RestoreJob, error)
+	CreateRestoreRequestWithJob(ctx context.Context, arg CreateRestoreRequestWithJobParams) (db.Request, db.RestoreJob, error)
 	GetRestoreJobByRequestID(ctx context.Context, requestID string) (db.RestoreJob, error)
 	UpdateRestoreJobStatus(ctx context.Context, arg db.UpdateRestoreJobStatusParams) (db.RestoreJob, error)
 }
@@ -100,4 +102,20 @@ type ReplaceUserRoleAssignmentsParams struct {
 	RevokedAt  pgtype.Timestamptz
 	Roles      []db.CreateRoleAssignmentParams
 	AuditEvent db.CreateAuditEventParams
+}
+
+type TransitionWithSecretViewGrantParams struct {
+	Update          db.UpdateRequestStatusParams
+	Decision        *db.CreateRequestDecisionParams
+	Steps           []db.CreateRequestStepParams
+	RequestAudit    db.CreateAuditEventParams
+	SecretView      db.CreateSecretViewParams
+	SecretViewAudit db.CreateAuditEventParams
+}
+
+type CreateRestoreRequestWithJobParams struct {
+	Request    db.CreateRequestParams
+	Step       db.CreateRequestStepParams
+	AuditEvent db.CreateAuditEventParams
+	RestoreJob db.CreateRestoreJobParams
 }

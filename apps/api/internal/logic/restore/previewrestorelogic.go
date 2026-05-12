@@ -36,7 +36,7 @@ func (l *PreviewRestoreLogic) PreviewRestore(r *http.Request, req *types.Restore
 	if err != nil {
 		return nil, err
 	}
-	registry, users, versions, _, err := repositories(l.svcCtx)
+	registry, users, _, _, versions, _, err := repositories(l.svcCtx)
 	if err != nil {
 		return nil, err
 	}

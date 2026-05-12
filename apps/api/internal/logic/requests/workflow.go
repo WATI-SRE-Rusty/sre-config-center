@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
@@ -74,7 +75,6 @@ type transitionInput struct {
 	decision        string
 	requireApprover bool
 	allowRequester  bool
-	secretViews     repository.SecretViewRepository
 }
 
 func transitionRequest(ctx context.Context, req *http.Request, actorID string, actorEmail string, actorRole string, registry repository.RegistryRepository, users repository.UserRepository, requests repository.RequestRepository, audit repository.AuditRepository, input transitionInput) (*types.RequestResponse, error) {
@@ -121,6 +121,29 @@ func transitionRequest(ctx context.Context, req *http.Request, actorID string, a
 	case requeststate.EventApprove:
 		update.ApprovedAt = nullableTimestamptz(ts)
 	}
+	if request.Type == "view_secret" && next == requeststate.StateApproved {
+		decision, steps, requestAudit, err := transitionSideEffects(req, actorID, actorEmail, string(selectedRole), request.ID, input, next, ts)
+		if err != nil {
+			return nil, ErrRepositoryUnavailable
+		}
+		grantInfo, secretView, secretViewAudit, err := buildSecretViewGrant(req, actorID, actorEmail, string(selectedRole), request, ts)
+		if err != nil {
+			return nil, err
+		}
+		updated, grant, err := requests.TransitionWithSecretViewGrant(ctx, repository.TransitionWithSecretViewGrantParams{
+			Update:          update,
+			Decision:        decision,
+			Steps:           steps,
+			RequestAudit:    requestAudit,
+			SecretView:      secretView,
+			SecretViewAudit: secretViewAudit,
+		})
+		if err != nil {
+			return nil, ErrRepositoryUnavailable
+		}
+		grantInfo.Id = grant.ID
+		return &types.RequestResponse{Request: mapRequest(updated), SecretView: grantInfo}, nil
+	}
 	updated, err := requests.UpdateRequestStatus(ctx, update)
 	if err != nil {
 		return nil, ErrRepositoryUnavailable
@@ -152,28 +175,14 @@ func transitionRequest(ctx context.Context, req *http.Request, actorID string, a
 	}); err != nil {
 		return nil, ErrRepositoryUnavailable
 	}
-	response := &types.RequestResponse{Request: mapRequest(updated)}
-	if request.Type == "view_secret" && next == requeststate.StateApproved {
-		grant, err := createSecretViewGrant(ctx, req, input.secretViews, audit, actorID, actorEmail, string(selectedRole), request)
-		if err != nil {
-			return nil, err
-		}
-		response.SecretView = grant
-	}
-	return response, nil
+	return &types.RequestResponse{Request: mapRequest(updated)}, nil
 }
 
 func createStep(ctx context.Context, repo repository.RequestRepository, requestID string, stepName string) error {
 	if stepName == "" {
 		return nil
 	}
-	_, err := repo.CreateRequestStep(ctx, db.CreateRequestStepParams{
-		ID:        newID("step"),
-		RequestID: requestID,
-		StepName:  stepName,
-		Status:    "succeeded",
-		Metadata:  []byte(`{}`),
-	})
+	_, err := repo.CreateRequestStep(ctx, requestStepParams(requestID, stepName))
 	if err != nil {
 		return ErrRepositoryUnavailable
 	}
@@ -181,11 +190,20 @@ func createStep(ctx context.Context, repo repository.RequestRepository, requestI
 }
 
 func createAudit(ctx context.Context, req *http.Request, repo repository.AuditRepository, actorID string, actorEmail string, actorRole string, action string, metadata map[string]any) error {
-	body, err := json.Marshal(observability.RedactMap(metadata))
+	params, err := auditParams(req, actorID, actorEmail, actorRole, action, metadata)
 	if err != nil {
 		return err
 	}
-	_, err = repo.CreateAuditEvent(ctx, db.CreateAuditEventParams{
+	_, err = repo.CreateAuditEvent(ctx, params)
+	return err
+}
+
+func auditParams(req *http.Request, actorID string, actorEmail string, actorRole string, action string, metadata map[string]any) (db.CreateAuditEventParams, error) {
+	body, err := json.Marshal(observability.RedactMap(metadata))
+	if err != nil {
+		return db.CreateAuditEventParams{}, err
+	}
+	return db.CreateAuditEventParams{
 		ID:               newID("audit"),
 		ActorUserID:      nullableText(actorID),
 		ActorEmail:       actorEmail,
@@ -193,9 +211,57 @@ func createAudit(ctx context.Context, req *http.Request, repo repository.AuditRe
 		Action:           action,
 		Result:           "succeeded",
 		ClientIp:         nullableText(clientIP(req)),
-		UserAgent:        nullableText(req.UserAgent()),
+		UserAgent:        nullableText(userAgent(req)),
 		RedactedMetadata: body,
 		CreatedAt:        nullableTimestamptz(now()),
+	}, nil
+}
+
+func userAgent(req *http.Request) string {
+	if req == nil {
+		return ""
+	}
+	return req.UserAgent()
+}
+
+func transitionSideEffects(req *http.Request, actorID string, actorEmail string, actorRole string, requestID string, input transitionInput, next requeststate.State, ts time.Time) (*db.CreateRequestDecisionParams, []db.CreateRequestStepParams, db.CreateAuditEventParams, error) {
+	var decision *db.CreateRequestDecisionParams
+	if input.decision != "" {
+		decision = &db.CreateRequestDecisionParams{
+			ID:        newID("decision"),
+			RequestID: requestID,
+			Decision:  input.decision,
+			ActorID:   actorID,
+			ActorRole: actorRole,
+			Reason:    input.reason,
+			CreatedAt: nullableTimestamptz(ts),
+		}
+	}
+	steps := make([]db.CreateRequestStepParams, 0, 1+len(input.extraStepNames))
+	if input.stepName != "" {
+		steps = append(steps, requestStepParams(requestID, input.stepName))
+	}
+	for _, stepName := range input.extraStepNames {
+		if stepName != "" {
+			steps = append(steps, requestStepParams(requestID, stepName))
+		}
+	}
+	auditEvent, err := auditParams(req, actorID, actorEmail, actorRole, "request."+string(input.event), map[string]any{
+		"request_id": requestID,
+		"status":     string(next),
 	})
-	return err
+	if err != nil {
+		return nil, nil, db.CreateAuditEventParams{}, err
+	}
+	return decision, steps, auditEvent, nil
+}
+
+func requestStepParams(requestID string, stepName string) db.CreateRequestStepParams {
+	return db.CreateRequestStepParams{
+		ID:        newID("step"),
+		RequestID: requestID,
+		StepName:  stepName,
+		Status:    "succeeded",
+		Metadata:  []byte(`{}`),
+	}
 }
