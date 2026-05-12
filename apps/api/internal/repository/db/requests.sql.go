@@ -413,6 +413,52 @@ func (q *Queries) ListRecentRequests(ctx context.Context, limit int32) ([]Reques
 	return items, nil
 }
 
+const startRequestExecution = `-- name: StartRequestExecution :one
+UPDATE requests
+SET
+    status = 'executing',
+    executed_at = COALESCE($2, executed_at)
+WHERE id = $1
+  AND status = 'approved'
+RETURNING id, request_no, type, status, service_id, environment_id, source_id, fragment_id, requester_id, requester_role, required_approver_role, approval_rule, idempotency_key, expected_native_revision, payload_ref, redacted_payload, redacted_diff, created_at, submitted_at, approved_at, executed_at, completed_at, expires_at
+`
+
+type StartRequestExecutionParams struct {
+	ID         string             `json:"id"`
+	ExecutedAt pgtype.Timestamptz `json:"executed_at"`
+}
+
+func (q *Queries) StartRequestExecution(ctx context.Context, arg StartRequestExecutionParams) (Request, error) {
+	row := q.db.QueryRow(ctx, startRequestExecution, arg.ID, arg.ExecutedAt)
+	var i Request
+	err := row.Scan(
+		&i.ID,
+		&i.RequestNo,
+		&i.Type,
+		&i.Status,
+		&i.ServiceID,
+		&i.EnvironmentID,
+		&i.SourceID,
+		&i.FragmentID,
+		&i.RequesterID,
+		&i.RequesterRole,
+		&i.RequiredApproverRole,
+		&i.ApprovalRule,
+		&i.IdempotencyKey,
+		&i.ExpectedNativeRevision,
+		&i.PayloadRef,
+		&i.RedactedPayload,
+		&i.RedactedDiff,
+		&i.CreatedAt,
+		&i.SubmittedAt,
+		&i.ApprovedAt,
+		&i.ExecutedAt,
+		&i.CompletedAt,
+		&i.ExpiresAt,
+	)
+	return i, err
+}
+
 const updateRequestStatus = `-- name: UpdateRequestStatus :one
 UPDATE requests
 SET

@@ -81,6 +81,15 @@ SET
 WHERE id = $1
 RETURNING *;
 
+-- name: StartRequestExecution :one
+UPDATE requests
+SET
+    status = 'executing',
+    executed_at = COALESCE($2, executed_at)
+WHERE id = $1
+  AND status = 'approved'
+RETURNING *;
+
 -- name: CreateRequestDecision :one
 INSERT INTO request_decisions (
     id,

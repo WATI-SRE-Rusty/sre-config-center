@@ -50,6 +50,7 @@ type Querier interface {
 	RevokeActiveRoleAssignmentsForUser(ctx context.Context, arg RevokeActiveRoleAssignmentsForUserParams) error
 	RevokeSessionByHash(ctx context.Context, arg RevokeSessionByHashParams) error
 	SetSourceCurrentVersion(ctx context.Context, arg SetSourceCurrentVersionParams) error
+	StartRequestExecution(ctx context.Context, arg StartRequestExecutionParams) (Request, error)
 	TouchSessionLastSeen(ctx context.Context, arg TouchSessionLastSeenParams) error
 	UpdateRequestStatus(ctx context.Context, arg UpdateRequestStatusParams) (Request, error)
 	UpdateRestoreJobStatus(ctx context.Context, arg UpdateRestoreJobStatusParams) (RestoreJob, error)

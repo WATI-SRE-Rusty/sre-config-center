@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/domain/requeststate"
@@ -17,18 +18,26 @@ func transitionExecutionStatus(ctx context.Context, repo repository.RequestRepos
 		return db.Request{}, ErrInvalidStateTransition
 	}
 	ts := now()
+	if event == requeststate.EventStartExecution {
+		updated, err := repo.StartRequestExecution(ctx, db.StartRequestExecutionParams{
+			ID:         request.ID,
+			ExecutedAt: nullableTimestamptz(ts),
+		})
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) || isUniqueViolation(err) {
+				return db.Request{}, ErrScopeLocked
+			}
+			return db.Request{}, ErrRepositoryUnavailable
+		}
+		return updated, nil
+	}
 	update := db.UpdateRequestStatusParams{ID: request.ID, Status: string(next)}
 	switch event {
-	case requeststate.EventStartExecution:
-		update.ExecutedAt = nullableTimestamptz(ts)
 	case requeststate.EventComplete:
 		update.CompletedAt = nullableTimestamptz(ts)
 	}
 	updated, err := repo.UpdateRequestStatus(ctx, update)
 	if err != nil {
-		if event == requeststate.EventStartExecution && isUniqueViolation(err) {
-			return db.Request{}, ErrScopeLocked
-		}
 		return db.Request{}, ErrRepositoryUnavailable
 	}
 	return updated, nil

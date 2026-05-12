@@ -313,8 +313,24 @@ func TestExecuteRequestReturnsScopeLockedWhenScopeAlreadyExecuting(t *testing.T)
 
 func TestExecuteRequestReturnsScopeLockedOnAtomicExecutingConstraint(t *testing.T) {
 	requestRepo := &fakeRequestRepository{
-		request:   testRequestRow("req-001", "approved", "sre"),
-		updateErr: &pgconn.PgError{Code: "23505"},
+		request:  testRequestRow("req-001", "approved", "sre"),
+		startErr: &pgconn.PgError{Code: "23505"},
+	}
+	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
+		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
+	}, successfulReaders()))
+
+	_, err := logic.ExecuteRequest(authedRequest(http.MethodPost, "/api/v1/requests/req-001/execute"), &types.RequestPath{RequestId: "req-001"})
+
+	if !errors.Is(err, ErrScopeLocked) {
+		t.Fatalf("ExecuteRequest() error = %v, want %v", err, ErrScopeLocked)
+	}
+}
+
+func TestExecuteRequestReturnsScopeLockedWhenAlreadyStarted(t *testing.T) {
+	requestRepo := &fakeRequestRepository{
+		request:  testRequestRow("req-001", "approved", "sre"),
+		startErr: pgx.ErrNoRows,
 	}
 	logic := NewExecuteRequestLogic(context.Background(), testServiceContextWithReaders("sre", "active", requestRepo, []db.RoleAssignment{
 		scopedRole("sre", "whatsapp_inbox", "mt-dev"),
@@ -514,6 +530,7 @@ type fakeRequestRepository struct {
 	executingCount    int64
 	stepErr           error
 	updateErr         error
+	startErr          error
 	created           []db.CreateRequestParams
 	updates           []db.UpdateRequestStatusParams
 	decisions         []db.CreateRequestDecisionParams
@@ -567,6 +584,19 @@ func (f *fakeRequestRepository) UpdateRequestStatus(ctx context.Context, arg db.
 	f.request.ApprovedAt = arg.ApprovedAt
 	f.request.ExecutedAt = arg.ExecutedAt
 	f.request.CompletedAt = arg.CompletedAt
+	return f.request, nil
+}
+func (f *fakeRequestRepository) StartRequestExecution(ctx context.Context, arg db.StartRequestExecutionParams) (db.Request, error) {
+	if f.startErr != nil {
+		return db.Request{}, f.startErr
+	}
+	f.updates = append(f.updates, db.UpdateRequestStatusParams{
+		ID:         arg.ID,
+		Status:     "executing",
+		ExecutedAt: arg.ExecutedAt,
+	})
+	f.request.Status = "executing"
+	f.request.ExecutedAt = arg.ExecutedAt
 	return f.request, nil
 }
 func (f *fakeRequestRepository) CreateRequestDecision(ctx context.Context, arg db.CreateRequestDecisionParams) (db.RequestDecision, error) {

@@ -47,6 +47,7 @@ type RequestRepository interface {
 	GetRequestByIdempotencyKey(ctx context.Context, arg db.GetRequestByIdempotencyKeyParams) (db.Request, error)
 	ListRecentRequests(ctx context.Context, limit int32) ([]db.Request, error)
 	UpdateRequestStatus(ctx context.Context, arg db.UpdateRequestStatusParams) (db.Request, error)
+	StartRequestExecution(ctx context.Context, arg db.StartRequestExecutionParams) (db.Request, error)
 	CreateRequestDecision(ctx context.Context, arg db.CreateRequestDecisionParams) (db.RequestDecision, error)
 	CreateRequestStep(ctx context.Context, arg db.CreateRequestStepParams) (db.RequestStep, error)
 	TransitionWithSecretViewGrant(ctx context.Context, arg TransitionWithSecretViewGrantParams) (db.Request, db.SecretView, error)
