@@ -16,6 +16,7 @@ import (
 	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
 	"github.com/wati/config-center/apps/api/internal/domain/secretview"
+	"github.com/wati/config-center/apps/api/internal/observability"
 	"github.com/wati/config-center/apps/api/internal/repository"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
 	"github.com/wati/config-center/apps/api/internal/svc"
@@ -204,7 +205,7 @@ func mapRepositoryNotFound(err error) error {
 }
 
 func createAudit(ctx context.Context, req *http.Request, repo repository.AuditRepository, actor authruntime.Actor, action string, metadata map[string]any) error {
-	body, err := json.Marshal(metadata)
+	body, err := json.Marshal(observability.RedactMap(metadata))
 	if err != nil {
 		return err
 	}

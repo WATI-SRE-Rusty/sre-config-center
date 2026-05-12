@@ -17,6 +17,19 @@ type ErrorResponse {
 	Error ErrorBody `json:"error"`
 }
 
+type HealthResponse {
+	Status string            `json:"status"`
+	Checks map[string]string `json:"checks,optional"`
+}
+
+type MetricsResponse {
+	UptimeSeconds       int64 `json:"uptime_seconds"`
+	RequestsTotal       int64 `json:"requests_total"`
+	SecretViewsTotal    int64 `json:"secret_views_total"`
+	SourceVersionsTotal int64 `json:"source_versions_total"`
+	RestoreJobsTotal    int64 `json:"restore_jobs_total"`
+}
+
 type UserInfo {
 	Id          string `json:"id"`
 	Email       string `json:"email"`
@@ -337,6 +350,21 @@ service configcenter {
 
 	@handler Logout
 	post /logout
+}
+
+@server (
+	group:  health
+	prefix: /api/v1
+)
+service configcenter {
+	@handler LiveHealth
+	get /health/live returns (HealthResponse)
+
+	@handler ReadyHealth
+	get /health/ready returns (HealthResponse)
+
+	@handler GetMetrics
+	get /metrics returns (MetricsResponse)
 }
 
 @server (

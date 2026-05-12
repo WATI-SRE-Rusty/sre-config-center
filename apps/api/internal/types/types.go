@@ -89,6 +89,19 @@ type FragmentVersionInfo struct {
 	NativeRevision  string `json:"native_revision"`
 }
 
+type HealthResponse struct {
+	Status string            `json:"status"`
+	Checks map[string]string `json:"checks,optional"`
+}
+
+type MetricsResponse struct {
+	UptimeSeconds       int64 `json:"uptime_seconds"`
+	RequestsTotal       int64 `json:"requests_total"`
+	SecretViewsTotal    int64 `json:"secret_views_total"`
+	SourceVersionsTotal int64 `json:"source_versions_total"`
+	RestoreJobsTotal    int64 `json:"restore_jobs_total"`
+}
+
 type PermissionSummary struct {
 	CanManageUsers        bool `json:"can_manage_users"`
 	CanDirectApply        bool `json:"can_direct_apply"`
