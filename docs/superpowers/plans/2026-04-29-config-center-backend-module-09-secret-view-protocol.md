@@ -4,6 +4,12 @@
 
 **Goal:** Implement the approved secret-view protocol with one-time token validation, fake-adapter secret resolution, no-store consume responses, and redacted audit events.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `5829567 feat: implement secret view protocol`
+
+**Merged commit:** `21c2174 merge: config center backend module 09`
+
 **Architecture:** Keep request approval integration in `internal/logic/requests` so approved `view_secret` requests create a `secret_views` grant and one-time token. Keep consume orchestration in `internal/logic/secretviews`; handlers parse input, map stable errors, and set no-store headers. Extend the adapter contract with fake-backed `ResolveSecret` only; real Secret Manager/Kubernetes/NFS adapters remain Module 11.
 
 **Tech Stack:** Go 1.24, go-zero 1.9.x, goctl 1.10.1, PostgreSQL/sqlc repositories, pgx/v5, in-memory adapter test doubles, Go `testing`.
@@ -129,9 +135,9 @@ post /secret-views/:secretViewId/consume (SecretViewConsumeRequest) returns (Sec
 
 - [x] Run `cd apps/api && go test ./...`.
 - [x] Run `npm test`.
-- [ ] Commit Module 09 on `codex/config-center-backend-module-09`.
-- [ ] Merge locally to `main`.
-- [ ] Update Module 09 plan and roadmap status after merge.
+- [x] Commit Module 09 on `codex/config-center-backend-module-09`.
+- [x] Merge locally to `main`.
+- [x] Update Module 09 plan and roadmap status after merge.
 
 ## Self-Review
 

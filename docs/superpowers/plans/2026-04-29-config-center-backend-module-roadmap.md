@@ -148,6 +148,10 @@ Read these before implementing any module:
 
 ### Module 09: Secret View Protocol
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-09-secret-view-protocol.md`
+
 **Purpose:** Implement `view_secret` request integration, `secret_views` rows, single-use token validation, consume endpoint, no-store response headers, and redacted audit events.
 
 **Exit criteria:**
@@ -220,11 +224,12 @@ Read these before implementing any module:
 - Module 06: Registry And Managed Source Read APIs
 - Module 07: Request And Built-In Approval Workflow
 - Module 08: Execution Orchestrator, Locks, And Idempotency
+- Module 09: Secret View Protocol
 
 ## Current Next Step
 
-Start with Module 09:
+Start with Module 10:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-09-secret-view-protocol.md`
-- Implement approved secret view consume-once protocol, token validation, no-store response headers, and redacted audit events.
-- Keep plaintext limited to the consume response body; never persist plaintext in audit events or database rows.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-10-version-snapshot-and-restore-foundation.md`
+- Implement source version chain, snapshot metadata, restore preview, and restore request creation without real native restore adapters.
+- Ensure restore execution creates a new current version rather than mutating historical rows.
