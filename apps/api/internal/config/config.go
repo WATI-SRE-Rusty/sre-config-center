@@ -9,6 +9,7 @@ type Config struct {
 	rest.RestConf
 	Database DatabaseConf `json:",optional"`
 	Auth     AuthConf     `json:",optional"`
+	Adapters AdapterConf  `json:",optional"`
 }
 
 type DatabaseConf struct {
@@ -26,4 +27,9 @@ type AuthConf struct {
 	GoogleClientID     string   `json:",optional"`
 	GoogleClientSecret string   `json:",optional"`
 	GoogleScopes       []string `json:",optional"`
+}
+
+type AdapterConf struct {
+	Enabled bool   `json:",optional"`
+	NFSRoot string `json:",optional"`
 }
