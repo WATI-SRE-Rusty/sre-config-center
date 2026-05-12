@@ -4,6 +4,12 @@
 
 **Goal:** Implement production-shaped source adapters for Helm values, Cloud Run env vars, Cloud Run secret env bindings, Secret Manager secret values, Kubernetes Secrets, and NFS files.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `de5045d feat: implement source adapters`
+
+**Merged commit:** `c03da68 merge: config center backend module 11`
+
 **Architecture:** Keep the existing `adapter.Connector` contract and add source-type connectors behind small client interfaces. Use deterministic parser/renderer logic and fake client implementations in tests so no Helm, Cloud Run, Secret Manager, Kubernetes, or NFS external system is contacted during CI. Register adapters through service context only when explicitly configured; otherwise tests and local scaffold keep using injected registries.
 
 **Tech Stack:** Go 1.24, standard-library JSON/YAML-compatible parsing where practical, adapter client interfaces, Go `testing`.
@@ -109,9 +115,9 @@
 
 - [x] Run `cd apps/api && go test ./...`.
 - [x] Run `npm test`.
-- [ ] Commit Module 11 on `codex/config-center-backend-module-11`.
-- [ ] Merge locally to `main`.
-- [ ] Update Module 11 plan and roadmap status after merge.
+- [x] Commit Module 11 on `codex/config-center-backend-module-11`.
+- [x] Merge locally to `main`.
+- [x] Update Module 11 plan and roadmap status after merge.
 
 ## Self-Review
 

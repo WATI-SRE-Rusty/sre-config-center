@@ -179,6 +179,10 @@ Read these before implementing any module:
 
 ### Module 11: Source Adapters
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-11-source-adapters.md`
+
 **Purpose:** Implement real adapters one source type at a time.
 
 **Adapter order:**
@@ -230,11 +234,12 @@ Read these before implementing any module:
 - Module 08: Execution Orchestrator, Locks, And Idempotency
 - Module 09: Secret View Protocol
 - Module 10: Version, Snapshot, And Restore Foundation
+- Module 11: Source Adapters
 
 ## Current Next Step
 
-Start with Module 11:
+Start with Module 12:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-11-source-adapters.md`
-- Implement real source adapters in order: Helm values, Cloud Run `envs`, Cloud Run `envs_secret`, Secret Manager secret value, Kubernetes Secret, and NFS file.
-- Preserve masking rules, conflict detection, backup/apply/restore boundaries, and secret-resolution safety for each adapter.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-12-observability-hardening-and-release-readiness.md`
+- Add structured audit coverage, metrics, operational health checks, request logging redaction checks, and CI commands.
+- Ensure health endpoints cover process and database readiness and CI runs Node doc/prototype tests plus Go backend tests.
