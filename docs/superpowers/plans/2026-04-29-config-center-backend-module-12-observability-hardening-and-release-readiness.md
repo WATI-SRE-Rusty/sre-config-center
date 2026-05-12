@@ -4,6 +4,12 @@
 
 **Goal:** Add operational health endpoints, lightweight metrics, sensitive-value redaction checks, and CI commands for backend release readiness.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `cbb9779 feat: add observability hardening release readiness`
+
+**Merged commit:** `e75d378 merge: config center backend module 12`
+
 **Architecture:** Keep health and metrics handlers thin and dependency-light. Add a small observability package for redaction and in-process counters, expose health endpoints through the go-zero API contract, and add GitHub Actions CI for Node doc/prototype tests and Go backend tests. Avoid logging or metric labels that can contain secret plaintext.
 
 **Tech Stack:** Go 1.24, go-zero 1.10.1, PostgreSQL pgxpool ping checks, Go `testing`, Node test runner, GitHub Actions.
@@ -73,9 +79,9 @@
 
 - [x] Run `cd apps/api && go test ./...`.
 - [x] Run `npm test`.
-- [ ] Commit Module 12 on `codex/config-center-backend-module-12`.
-- [ ] Merge locally to `main`.
-- [ ] Update Module 12 plan and roadmap status after merge.
+- [x] Commit Module 12 on `codex/config-center-backend-module-12`.
+- [x] Merge locally to `main`.
+- [x] Update Module 12 plan and roadmap status after merge.
 
 ## Self-Review
 

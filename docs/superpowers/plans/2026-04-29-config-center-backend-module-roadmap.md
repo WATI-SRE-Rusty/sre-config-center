@@ -202,6 +202,10 @@ Read these before implementing any module:
 
 ### Module 12: Observability, Hardening, And Release Readiness
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-12-observability-hardening-and-release-readiness.md`
+
 **Purpose:** Add structured audit coverage, metrics, operational health checks, request logging redaction checks, and CI commands.
 
 **Exit criteria:**
@@ -235,11 +239,11 @@ Read these before implementing any module:
 - Module 09: Secret View Protocol
 - Module 10: Version, Snapshot, And Restore Foundation
 - Module 11: Source Adapters
+- Module 12: Observability, Hardening, And Release Readiness
 
 ## Current Next Step
 
-Start with Module 12:
+Backend module sequence is complete.
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-12-observability-hardening-and-release-readiness.md`
-- Add structured audit coverage, metrics, operational health checks, request logging redaction checks, and CI commands.
-- Ensure health endpoints cover process and database readiness and CI runs Node doc/prototype tests plus Go backend tests.
+- Run final release review when ready.
+- Push `main` after confirming the existing user-owned PRD/UI/prototype/screenshot/OpenSpec working-tree changes should remain local or be committed separately.
