@@ -19,3 +19,7 @@ Auth:
     - openid
     - email
     - profile
+
+Adapters:
+  Enabled: false
+  NFSRoot: ""

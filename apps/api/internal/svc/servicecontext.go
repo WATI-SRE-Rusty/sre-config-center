@@ -38,6 +38,10 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	ctx.DBPool = pool
 	ctx.Repositories = repository.NewPostgresRepositories(pool)
 	ctx.Auth = newAuthRuntime(c, ctx.Repositories)
+	ctx.SourceReaders = adapter.NewNativeRegistry(adapter.NativeConfig{
+		Enabled: c.Adapters.Enabled,
+		NFSRoot: c.Adapters.NFSRoot,
+	})
 	return ctx
 }
 
