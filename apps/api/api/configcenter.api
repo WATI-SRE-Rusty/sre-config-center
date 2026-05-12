@@ -276,6 +276,48 @@ type SecretViewConsumeResponse {
 	ExpiresAt    string `json:"expires_at"`
 }
 
+type SourceVersionsPath {
+	SourceId string `path:"sourceId"`
+}
+
+type SourceVersionInfo {
+	Id             string `json:"id"`
+	SourceId       string `json:"source_id"`
+	VersionNo      int64  `json:"version_no"`
+	NativeRevision string `json:"native_revision"`
+	SnapshotId     string `json:"snapshot_id,optional"`
+	CreatedAt      string `json:"created_at"`
+}
+
+type SourceVersionListResponse {
+	Versions []SourceVersionInfo `json:"versions"`
+}
+
+type RestorePreviewRequest {
+	SourceId        string `json:"source_id"`
+	FromVersionId   string `json:"from_version_id"`
+	TargetVersionId string `json:"target_version_id"`
+}
+
+type RestorePreviewResponse {
+	SourceId        string            `json:"source_id"`
+	FromVersion     SourceVersionInfo `json:"from_version"`
+	TargetVersion   SourceVersionInfo `json:"target_version"`
+	Impact          string            `json:"impact"`
+	RedactedSummary string            `json:"redacted_summary"`
+}
+
+type RestoreRequestBody {
+	Type            string `json:"type"`
+	Service         string `json:"service"`
+	Environment     string `json:"environment"`
+	SourceId        string `json:"source_id"`
+	FromVersionId   string `json:"from_version_id"`
+	TargetVersionId string `json:"target_version_id"`
+	Reason          string `json:"reason"`
+	IdempotencyKey  string `json:"idempotency_key,optional"`
+}
+
 @server (
 	group:  auth
 	prefix: /api/v1/auth
@@ -382,5 +424,26 @@ service configcenter {
 service configcenter {
 	@handler ConsumeSecretView
 	post /secret-views/:secretViewId/consume (SecretViewConsumeRequest) returns (SecretViewConsumeResponse)
+}
+
+@server (
+	group:  versions
+	prefix: /api/v1
+)
+service configcenter {
+	@handler ListSourceVersions
+	get /sources/:sourceId/versions (SourceVersionsPath) returns (SourceVersionListResponse)
+}
+
+@server (
+	group:  restore
+	prefix: /api/v1
+)
+service configcenter {
+	@handler PreviewRestore
+	post /restore/preview (RestorePreviewRequest) returns (RestorePreviewResponse)
+
+	@handler CreateRestoreRequest
+	post /restore/requests (RestoreRequestBody) returns (RequestResponse)
 }
 

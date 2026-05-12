@@ -209,6 +209,7 @@ func (f fakeRepositories) Requests() repository.RequestRepository         { retu
 func (f fakeRepositories) SecretViews() repository.SecretViewRepository   { return nil }
 func (f fakeRepositories) Audit() repository.AuditRepository              { return nil }
 func (f fakeRepositories) Versions() repository.VersionRepository         { return nil }
+func (f fakeRepositories) RestoreJobs() repository.RestoreRepository      { return nil }
 func (f fakeRepositories) Users() repository.UserRepository               { return f.users }
 
 type fakeAuthSessionRepository struct {

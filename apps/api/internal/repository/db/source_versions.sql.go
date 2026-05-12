@@ -134,6 +134,31 @@ func (q *Queries) CreateSourceVersion(ctx context.Context, arg CreateSourceVersi
 	return i, err
 }
 
+const getLatestSourceVersionForSource = `-- name: GetLatestSourceVersionForSource :one
+SELECT id, source_id, version_no, parent_version_id, origin_request_id, native_revision, snapshot_id, redacted_summary, created_at
+FROM source_versions
+WHERE source_id = $1
+ORDER BY version_no DESC
+LIMIT 1
+`
+
+func (q *Queries) GetLatestSourceVersionForSource(ctx context.Context, sourceID string) (SourceVersion, error) {
+	row := q.db.QueryRow(ctx, getLatestSourceVersionForSource, sourceID)
+	var i SourceVersion
+	err := row.Scan(
+		&i.ID,
+		&i.SourceID,
+		&i.VersionNo,
+		&i.ParentVersionID,
+		&i.OriginRequestID,
+		&i.NativeRevision,
+		&i.SnapshotID,
+		&i.RedactedSummary,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getSourceVersionByID = `-- name: GetSourceVersionByID :one
 SELECT id, source_id, version_no, parent_version_id, origin_request_id, native_revision, snapshot_id, redacted_summary, created_at
 FROM source_versions

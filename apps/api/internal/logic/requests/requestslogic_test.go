@@ -353,6 +353,31 @@ func TestExecuteRequestCompletesWithFakeAdapter(t *testing.T) {
 	}
 }
 
+func TestFinalizeSourceVersionCreatesNextVersionAndUpdatesCurrent(t *testing.T) {
+	withDeterministicClock(t)
+	repo := &fakeVersionRepository{
+		latest: db.SourceVersion{ID: "sv-old", SourceID: "src-env", VersionNo: 7},
+	}
+	request := testRequestRow("req-001", "executing", "sre")
+	request.RedactedPayload = []byte(`{"LOG_LEVEL":"debug"}`)
+	request.RedactedDiff = []byte(`{"LOG_LEVEL":["info","debug"]}`)
+
+	err := finalizeSourceVersion(context.Background(), repo, request, testRegistryRepository().source, "snapshot-uri", "rv-002")
+
+	if err != nil {
+		t.Fatalf("finalizeSourceVersion() error = %v", err)
+	}
+	if len(repo.snapshots) != 1 || repo.snapshots[0].StorageUri != "snapshot-uri" || repo.snapshots[0].EncryptionKeyRef != module10FakeEncryptionKeyRef {
+		t.Fatalf("snapshots = %+v, want fake snapshot metadata", repo.snapshots)
+	}
+	if len(repo.versions) != 1 || repo.versions[0].VersionNo != 8 || repo.versions[0].ParentVersionID.String != "sv-old" || repo.versions[0].NativeRevision != "rv-002" {
+		t.Fatalf("versions = %+v, want next version", repo.versions)
+	}
+	if len(repo.currentCalls) != 1 || repo.currentCalls[0].CurrentVersionID.String != "source_version-fixed" {
+		t.Fatalf("current version calls = %+v, want current source_version-fixed", repo.currentCalls)
+	}
+}
+
 func TestExecuteRequestMovesFinalizeStepFailureToFinalizeFailed(t *testing.T) {
 	request := testRequestRow("req-001", "approved", "sre")
 	request.ExpectedNativeRevision = pgtype.Text{String: "rv-001", Valid: true}
@@ -377,6 +402,7 @@ type fakeRepositories struct {
 	requests repository.RequestRepository
 	secrets  repository.SecretViewRepository
 	audit    repository.AuditRepository
+	versions repository.VersionRepository
 	users    repository.UserRepository
 }
 
@@ -385,7 +411,8 @@ func (f fakeRepositories) Registry() repository.RegistryRepository        { retu
 func (f fakeRepositories) Requests() repository.RequestRepository         { return f.requests }
 func (f fakeRepositories) SecretViews() repository.SecretViewRepository   { return f.secrets }
 func (f fakeRepositories) Audit() repository.AuditRepository              { return f.audit }
-func (f fakeRepositories) Versions() repository.VersionRepository         { return nil }
+func (f fakeRepositories) Versions() repository.VersionRepository         { return f.versions }
+func (f fakeRepositories) RestoreJobs() repository.RestoreRepository      { return nil }
 func (f fakeRepositories) Users() repository.UserRepository               { return f.users }
 
 type fakeAuthSessionRepository struct {
@@ -567,6 +594,54 @@ func (f *fakeSecretViewRepository) UpdateSecretViewStatus(context.Context, db.Up
 	return db.SecretView{}, nil
 }
 
+type fakeVersionRepository struct {
+	latest       db.SourceVersion
+	latestErr    error
+	snapshots    []db.CreateSnapshotParams
+	versions     []db.CreateSourceVersionParams
+	currentCalls []db.SetSourceCurrentVersionParams
+	createErr    error
+}
+
+var _ repository.VersionRepository = (*fakeVersionRepository)(nil)
+
+func (f *fakeVersionRepository) CreateSnapshot(ctx context.Context, arg db.CreateSnapshotParams) (db.Snapshot, error) {
+	if f.createErr != nil {
+		return db.Snapshot{}, f.createErr
+	}
+	f.snapshots = append(f.snapshots, arg)
+	return db.Snapshot{ID: arg.ID, SourceID: arg.SourceID, StorageUri: arg.StorageUri, ContentHash: arg.ContentHash, EncryptionKeyRef: arg.EncryptionKeyRef, ContainsSensitiveMaterial: arg.ContainsSensitiveMaterial, CreatedByRequestID: arg.CreatedByRequestID, CreatedAt: arg.CreatedAt}, nil
+}
+func (f *fakeVersionRepository) CreateSourceVersion(ctx context.Context, arg db.CreateSourceVersionParams) (db.SourceVersion, error) {
+	if f.createErr != nil {
+		return db.SourceVersion{}, f.createErr
+	}
+	f.versions = append(f.versions, arg)
+	return db.SourceVersion{ID: arg.ID, SourceID: arg.SourceID, VersionNo: arg.VersionNo, ParentVersionID: arg.ParentVersionID, OriginRequestID: arg.OriginRequestID, NativeRevision: arg.NativeRevision, SnapshotID: arg.SnapshotID, RedactedSummary: arg.RedactedSummary, CreatedAt: arg.CreatedAt}, nil
+}
+func (f *fakeVersionRepository) GetSourceVersionByID(context.Context, string) (db.SourceVersion, error) {
+	return db.SourceVersion{}, pgx.ErrNoRows
+}
+func (f *fakeVersionRepository) GetLatestSourceVersionForSource(context.Context, string) (db.SourceVersion, error) {
+	if f.latestErr != nil {
+		return db.SourceVersion{}, f.latestErr
+	}
+	if f.latest.ID == "" {
+		return db.SourceVersion{}, pgx.ErrNoRows
+	}
+	return f.latest, nil
+}
+func (f *fakeVersionRepository) ListSourceVersions(context.Context, string) ([]db.SourceVersion, error) {
+	return nil, nil
+}
+func (f *fakeVersionRepository) SetSourceCurrentVersion(ctx context.Context, arg db.SetSourceCurrentVersionParams) error {
+	if f.createErr != nil {
+		return f.createErr
+	}
+	f.currentCalls = append(f.currentCalls, arg)
+	return nil
+}
+
 type fakeAuditRepository struct {
 	events []db.CreateAuditEventParams
 }
@@ -631,6 +706,7 @@ func testServiceContextFull(role string, status string, requestRepo repository.R
 			requests: requestRepo,
 			secrets:  secretViews,
 			audit:    &fakeAuditRepository{},
+			versions: &fakeVersionRepository{},
 			users:    &fakeUserRepository{assignments: assignments},
 		},
 		Auth: &authruntime.Runtime{

@@ -14,6 +14,7 @@ type Repositories interface {
 	SecretViews() SecretViewRepository
 	Audit() AuditRepository
 	Versions() VersionRepository
+	RestoreJobs() RestoreRepository
 	Users() UserRepository
 }
 
@@ -67,8 +68,15 @@ type VersionRepository interface {
 	CreateSnapshot(ctx context.Context, arg db.CreateSnapshotParams) (db.Snapshot, error)
 	CreateSourceVersion(ctx context.Context, arg db.CreateSourceVersionParams) (db.SourceVersion, error)
 	GetSourceVersionByID(ctx context.Context, id string) (db.SourceVersion, error)
+	GetLatestSourceVersionForSource(ctx context.Context, sourceID string) (db.SourceVersion, error)
 	ListSourceVersions(ctx context.Context, sourceID string) ([]db.SourceVersion, error)
 	SetSourceCurrentVersion(ctx context.Context, arg db.SetSourceCurrentVersionParams) error
+}
+
+type RestoreRepository interface {
+	CreateRestoreJob(ctx context.Context, arg db.CreateRestoreJobParams) (db.RestoreJob, error)
+	GetRestoreJobByRequestID(ctx context.Context, requestID string) (db.RestoreJob, error)
+	UpdateRestoreJobStatus(ctx context.Context, arg db.UpdateRestoreJobStatusParams) (db.RestoreJob, error)
 }
 
 type UserRepository interface {

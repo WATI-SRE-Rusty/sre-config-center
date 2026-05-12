@@ -18,6 +18,7 @@ type PostgresRepositories struct {
 	secretViews  SecretViewRepository
 	audit        AuditRepository
 	versions     VersionRepository
+	restoreJobs  RestoreRepository
 	users        UserRepository
 }
 
@@ -45,6 +46,10 @@ type versionRepository struct {
 	*db.Queries
 }
 
+type restoreRepository struct {
+	*db.Queries
+}
+
 type userRepository struct {
 	*db.Queries
 	db db.DBTX
@@ -64,6 +69,7 @@ func NewPostgresRepositoriesWithQuerier(q db.DBTX) *PostgresRepositories {
 		secretViews:  secretViewRepository{Queries: queries},
 		audit:        auditRepository{Queries: queries},
 		versions:     versionRepository{Queries: queries},
+		restoreJobs:  restoreRepository{Queries: queries},
 		users:        userRepository{Queries: queries, db: q},
 	}
 }
@@ -90,6 +96,10 @@ func (r *PostgresRepositories) Audit() AuditRepository {
 
 func (r *PostgresRepositories) Versions() VersionRepository {
 	return r.versions
+}
+
+func (r *PostgresRepositories) RestoreJobs() RestoreRepository {
+	return r.restoreJobs
 }
 
 func (r *PostgresRepositories) Users() UserRepository {

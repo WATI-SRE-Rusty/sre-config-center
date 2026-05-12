@@ -55,6 +55,13 @@ FROM source_versions
 WHERE source_id = $1
 ORDER BY version_no DESC;
 
+-- name: GetLatestSourceVersionForSource :one
+SELECT *
+FROM source_versions
+WHERE source_id = $1
+ORDER BY version_no DESC
+LIMIT 1;
+
 -- name: SetSourceCurrentVersion :exec
 UPDATE sources
 SET

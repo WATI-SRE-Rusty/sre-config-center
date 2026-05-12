@@ -136,6 +136,31 @@ type RequestResponse struct {
 	SecretView SecretViewGrantInfo `json:"secret_view,optional"`
 }
 
+type RestorePreviewRequest struct {
+	SourceId        string `json:"source_id"`
+	FromVersionId   string `json:"from_version_id"`
+	TargetVersionId string `json:"target_version_id"`
+}
+
+type RestorePreviewResponse struct {
+	SourceId        string            `json:"source_id"`
+	FromVersion     SourceVersionInfo `json:"from_version"`
+	TargetVersion   SourceVersionInfo `json:"target_version"`
+	Impact          string            `json:"impact"`
+	RedactedSummary string            `json:"redacted_summary"`
+}
+
+type RestoreRequestBody struct {
+	Type            string `json:"type"`
+	Service         string `json:"service"`
+	Environment     string `json:"environment"`
+	SourceId        string `json:"source_id"`
+	FromVersionId   string `json:"from_version_id"`
+	TargetVersionId string `json:"target_version_id"`
+	Reason          string `json:"reason"`
+	IdempotencyKey  string `json:"idempotency_key,optional"`
+}
+
 type RoleAssignmentInfo struct {
 	Id              string `json:"id"`
 	Role            string `json:"role"`
@@ -217,6 +242,23 @@ type SourceSummary struct {
 	CurrentVersionId string `json:"current_version_id,optional"`
 	Status           string `json:"status"`
 	FragmentCount    int64  `json:"fragment_count"`
+}
+
+type SourceVersionInfo struct {
+	Id             string `json:"id"`
+	SourceId       string `json:"source_id"`
+	VersionNo      int64  `json:"version_no"`
+	NativeRevision string `json:"native_revision"`
+	SnapshotId     string `json:"snapshot_id,optional"`
+	CreatedAt      string `json:"created_at"`
+}
+
+type SourceVersionListResponse struct {
+	Versions []SourceVersionInfo `json:"versions"`
+}
+
+type SourceVersionsPath struct {
+	SourceId string `path:"sourceId"`
 }
 
 type UpdateUserRequest struct {

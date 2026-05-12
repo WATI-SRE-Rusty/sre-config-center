@@ -241,6 +241,7 @@ func (f fakePolicyRepositories) Requests() repository.RequestRepository         
 func (f fakePolicyRepositories) SecretViews() repository.SecretViewRepository   { return nil }
 func (f fakePolicyRepositories) Audit() repository.AuditRepository              { return nil }
 func (f fakePolicyRepositories) Versions() repository.VersionRepository         { return nil }
+func (f fakePolicyRepositories) RestoreJobs() repository.RestoreRepository      { return nil }
 func (f fakePolicyRepositories) Users() repository.UserRepository               { return f.users }
 
 type fakePolicyAuthSessionRepository struct {
