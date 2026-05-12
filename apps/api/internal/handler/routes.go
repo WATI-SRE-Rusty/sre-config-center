@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	auth "github.com/wati/config-center/apps/api/internal/handler/auth"
+	health "github.com/wati/config-center/apps/api/internal/handler/health"
 	policy "github.com/wati/config-center/apps/api/internal/handler/policy"
 	registry "github.com/wati/config-center/apps/api/internal/handler/registry"
 	requests "github.com/wati/config-center/apps/api/internal/handler/requests"
@@ -49,6 +50,27 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 		},
 		rest.WithPrefix("/api/v1/auth"),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				Method:  http.MethodGet,
+				Path:    "/health/live",
+				Handler: health.LiveHealthHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/health/ready",
+				Handler: health.ReadyHealthHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/metrics",
+				Handler: health.GetMetricsHandler(serverCtx),
+			},
+		},
+		rest.WithPrefix("/api/v1"),
 	)
 
 	server.AddRoutes(

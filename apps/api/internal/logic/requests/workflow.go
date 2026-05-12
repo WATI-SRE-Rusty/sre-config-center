@@ -10,6 +10,7 @@ import (
 	"github.com/wati/config-center/apps/api/internal/authruntime"
 	policydomain "github.com/wati/config-center/apps/api/internal/domain/policy"
 	"github.com/wati/config-center/apps/api/internal/domain/requeststate"
+	"github.com/wati/config-center/apps/api/internal/observability"
 	"github.com/wati/config-center/apps/api/internal/repository"
 	"github.com/wati/config-center/apps/api/internal/repository/db"
 	"github.com/wati/config-center/apps/api/internal/types"
@@ -180,7 +181,7 @@ func createStep(ctx context.Context, repo repository.RequestRepository, requestI
 }
 
 func createAudit(ctx context.Context, req *http.Request, repo repository.AuditRepository, actorID string, actorEmail string, actorRole string, action string, metadata map[string]any) error {
-	body, err := json.Marshal(metadata)
+	body, err := json.Marshal(observability.RedactMap(metadata))
 	if err != nil {
 		return err
 	}

@@ -5,11 +5,13 @@ package svc
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/wati/config-center/apps/api/internal/adapter"
 	"github.com/wati/config-center/apps/api/internal/authruntime"
 	"github.com/wati/config-center/apps/api/internal/config"
+	"github.com/wati/config-center/apps/api/internal/observability"
 	"github.com/wati/config-center/apps/api/internal/repository"
 )
 
@@ -19,11 +21,13 @@ type ServiceContext struct {
 	Repositories  repository.Repositories
 	Auth          *authruntime.Runtime
 	SourceReaders *adapter.Registry
+	Metrics       *observability.Metrics
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
 	ctx := &ServiceContext{
-		Config: c,
+		Config:  c,
+		Metrics: observability.NewMetrics(time.Now().UTC()),
 	}
 
 	if c.Database.DataSource == "" {
@@ -43,6 +47,20 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		NFSRoot: c.Adapters.NFSRoot,
 	})
 	return ctx
+}
+
+func (s *ServiceContext) Ready(ctx context.Context) map[string]string {
+	checks := map[string]string{"process": "ok"}
+	if s == nil || s.DBPool == nil {
+		checks["database"] = "skipped"
+		return checks
+	}
+	if err := s.DBPool.Ping(ctx); err != nil {
+		checks["database"] = "failed"
+		return checks
+	}
+	checks["database"] = "ok"
+	return checks
 }
 
 func (s *ServiceContext) Close() {
