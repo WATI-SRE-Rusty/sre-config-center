@@ -132,6 +132,10 @@ Read these before implementing any module:
 
 ### Module 08: Execution Orchestrator, Locks, And Idempotency
 
+**Status:** Completed and merged to `main`.
+
+**Plan file:** `docs/superpowers/plans/2026-04-29-config-center-backend-module-08-execution-orchestrator-locks-and-idempotency.md`
+
 **Purpose:** Add scope locks, idempotency keys, execution steps, revision prechecks, adapter invocation, conflict handling, and `finalize_failed` semantics.
 
 **Exit criteria:**
@@ -215,11 +219,12 @@ Read these before implementing any module:
 - Module 05: Users, Roles, And Policy APIs
 - Module 06: Registry And Managed Source Read APIs
 - Module 07: Request And Built-In Approval Workflow
+- Module 08: Execution Orchestrator, Locks, And Idempotency
 
 ## Current Next Step
 
-Start with Module 08:
+Start with Module 09:
 
-- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-08-execution-orchestrator-locks-and-idempotency.md`
-- Add scope locks, idempotency handling, execution steps, revision prechecks, adapter invocation, conflict handling, and `finalize_failed` semantics.
-- Continue using fake adapters for execution tests; real Helm, Cloud Run, Secret Manager, Kubernetes, and NFS adapters remain Module 11.
+- Write `docs/superpowers/plans/2026-04-29-config-center-backend-module-09-secret-view-protocol.md`
+- Implement approved secret view consume-once protocol, token validation, no-store response headers, and redacted audit events.
+- Keep plaintext limited to the consume response body; never persist plaintext in audit events or database rows.

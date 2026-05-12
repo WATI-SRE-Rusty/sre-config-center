@@ -4,6 +4,12 @@
 
 **Goal:** Add request execution orchestration with scope-lock checks, idempotent request creation, revision conflict handling, adapter invocation, and `finalize_failed` semantics.
 
+**Status:** Completed and merged to `main`.
+
+**Feature commit:** `4f99985 feat: implement request execution orchestrator`
+
+**Merged commit:** `dd71c74 merge: config center backend module 08`
+
 **Architecture:** Keep execution orchestration in `internal/logic/requests`, behind existing request/auth/policy helpers. Use repository checks to prevent concurrent executing requests in the same service/environment scope. Extend the adapter contract with fake-backed validate/backup/apply operations for Module 08 only; real native adapters remain Module 11.
 
 **Tech Stack:** Go 1.24, go-zero 1.9.x, goctl 1.10.1, PostgreSQL/sqlc request repositories, pgx/v5, in-memory adapter test doubles, Go `testing`.
@@ -81,33 +87,33 @@ post /requests/:requestId/execute (RequestPath) returns (RequestResponse)
 
 ### Task 1: Contract, SQL, And Adapter Expansion
 
-- [ ] Add `ExecuteRequest` route and run `goctl api go`.
-- [ ] Add `CountExecutingRequestsByScope` SQL and regenerate sqlc.
-- [ ] Extend `RequestRepository` with `CountExecutingRequestsByScope`.
-- [ ] Extend adapter `Connector` with `Validate`, `Backup`, and `Apply`.
-- [ ] Extend `MemoryConnector` with configured validate/apply errors and backup/apply return values.
-- [ ] Verify `go test ./internal/adapter ./internal/repository/db`.
+- [x] Add `ExecuteRequest` route and run `goctl api go`.
+- [x] Add `CountExecutingRequestsByScope` SQL and regenerate sqlc.
+- [x] Extend `RequestRepository` with `CountExecutingRequestsByScope`.
+- [x] Extend adapter `Connector` with `Validate`, `Backup`, and `Apply`.
+- [x] Extend `MemoryConnector` with configured validate/apply errors and backup/apply return values.
+- [x] Verify `go test ./internal/adapter ./internal/repository/db`.
 
 ### Task 2: Idempotent Request Creation
 
-- [ ] Add failing logic test proving repeated create with the same idempotency key returns an existing request and does not create another row.
-- [ ] Implement idempotency lookup before `CreateRequest`.
-- [ ] Verify `go test ./internal/logic/requests -run TestCreateRequestReturnsExistingIdempotentRequest -count=1`.
+- [x] Add failing logic test proving repeated create with the same idempotency key returns an existing request and does not create another row.
+- [x] Implement idempotency lookup before `CreateRequest`.
+- [x] Verify `go test ./internal/logic/requests -run TestCreateRequestReturnsExistingIdempotentRequest -count=1`.
 
 ### Task 3: Execution Orchestrator
 
-- [ ] Add failing tests for scope lock, revision conflict, apply failure, finalize failure, and successful completion.
-- [ ] Implement execute logic using requeststate transitions and adapter calls.
-- [ ] Add stable handler error mapping for `scope_locked` and source unavailable.
-- [ ] Verify `go test ./internal/logic/requests ./internal/handler/requests -count=1`.
+- [x] Add failing tests for scope lock, revision conflict, apply failure, finalize failure, and successful completion.
+- [x] Implement execute logic using requeststate transitions and adapter calls.
+- [x] Add stable handler error mapping for `scope_locked` and source unavailable.
+- [x] Verify `go test ./internal/logic/requests ./internal/handler/requests -count=1`.
 
 ### Task 4: Full Verification And Merge
 
-- [ ] Run `cd apps/api && go test ./...`.
-- [ ] Run `npm test`.
-- [ ] Commit Module 08 on `codex/config-center-backend-module-08`.
-- [ ] Merge locally to `main`.
-- [ ] Update Module 08 plan and roadmap status after merge.
+- [x] Run `cd apps/api && go test ./...`.
+- [x] Run `npm test`.
+- [x] Commit Module 08 on `codex/config-center-backend-module-08`.
+- [x] Merge locally to `main`.
+- [x] Update Module 08 plan and roadmap status after merge.
 
 ## Self-Review
 
