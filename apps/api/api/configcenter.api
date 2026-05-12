@@ -246,7 +246,8 @@ type RequestInfo {
 }
 
 type RequestResponse {
-	Request RequestInfo `json:"request"`
+	Request    RequestInfo         `json:"request"`
+	SecretView SecretViewGrantInfo `json:"secret_view,optional"`
 }
 
 type RequestPath {
@@ -258,8 +259,15 @@ type RequestDecisionRequest {
 	Reason    string `json:"reason"`
 }
 
-type SecretViewPath {
+type SecretViewGrantInfo {
+	Id        string `json:"id,optional"`
+	Token     string `json:"token,optional"`
+	ExpiresAt string `json:"expires_at,optional"`
+}
+
+type SecretViewConsumeRequest {
 	SecretViewId string `path:"secretViewId"`
+	Token        string `json:"token"`
 }
 
 type SecretViewConsumeResponse {
@@ -373,6 +381,6 @@ service configcenter {
 )
 service configcenter {
 	@handler ConsumeSecretView
-	post /secret-views/:secretViewId/consume (SecretViewPath) returns (SecretViewConsumeResponse)
+	post /secret-views/:secretViewId/consume (SecretViewConsumeRequest) returns (SecretViewConsumeResponse)
 }
 

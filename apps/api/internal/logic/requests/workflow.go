@@ -73,6 +73,7 @@ type transitionInput struct {
 	decision        string
 	requireApprover bool
 	allowRequester  bool
+	secretViews     repository.SecretViewRepository
 }
 
 func transitionRequest(ctx context.Context, req *http.Request, actorID string, actorEmail string, actorRole string, registry repository.RegistryRepository, users repository.UserRepository, requests repository.RequestRepository, audit repository.AuditRepository, input transitionInput) (*types.RequestResponse, error) {
@@ -150,7 +151,15 @@ func transitionRequest(ctx context.Context, req *http.Request, actorID string, a
 	}); err != nil {
 		return nil, ErrRepositoryUnavailable
 	}
-	return &types.RequestResponse{Request: mapRequest(updated)}, nil
+	response := &types.RequestResponse{Request: mapRequest(updated)}
+	if request.Type == "view_secret" && next == requeststate.StateApproved {
+		grant, err := createSecretViewGrant(ctx, req, input.secretViews, audit, actorID, actorEmail, string(selectedRole), request)
+		if err != nil {
+			return nil, err
+		}
+		response.SecretView = grant
+	}
+	return response, nil
 }
 
 func createStep(ctx context.Context, repo repository.RequestRepository, requestID string, stepName string) error {

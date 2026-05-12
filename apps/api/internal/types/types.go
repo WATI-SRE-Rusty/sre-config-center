@@ -132,7 +132,8 @@ type RequestPath struct {
 }
 
 type RequestResponse struct {
-	Request RequestInfo `json:"request"`
+	Request    RequestInfo         `json:"request"`
+	SecretView SecretViewGrantInfo `json:"secret_view,optional"`
 }
 
 type RoleAssignmentInfo struct {
@@ -152,14 +153,21 @@ type RoleAssignmentInput struct {
 	EnvironmentName string `json:"environment_name,optional"`
 }
 
+type SecretViewConsumeRequest struct {
+	SecretViewId string `path:"secretViewId"`
+	Token        string `json:"token"`
+}
+
 type SecretViewConsumeResponse struct {
 	SecretViewId string `json:"secret_view_id"`
 	Value        string `json:"value"`
 	ExpiresAt    string `json:"expires_at"`
 }
 
-type SecretViewPath struct {
-	SecretViewId string `path:"secretViewId"`
+type SecretViewGrantInfo struct {
+	Id        string `json:"id,optional"`
+	Token     string `json:"token,optional"`
+	ExpiresAt string `json:"expires_at,optional"`
 }
 
 type ServiceListResponse struct {

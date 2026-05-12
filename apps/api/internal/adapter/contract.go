@@ -30,6 +30,7 @@ type Draft struct {
 
 type Connector interface {
 	Read(ctx context.Context, source SourceRef, fragment FragmentRef) (ReadResult, error)
+	ResolveSecret(ctx context.Context, source SourceRef, fragment FragmentRef, secretRef map[string]any) (string, error)
 	Validate(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) error
 	Backup(ctx context.Context, source SourceRef) (snapshotID string, err error)
 	Apply(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) (newNativeRevision string, err error)
@@ -56,6 +57,14 @@ func (r *Registry) Read(ctx context.Context, source SourceRef, fragment Fragment
 		return ReadResult{}, ErrConnectorUnavailable
 	}
 	return connector.Read(ctx, source, fragment)
+}
+
+func (r *Registry) ResolveSecret(ctx context.Context, source SourceRef, fragment FragmentRef, secretRef map[string]any) (string, error) {
+	connector, err := r.connector(source.Type)
+	if err != nil {
+		return "", err
+	}
+	return connector.ResolveSecret(ctx, source, fragment, secretRef)
 }
 
 func (r *Registry) Validate(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) error {

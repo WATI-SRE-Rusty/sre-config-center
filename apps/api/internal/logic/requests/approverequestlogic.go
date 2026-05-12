@@ -40,6 +40,7 @@ func (l *ApproveRequestLogic) ApproveRequest(r *http.Request, req *types.Request
 	if err != nil {
 		return nil, err
 	}
+	secretViews := l.svcCtx.Repositories.SecretViews()
 	return transitionRequest(l.ctx, r, actor.UserID, actor.Email, actor.Role, registry, users, requestRepo, audit, transitionInput{
 		requestID:       req.RequestId,
 		reason:          req.Reason,
@@ -47,6 +48,7 @@ func (l *ApproveRequestLogic) ApproveRequest(r *http.Request, req *types.Request
 		stepName:        "request.approved",
 		decision:        "approved",
 		requireApprover: true,
+		secretViews:     secretViews,
 	})
 
 }
