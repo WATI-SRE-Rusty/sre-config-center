@@ -35,8 +35,14 @@ func writeRequestsError(w http.ResponseWriter, err error) bool {
 	case errors.Is(err, logicrequests.ErrInvalidStateTransition):
 		writeRequestsJSONError(w, http.StatusConflict, "invalid_state_transition", "invalid state transition")
 		return true
+	case errors.Is(err, logicrequests.ErrScopeLocked):
+		writeRequestsJSONError(w, http.StatusConflict, "scope_locked", "scope is locked")
+		return true
 	case errors.Is(err, logicrequests.ErrNotFound):
 		writeRequestsJSONError(w, http.StatusNotFound, "not_found", "not found")
+		return true
+	case errors.Is(err, logicrequests.ErrSourceUnavailable):
+		writeRequestsJSONError(w, http.StatusServiceUnavailable, "source_unavailable", "source unavailable")
 		return true
 	case errors.Is(err, logicrequests.ErrAuthRuntimeUnavailable):
 		writeRequestsJSONError(w, http.StatusServiceUnavailable, "auth_unavailable", "auth service unavailable")

@@ -22,8 +22,17 @@ type ReadResult struct {
 	PlainPaths     []string
 }
 
+type Draft struct {
+	ExpectedNativeRevision string
+	Format                 string
+	Content                string
+}
+
 type Connector interface {
 	Read(ctx context.Context, source SourceRef, fragment FragmentRef) (ReadResult, error)
+	Validate(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) error
+	Backup(ctx context.Context, source SourceRef) (snapshotID string, err error)
+	Apply(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) (newNativeRevision string, err error)
 }
 
 type Registry struct {
@@ -47,4 +56,39 @@ func (r *Registry) Read(ctx context.Context, source SourceRef, fragment Fragment
 		return ReadResult{}, ErrConnectorUnavailable
 	}
 	return connector.Read(ctx, source, fragment)
+}
+
+func (r *Registry) Validate(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) error {
+	connector, err := r.connector(source.Type)
+	if err != nil {
+		return err
+	}
+	return connector.Validate(ctx, source, fragment, draft)
+}
+
+func (r *Registry) Backup(ctx context.Context, source SourceRef) (string, error) {
+	connector, err := r.connector(source.Type)
+	if err != nil {
+		return "", err
+	}
+	return connector.Backup(ctx, source)
+}
+
+func (r *Registry) Apply(ctx context.Context, source SourceRef, fragment FragmentRef, draft Draft) (string, error) {
+	connector, err := r.connector(source.Type)
+	if err != nil {
+		return "", err
+	}
+	return connector.Apply(ctx, source, fragment, draft)
+}
+
+func (r *Registry) connector(sourceType string) (Connector, error) {
+	if r == nil {
+		return nil, ErrConnectorUnavailable
+	}
+	connector := r.connectors[sourceType]
+	if connector == nil {
+		return nil, ErrConnectorUnavailable
+	}
+	return connector, nil
 }

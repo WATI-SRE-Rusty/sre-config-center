@@ -11,6 +11,7 @@ import (
 )
 
 type Querier interface {
+	CountExecutingRequestsByScope(ctx context.Context, arg CountExecutingRequestsByScopeParams) (int64, error)
 	CreateAuditEvent(ctx context.Context, arg CreateAuditEventParams) (AuditEvent, error)
 	CreateRequest(ctx context.Context, arg CreateRequestParams) (Request, error)
 	CreateRequestDecision(ctx context.Context, arg CreateRequestDecisionParams) (RequestDecision, error)

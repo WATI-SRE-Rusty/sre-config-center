@@ -362,6 +362,9 @@ service configcenter {
 
 	@handler RetryRequest
 	post /requests/:requestId/retry (RequestDecisionRequest) returns (RequestResponse)
+
+	@handler ExecuteRequest
+	post /requests/:requestId/execute (RequestPath) returns (RequestResponse)
 }
 
 @server (

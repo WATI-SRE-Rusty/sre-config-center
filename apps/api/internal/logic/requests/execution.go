@@ -1,0 +1,50 @@
+package requests
+
+import (
+	"context"
+
+	"github.com/wati/config-center/apps/api/internal/adapter"
+	"github.com/wati/config-center/apps/api/internal/domain/requeststate"
+	"github.com/wati/config-center/apps/api/internal/repository"
+	"github.com/wati/config-center/apps/api/internal/repository/db"
+)
+
+func transitionExecutionStatus(ctx context.Context, repo repository.RequestRepository, request db.Request, event requeststate.Event) (db.Request, error) {
+	next, err := requeststate.Apply(requeststate.State(request.Status), event)
+	if err != nil {
+		return db.Request{}, ErrInvalidStateTransition
+	}
+	ts := now()
+	update := db.UpdateRequestStatusParams{ID: request.ID, Status: string(next)}
+	switch event {
+	case requeststate.EventStartExecution:
+		update.ExecutedAt = nullableTimestamptz(ts)
+	case requeststate.EventComplete:
+		update.CompletedAt = nullableTimestamptz(ts)
+	}
+	updated, err := repo.UpdateRequestStatus(ctx, update)
+	if err != nil {
+		return db.Request{}, ErrRepositoryUnavailable
+	}
+	return updated, nil
+}
+
+func adapterRefs(source db.Source, fragment db.Fragment) (adapter.SourceRef, adapter.FragmentRef, error) {
+	nativeRef, err := decodeObject(source.NativeRef)
+	if err != nil {
+		return adapter.SourceRef{}, adapter.FragmentRef{}, err
+	}
+	selector, err := decodeObject(fragment.Selector)
+	if err != nil {
+		return adapter.SourceRef{}, adapter.FragmentRef{}, err
+	}
+	return adapter.SourceRef{
+			ID:        source.ID,
+			Type:      source.SourceType,
+			NativeRef: nativeRef,
+		}, adapter.FragmentRef{
+			ID:       fragment.ID,
+			Key:      fragment.FragmentKey,
+			Selector: selector,
+		}, nil
+}

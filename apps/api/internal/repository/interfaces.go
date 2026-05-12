@@ -40,6 +40,7 @@ type RegistryRepository interface {
 }
 
 type RequestRepository interface {
+	CountExecutingRequestsByScope(ctx context.Context, arg db.CountExecutingRequestsByScopeParams) (int64, error)
 	CreateRequest(ctx context.Context, arg db.CreateRequestParams) (db.Request, error)
 	GetRequestByID(ctx context.Context, id string) (db.Request, error)
 	GetRequestByIdempotencyKey(ctx context.Context, arg db.GetRequestByIdempotencyKeyParams) (db.Request, error)

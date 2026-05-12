@@ -62,6 +62,14 @@ FROM requests
 ORDER BY created_at DESC
 LIMIT $1;
 
+-- name: CountExecutingRequestsByScope :one
+SELECT count(*)
+FROM requests
+WHERE service_id = $1
+  AND environment_id = $2
+  AND status = 'executing'
+  AND id <> $3;
+
 -- name: UpdateRequestStatus :one
 UPDATE requests
 SET
