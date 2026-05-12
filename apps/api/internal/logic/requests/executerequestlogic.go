@@ -43,6 +43,10 @@ func (l *ExecuteRequestLogic) ExecuteRequest(r *http.Request, req *types.Request
 	if err != nil {
 		return nil, err
 	}
+	versionRepo := l.svcCtx.Repositories.Versions()
+	if versionRepo == nil {
+		return nil, ErrRepositoryUnavailable
+	}
 	request, err := requestRepo.GetRequestByID(l.ctx, req.RequestId)
 	if err != nil {
 		return nil, mapRegistryError(err)
@@ -121,15 +125,24 @@ func (l *ExecuteRequestLogic) ExecuteRequest(r *http.Request, req *types.Request
 		_ = createStep(l.ctx, requestRepo, request.ID, "request.failed")
 		return &types.RequestResponse{Request: mapRequest(failed)}, nil
 	}
-	if _, err := l.svcCtx.SourceReaders.Backup(l.ctx, sourceRef); err != nil {
+	snapshotURI, err := l.svcCtx.SourceReaders.Backup(l.ctx, sourceRef)
+	if err != nil {
 		failed, _ := transitionExecutionStatus(l.ctx, requestRepo, executing, requeststate.EventFail)
 		_ = createStep(l.ctx, requestRepo, request.ID, "request.failed")
 		return &types.RequestResponse{Request: mapRequest(failed)}, nil
 	}
-	if _, err := l.svcCtx.SourceReaders.Apply(l.ctx, sourceRef, fragmentRef, draft); err != nil {
+	newNativeRevision, err := l.svcCtx.SourceReaders.Apply(l.ctx, sourceRef, fragmentRef, draft)
+	if err != nil {
 		failed, _ := transitionExecutionStatus(l.ctx, requestRepo, executing, requeststate.EventFail)
 		_ = createStep(l.ctx, requestRepo, request.ID, "request.failed")
 		return &types.RequestResponse{Request: mapRequest(failed)}, nil
+	}
+	if err := finalizeSourceVersion(l.ctx, versionRepo, request, source, snapshotURI, newNativeRevision); err != nil {
+		finalizeFailed, transitionErr := transitionExecutionStatus(l.ctx, requestRepo, executing, requeststate.EventFinalizeFail)
+		if transitionErr != nil {
+			return nil, transitionErr
+		}
+		return &types.RequestResponse{Request: mapRequest(finalizeFailed)}, nil
 	}
 	if err := createStep(l.ctx, requestRepo, request.ID, "request.applied"); err != nil {
 		finalizeFailed, transitionErr := transitionExecutionStatus(l.ctx, requestRepo, executing, requeststate.EventFinalizeFail)

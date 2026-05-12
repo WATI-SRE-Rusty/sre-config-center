@@ -16,6 +16,7 @@ type Querier interface {
 	CreateRequest(ctx context.Context, arg CreateRequestParams) (Request, error)
 	CreateRequestDecision(ctx context.Context, arg CreateRequestDecisionParams) (RequestDecision, error)
 	CreateRequestStep(ctx context.Context, arg CreateRequestStepParams) (RequestStep, error)
+	CreateRestoreJob(ctx context.Context, arg CreateRestoreJobParams) (RestoreJob, error)
 	CreateRoleAssignment(ctx context.Context, arg CreateRoleAssignmentParams) (RoleAssignment, error)
 	CreateSecretView(ctx context.Context, arg CreateSecretViewParams) (SecretView, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
@@ -27,8 +28,10 @@ type Querier interface {
 	GetActiveSourceByID(ctx context.Context, id string) (Source, error)
 	GetApprovedSecretViewForConsume(ctx context.Context, arg GetApprovedSecretViewForConsumeParams) (SecretView, error)
 	GetFragmentByID(ctx context.Context, id string) (Fragment, error)
+	GetLatestSourceVersionForSource(ctx context.Context, sourceID string) (SourceVersion, error)
 	GetRequestByID(ctx context.Context, id string) (Request, error)
 	GetRequestByIdempotencyKey(ctx context.Context, arg GetRequestByIdempotencyKeyParams) (Request, error)
+	GetRestoreJobByRequestID(ctx context.Context, requestID string) (RestoreJob, error)
 	GetSecretViewByID(ctx context.Context, id string) (SecretView, error)
 	GetSourceVersionByID(ctx context.Context, id string) (SourceVersion, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
@@ -49,6 +52,7 @@ type Querier interface {
 	SetSourceCurrentVersion(ctx context.Context, arg SetSourceCurrentVersionParams) error
 	TouchSessionLastSeen(ctx context.Context, arg TouchSessionLastSeenParams) error
 	UpdateRequestStatus(ctx context.Context, arg UpdateRequestStatusParams) (Request, error)
+	UpdateRestoreJobStatus(ctx context.Context, arg UpdateRestoreJobStatusParams) (RestoreJob, error)
 	UpdateSecretViewStatus(ctx context.Context, arg UpdateSecretViewStatusParams) (SecretView, error)
 	UpdateUserProfileAndStatus(ctx context.Context, arg UpdateUserProfileAndStatusParams) (User, error)
 	UpsertGoogleUser(ctx context.Context, arg UpsertGoogleUserParams) (User, error)
